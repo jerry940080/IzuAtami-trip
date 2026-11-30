@@ -1036,6 +1036,9 @@ html.dk #stay .st-map{max-width:860px}
 .dkv-say{position:absolute;left:0;right:0;bottom:0;padding:70px 26px 54px;background:linear-gradient(rgba(20,16,12,0),rgba(20,16,12,.82) 45%);color:#fff;font-size:15px;line-height:1.65;pointer-events:none;border-radius:0 0 inherit inherit}
 .dkv-say h3{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:8px}.dkv-say h3 em{font-style:normal;background:var(--c);border-radius:6px;padding:1px 8px;font-size:12px}.dkv-say p{margin:0;max-width:780px}.dkv-say b{color:#ffd6b5}
 .dkv-main .dkv-cap,.dkv-main .dkv-nav{z-index:2}
+.dkv-saytg{position:absolute;right:14px;top:14px;z-index:3;border:0;border-radius:99px;padding:7px 14px;background:rgba(20,16,12,.62);color:#fff;font:700 13px var(--font-body);cursor:pointer;backdrop-filter:blur(4px)}
+.dkv-saytg:hover{background:rgba(20,16,12,.8)}.dkv-saytg::before{content:'💬 '}
+.dkv-main.say-off .dkv-say{display:none}
 .dkst-txt .sta-must{margin-top:4px}.dkst-txt .st-mini{margin-top:10px}.dkst-txt .sta-foot{margin-top:10px}
 html.dk #stay .st-grid{max-width:1180px}
 html:not(.dk) .dk-sub{display:none}
@@ -3886,6 +3889,7 @@ function htStep(k,d){const S=STAYS.find(x=>x.key===k);if(!S)return;const L=[].co
   if(!G.length)return;let {t,j}=HT[k]||{t:0,j:0};j+=d;if(j>=G[t].length){t=(t+1)%G.length;j=0;}else if(j<0){t=(t-1+G.length)%G.length;j=G[t].length-1;}htGo(k,t,j);}
 /* 電腦版住宿（使用者選的 B）：左邊大圖瀏覽器（箭頭、分組、縮圖），右邊各段說明；滑鼠不用左右滑也看得到全部照片 */
 const DKV={}; // 每家目前看到第幾張（攤平後的順序）
+var DKV_SAY=(()=>{try{return localStorage.getItem('izu-dkvsay')!=='0';}catch(e){return true;}})(); // 照片上的說明字幕要不要顯示（變更（一百三十七））
 function stayFlat(S){const L=[].concat(IMG[S.key]||[]),G=[['總覽',NAMES[S.key][0],[S.hero||0],'']].concat(S.secs||[]),F=[];
   G.forEach((g,gi)=>g[2].forEach(j=>{if(L[j])F.push({gi,j});}));return {L,G,F};}
 function stayDeskHTML(S,i){
@@ -3896,8 +3900,8 @@ function stayDeskHTML(S,i){
     return `<span class="pz">${d.replace(/（.*）/,'')}・${nn} 晚　${STP.st==='ok'?(v?`每人每晚 <b>${v}</b>`:'預算裡還沒有金額'):STP.st==='loading'?'讀取中…':'每人每晚・登入後顯示'}</span>`;}).join('')+(STP.st==='no'?`<span class="st-login">只有這趟的成員看得到價錢・${login}</span>`:'');
   const tags=(S.tags||[]).map(t=>`<span class="${t[0]==='!'?'w':/待確認/.test(t)?'q':''}">${t.replace(/^!/,'')}</span>`).join('');
   const nights=S.stays.reduce((a,x)=>a+x[1],0);
-  const view=f?`<div class="dkv-main"><img src="${L[f.j]}" alt="" data-ph="${S.key}" data-i="${f.j}"><button class="dkv-nav p" data-dkv="${S.key}" data-n="${n-1}" aria-label="上一張">‹</button><button class="dkv-nav n" data-dkv="${S.key}" data-n="${n+1}" aria-label="下一張">›</button>
-      ${gi>0&&S.secs&&S.secs[gi-1]?`<div class="dkv-say"><h3><em>${S.secs[gi-1][0]}</em>${S.secs[gi-1][1]}</h3><p>${S.secs[gi-1][3]}</p></div>`:''}<span class="dkv-cap">${G[gi][0]==='總覽'?'總覽':G[gi][0]+' '+G[gi][1]}　${inG.findIndex(([,k])=>k===n)+1} / ${inG.length}<small>（全部 ${n+1} / ${F.length}）</small></span></div>
+  const view=f?`<div class="dkv-main${DKV_SAY?'':' say-off'}"><img src="${L[f.j]}" alt="" data-ph="${S.key}" data-i="${f.j}"><button class="dkv-nav p" data-dkv="${S.key}" data-n="${n-1}" aria-label="上一張">‹</button><button class="dkv-nav n" data-dkv="${S.key}" data-n="${n+1}" aria-label="下一張">›</button>
+      ${gi>0&&S.secs&&S.secs[gi-1]?`<button type="button" class="dkv-saytg" data-dkvsay aria-pressed="${!DKV_SAY}">${DKV_SAY?'隱藏說明':'顯示說明'}</button><div class="dkv-say"><h3><em>${S.secs[gi-1][0]}</em>${S.secs[gi-1][1]}</h3><p>${S.secs[gi-1][3]}</p></div>`:''}<span class="dkv-cap">${G[gi][0]==='總覽'?'總覽':G[gi][0]+' '+G[gi][1]}　${inG.findIndex(([,k])=>k===n)+1} / ${inG.length}<small>（全部 ${n+1} / ${F.length}）</small></span></div>
     <div class="dkv-grp">${G.map((g,k)=>F.some(x=>x.gi===k)?`<button data-dkv="${S.key}" data-n="${F.findIndex(x=>x.gi===k)}" class="${k===gi?'on':''}">${g[0]}</button>`:'').join('')}</div>
     <div class="dkv-th">${inG.map(([x,k])=>`<img src="${L[x.j]}" alt="" loading="lazy" data-dkv="${S.key}" data-n="${k}" class="${k===n?'on':''}">`).join('')}</div>`:'';
   const secs=(S.secs||[]).map(([tg,ti,,p],k)=>{const first=F.findIndex(x=>x.gi===k+1);return `<button class="dkv-sec${k+1===gi?' on':''}" ${first>=0?`data-dkv="${S.key}" data-n="${first}"`:''}><h4><em>${tg}</em>${ti}<i class="dkv-go">›</i></h4></button>`;}).join(''); // 變更（一百三十六）：右欄只留標題，說明疊在大照片下緣
@@ -3940,6 +3944,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const hc=t.closest('[data-hc]');if(hc){const S=STAYS.find(x=>x.key===hc.dataset.hc);if(S){STSEL[S.rg]=S.key;renderStay();const a=document.getElementById('st-'+S.key);if(a)a.scrollIntoView({block:'start'});}return;}
   const hs=t.closest('[data-hstep]');if(hs){hcStep(hs.dataset.hstep,+hs.dataset.d);return;}
   const ht=t.closest('[data-ht]');if(ht){htGo(ht.dataset.ht,+ht.dataset.t,+ht.dataset.j,ht.dataset.hv);return;}
+  if(t.closest('[data-dkvsay]')){DKV_SAY=!DKV_SAY;try{localStorage.setItem('izu-dkvsay',DKV_SAY?'1':'0');}catch(_){}
+    document.querySelectorAll('.dkv-main').forEach(m=>m.classList.toggle('say-off',!DKV_SAY));document.querySelectorAll('[data-dkvsay]').forEach(b=>{b.textContent=DKV_SAY?'隱藏說明':'顯示說明';b.setAttribute('aria-pressed',!DKV_SAY);});return;}
   const dv=t.closest('[data-dkv]');if(dv){dkvGo(dv.dataset.dkv,+dv.dataset.n);return;}
   const ph=t.closest('[data-ph]');if(ph){if(window._hcSw&&Date.now()-window._hcSw<450)return;openPhoto(ph.dataset.ph,+ph.dataset.i);return;}
   const sc=t.closest('[data-stc]');if(sc){const S=STAYS.find(x=>x.key===sc.dataset.stc);if(S){STSEL[S.rg]=S.key;renderStay();}return;}

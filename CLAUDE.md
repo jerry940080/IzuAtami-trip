@@ -1829,6 +1829,10 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - **隱私**：靜岡 Airbnb「抵達」段原本寫著門牌號碼，已拿掉（變更（一百一十六）的規則：公開網頁只寫到町名）。
 - 驗證：scratchpad `stl/t.js`（總覽沒字幕、右欄沒內文、點 2F 字幕出現、換張仍在 2F、La Vista、手機照常、無錯誤）、`check.js` 通過。
 
+### 2026-11-30 變更（一百三十七）：住宿照片字幕可以隱藏
+使用者要一顆按鈕隱藏變更（一百三十六）疊在大照片下緣的說明。電腦版住宿頁有字幕時，大照片右上角多一顆「💬 隱藏說明／顯示說明」`[data-dkvsay]`；
+狀態 `DKV_SAY` 存 localStorage `izu-dkvsay`，換張、換家、重新整理都記得（`.dkv-main.say-off .dkv-say{display:none}`）。驗證 scratchpad `stl/t2.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
