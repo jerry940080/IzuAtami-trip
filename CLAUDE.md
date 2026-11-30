@@ -1744,6 +1744,20 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - 共用：restos 文件解析抽成 `rsMapDoc`（多了 `status`、`byId`），`rsFind(id)` 同時找名單與待收錄。`RSP.uid` 記目前登入者。
 - 驗證：scratchpad `rsd/fam.js`（18 項）、`dnd.js`、`need.js`、`check.js` 通過。
 
+### 2026-11-30 變更（一百二十七）：待辦事項搬進資料庫（打勾全體同步、成員可編輯）、行李清單每人一份
+使用者看過盤點後選：待辦用 **T2 右側編輯面板**（樣板 scratchpad `todo3/mk_1～4.png`）、**所有成員都能新增／編輯**（刪除只有主辦人或建立的人）、**要登入才看得到**；行李清單每個人各自編輯／新增／刪除。住宿與每日行程不開放編輯。
+- **待辦**：存在記帳工具 `trips/IzuAtami-trip/todos/<id>`：`title／due（YYYY-MM-DD）／when（顯示文字）／cat（tix／rsv／etc）／desc／link（'網址|名稱'）／site／open／rows（'日期｜區間｜車次｜座位' 字串陣列）／steps／notes／ord／done／doneBy／doneName／doneAt／by／byName／at`。
+  第一個登入的成員打開時資料庫若是空的，`tdSeed` 把程式裡的 `BOOK`／`BOOK_DT`／`BOOK_CAT` 匯入（doc id 沿用、`by:'seed'`），舊的本機打勾（`izu-book`）一起帶進去。
+  載入後 `tdApply` **直接改寫 `BOOK`／`BOOK_CAT`／`BOOK_DT`／`BK`**，原本的畫面函式（月曆、下一件、分組、交通地圖面板的「要先訂」）不用改。**之後改待辦請在網站上改，程式裡的 `BOOK` 只剩匯入來源**。
+  文字只放行 `<b>`、`<s>`（`tdH`），其他 HTML 一律跳脫。打勾 `tdSetDone`（樂觀更新，失敗還原）；完成的列顯示「✓ 名字 月/日」（`tdWho`）。每 60 秒重抓一次。
+  編輯面板 `tdEdit(id)`（`#tdEd`，沿用餐廳的 `.rse` 樣式）：標題、分類、截止日、顯示文字、說明、連結＋名稱、摺疊的「詳細步驟」（在哪訂、開賣、車次表、步驟、注意）。✎ 在每一列右邊，「＋ 新增待辦」在清單上方。
+  沒登入（`TD.st!=='ok'`）：待辦頁顯示鎖頭與「去登入」，首頁顯示「🔒／待辦要登入」。
+- **行李清單**：`APP.pack`＝`{groups:[{id,zh,items:[[id,文字]]}],packed,filter,uid}`（`packNorm` 會把舊格式 `{packed,extra}` 轉成預設 4 組＋「其他」）。每項 ✎ 改字（原地輸入框）、🗑 刪除，每組「＋ 加一項」、分組 ✎／🗑、最下面「＋ 新增分組」（`packAct`，手機與電腦共用）。
+  存 localStorage `izu-pack`；登入後同步到 `trips/IzuAtami-trip/packs/<uid>`（欄位 `data`＝JSON 字串），換裝置也在；同一台裝置換人登入不會把上一個人的清單帶過去。
+- **使用者要做**：重貼 trip-tools 的 `firestore.rules`（多了 `todos`、`packs`）。
+- 驗證：scratchpad `todo3/t.js`（19 項：沒登入鎖頭、匯入 17 項與舊打勾、誰勾的、打勾寫入、編輯、新增並跳脫腳本、刪除、行李加項改字刪除新增分組並存雲端、另一個人看得到打勾但沒有刪除鈕、行李各自一份、手機無溢出）、`rsd/fam.js`、`rsd/need.js`、`check.js` 通過；
+  `odo/t.js`、`todo2/t.js` 沒登入看待辦，現在是鎖頭，已過時。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
