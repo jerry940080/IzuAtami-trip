@@ -1512,6 +1512,15 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .rs-area{margin:2px 0 8px;font-size:12.5px;color:#56633f;background:#eef1e6;border-radius:10px;padding:6px 10px;line-height:1.5}.rs-area b{color:#3f4a2c}
 .rse .rs-area{margin:-4px 0 12px}.rs-area[hidden]{display:none}
 .rs-wk td{height:64px}
+/* 一週表四種狀態（變更（一百三十九））：顏色改這組變數就好 */
+.rs-wk,.rs-lg{--ok-bg:#5f7146;--ok-tx:#fff;--ok-sub:#e4ebd6;--ok-cc:#ffd9a8;--pd-bg:#f8dcb4;--pd-bd:#e7a964;--pd-tx:#8f4a12;--nc-bg:#fff;--nc-bd:#d4766b;--nc-tx:#b04236}
+.rs-wk td.st-ok{background:var(--ok-bg);color:var(--ok-tx)}.rs-wk td.st-ok small{color:var(--ok-sub)}.rs-wk td.st-ok .in::before{color:var(--ok-tx)}.rs-wk td.st-ok small.ar{color:var(--ok-sub)}.rs-wk td.st-ok .cc{color:var(--ok-cc)}
+.rs-wk td.st-pend{background:var(--pd-bg);border-color:var(--pd-bd)}.rs-wk td.st-pend .cc{color:var(--pd-tx)}.rs-wk td.st-pend .cc::before{content:'？ '}
+.rs-wk td.st-none{background:var(--nc-bg);border:1.5px dashed var(--nc-bd)}.rs-wk td.st-none .nc{color:var(--nc-tx);font-weight:800}.rs-wk td.st-none .nc::before{content:'！ '}
+.rs-wk td.x{color:#c4b5a2;font-size:11.5px;padding-top:22px}
+.rs-wk td.on{box-shadow:0 0 0 3px #2a221b!important;border-color:transparent}
+.rs-lg{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.rs-lg span{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--color-bg-elevated,#fffaf2);font-size:13px;font-weight:600}
+.rs-lg i{width:14px;height:14px;border-radius:4px}.rs-lg .ok i{background:var(--ok-bg)}.rs-lg .pend i{background:var(--pd-bg);border:1.5px solid var(--pd-bd)}.rs-lg .none i{background:var(--nc-bg);border:1.5px dashed var(--nc-bd)}.rs-lg .x i{border:1px dashed #d8c8b2}
 .rs-map{position:relative}svg.tiled .railbg{display:none}svg .tiles image{pointer-events:none}
 .osm-attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:4px;text-decoration:none;z-index:3}
 .stn-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
@@ -3426,11 +3435,14 @@ function renderResto(){
       for(const d of (ti>=0?[DAYS[ti]]:[]).concat(DAYS))for(const m of RS_MEALS){const c=cell(d.n,m);if(!pick&&(ti>=0?c.A.length:c.A.some(r=>r.st!=='in')))pick=[d.n,m];}
       [APP.rday,APP.rmeal]=pick||[2,'晚餐'];}
     const dn=APP.rday,mm=APP.rmeal,esc=t=>String(t||'').replace(/"/g,'&quot;');
+    {const n={ok:0,pend:0,none:0};DAYS.forEach(d=>RS_MEALS.forEach(m=>{const c=cell(d.n,m);if(!c.s&&!c.A.length)return;n[c.A.some(r=>r.st==='in')?'ok':c.A.length?'pend':'none']++;}));
+     h+=`<div class="rs-lg"><span class="ok"><i></i>已確定 <b>${n.ok}</b></span><span class="pend"><i></i>待定・有候選 <b>${n.pend}</b></span><span class="none"><i></i>沒有候選 <b>${n.none}</b></span><span class="x"><i></i>不用排</span></div>`;}
     h+=`<table class="rs-wk"><colgroup><col class="h">${DAYS.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${DAYS.map(d=>`<th title="${esc(d.title)}">Day ${d.n} <small>${d.date}（${d.wd}）</small></th>`).join('')}</tr></thead><tbody>${RS_MEALS.map(m=>`<tr><th><i class="rs-dot" style="background:${RS_COL[m]}"></i>${m}</th>${DAYS.map(d=>{const {s:sl,A}=cell(d.n,m);
       const add=rsCanAdd(A)?`<button class="rs-cadd" data-rsadd="${d.n}|${m}" title="推薦一家到 ${d.date} ${m}" aria-label="推薦一家到 ${d.date} ${m}">＋</button>`:'';
-      if(!sl&&!A.length)return `<td class="x${d.n===dn&&m===mm?' on':''}" data-rscell="${d.n}|${m}">${add}—</td>`;const IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in'),pri=C.find(rsIsPri),t=sl&&/^\d/.test(sl.t||'')?sl.t:'';
+      if(!sl&&!A.length)return `<td class="x${d.n===dn&&m===mm?' on':''}" data-rscell="${d.n}|${m}">${add}不用排</td>`;const IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in'),pri=C.find(rsIsPri),t=sl&&/^\d/.test(sl.t||'')?sl.t:'';
       const tip=[`${d.date} ${m}${t?' '+t:''}${rsArea(d.n,m)?'・在 '+rsArea(d.n,m)[1]:''}`].concat(IN.map(r=>'✓ '+r.n),C.map(r=>(rsIsPri(r)?'★ ':'')+r.n),!A.length&&sl&&sl.n?[sl.n]:[]).join('\n');
-      return `<td class="${d.n===dn&&m===mm?'on':''}" data-rscell="${d.n}|${m}" title="${esc(tip)}">${add}${t?`<small>${t}</small>`:''}${IN.map(r=>`<span class="in">${r.n}</span>`).join('')}${C.length?`<span class="cc">${pri?'★ '+pri.n+(C.length>1?` ＋${C.length-1}`:''):C.length+' 家候選'}</span>`:''}${!A.length?`<span class="sl">${(sl&&sl.n)||'自理'}</span>`:''}${(()=>{const ar=rsArea(d.n,m);return ar?`<small class="ar">📍 ${ar[0]}</small>`:'';})()}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+      const S=IN.length?'ok':C.length?'pend':'none';
+      return `<td class="st-${S}${d.n===dn&&m===mm?' on':''}" data-rscell="${d.n}|${m}" title="${esc(tip)}">${add}${t?`<small>${t}</small>`:''}${IN.map(r=>`<span class="in">${r.n}</span>`).join('')}${C.length?`<span class="cc">${IN.length?'＋':''}${pri?'★ '+pri.n+(C.length>1?` ＋${C.length-1}`:''):C.length+' 家候選'}</span>`:''}${!A.length?`<span class="nc">沒有候選</span><span class="sl">${(sl&&sl.n)||'自理'}</span>`:''}${(()=>{const ar=rsArea(d.n,m);return ar?`<small class="ar">📍 ${ar[0]}</small>`:'';})()}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
     const {s:sl,A}=cell(dn,mm);
     groups.push({ar:rsArea(dn,mm),m:mm,head:`${rsDayLab(dn)} ${mm}${sl&&/^\d/.test(sl.t||'')?' · '+sl.t:''}${sl&&sl.n&&!A.some(r=>r.st==='in')?' · '+sl.n:''}`,A:A.sort((a,b)=>rsOrd(a)-rsOrd(b)),wd:0,empty:1,dn});
     const undF=OFF.filter(r=>r.fam&&!r.d);if(undF.length)groups.push({m:'',head:'家人推薦・日期未定',A:undF,wd:1});
