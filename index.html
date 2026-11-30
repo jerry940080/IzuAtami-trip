@@ -1441,6 +1441,36 @@ html.app #maRoute{align-items:stretch;height:224px}
 .mc-card.nav .mc-na{font-size:56px;line-height:1;opacity:.9}
 .mc-card.go .mc-im{height:132px}
 .mc-card.nav.on{box-shadow:0 18px 40px -8px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.55)}
+/* 手機地圖分頁 A「地圖鋪滿＋小卡」（變更（一百三十四））：卡片一行、地圖不跟著換站縮放、地名只留選中那站 */
+html.app #maRoute{height:86px;bottom:12px;align-items:center;gap:10px;padding:0 calc(50% - 124px)}
+html.app #maRoute .mc-card.mc2{width:248px;height:76px;border-radius:18px;padding:9px 10px 9px 9px;display:flex;align-items:center;gap:10px;background:var(--color-neutral-100,#fffdf9);color:var(--color-text);box-shadow:0 6px 18px -6px rgba(0,0,0,.35);transform:none;opacity:1;overflow:visible}
+html.app #maRoute .mc-card.mc2:not(.on){opacity:.94}
+html.app #maRoute .mc-card.mc2.on{box-shadow:0 8px 22px -6px rgba(0,0,0,.45),inset 0 0 0 2.5px var(--color-accent,#c67139)}
+.mc2-ph{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:13px;background:color-mix(in srgb,var(--c,#c67139) 18%,#fff);display:grid;place-items:center;font-size:26px}
+.mc2-ph img{width:100%;height:100%;object-fit:cover;border-radius:13px;display:block}
+.mc2-ph i{font-style:normal}
+.mc2-num{position:absolute;left:-5px;top:-5px;width:21px;height:21px;border-radius:50%;background:var(--c,#2a221b);color:#fff;font:800 11.5px/21px var(--font-body);text-align:center;box-shadow:0 0 0 2px #fff}
+.mc2-t{flex:1;min-width:0;line-height:1.25}
+.mc2-t small{display:block;font:800 12px var(--font-body);color:var(--c,var(--color-accent,#c67139));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc2-t b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:1px 0}
+.mc2-t em{display:block;font-style:normal;font-size:11.5px;color:var(--color-neutral-700,#645c50);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapp .mc2-go{flex:0 0 30px;width:30px;height:30px;border-radius:50%;border:0;padding:0;background:var(--color-neutral-900,#2a2420);color:#fff;display:grid;place-items:center}
+html.app #maRoute .mc-card.mc2.ov{background:var(--color-neutral-900,#2a2420);color:#fff}
+html.app #maRoute .mc-card.mc2.ov .mc2-t small,html.app #maRoute .mc-card.mc2.ov .mc2-t em{color:#e8b48c}.mc2-ovi{background:rgba(255,255,255,.12)!important}
+html.app #maRoute .mc-card.mc2.go .mc2-t small{color:#5b6b3a}
+html.app #maRoute .mc-card.mc2.nav{background:var(--color-accent,#c67139);color:#fff}html.app #maRoute .mc-card.mc2.nav.prev{background:var(--color-neutral-700,#645c50)}
+html.app #maRoute .mc-card.mc2.nav .mc2-t small,html.app #maRoute .mc-card.mc2.nav .mc2-t em{color:#fffd}.mc2-na{background:rgba(255,255,255,.18)!important;color:#fff;font-size:34px!important;line-height:1}
+html.app #maRoute .mc-card.mc2.nav .mc-nh{border:0;margin:0;padding:0;font-size:11px}
+html.app #maRoute .mc-card.mc2.nav.on{box-shadow:0 8px 22px -6px rgba(0,0,0,.45),inset 0 0 0 2.5px rgba(255,255,255,.7)}
+html.app #maMap .mm-zoom{left:12px;right:auto;bottom:112px}
+#maMap .wxb,#maMap .mz-zone,#maMap .reg-chip{display:none!important}
+html.app #maRoute .mc-card.mc2 .mc2-t small{font:800 12px/1.25 var(--font-body);letter-spacing:0;opacity:1}
+html.app #maRoute .mc-card.mc2 .mc2-t b{font:800 14.5px/1.3 var(--font-body);margin:1px 0}
+html.app #maRoute .mc-card.mc2 .mc2-t em{font:500 11.5px/1.3 var(--font-body);margin:0;display:block;-webkit-line-clamp:unset}
+html.app #maRoute .mc-card.mc2 .mc2-na{position:relative;left:auto;right:auto;top:auto}
+#maMap .mk>text.mlab:not(.sel-l){display:none!important}
+#maMap .mk>text.sel-l{display:none!important} /* 選中的那站改用深色名牌 */
+.selbub{pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}.selbub text{font-family:var(--font-body);paint-order:normal;stroke:none}
 /* 飛機動畫＋選中地標（變更（八十二）） */
 svg .plane{pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 svg .legi.riding{opacity:0!important}
@@ -4396,7 +4426,7 @@ function goEnds(d,S,i,gi){let cur=lodgingAt(d.n);
     if(j===i&&gi===-1)return {a:cur,b:nextLoc()};
     const G=s.go||[];for(let g=0;g<G.length;g++){const gg=G[g];if(j===i&&g===gi)return {a:cur,b:gg.to||nextLoc()};if(gg.to)cur=gg.to;}}
   return null;}
-function mapClearSel(svg){svg.querySelectorAll('.mk.sel').forEach(g=>g.classList.remove('sel'));svg.querySelectorAll('text.sel-l').forEach(t=>t.classList.remove('sel-l'));
+function mapClearSel(svg){svg.querySelectorAll('.selbub').forEach(x=>x.remove());svg.querySelectorAll('.mk.sel').forEach(g=>g.classList.remove('sel'));svg.querySelectorAll('text.sel-l').forEach(t=>t.classList.remove('sel-l'));
   svg.querySelectorAll('.hi,.dim').forEach(e=>e.classList.remove('hi','dim'));svg.classList.remove('gf');svg.querySelectorAll('.mk.ep').forEach(g=>g.classList.remove('ep'));}
 function mapSel(svg,k){const g=svg.querySelector(`.mk[data-key="${k}"]`);if(!g)return null;g.classList.add('sel');const ts=g.querySelectorAll(':scope>text'),t=ts[ts.length-1];if(t&&!/^\d+$/.test(t.textContent)){t.classList.add('sel-l');t.style.display='';}return g;}
 /* 地區固定視角（變更（八十二））：同一區裡換站只把地標亮起來、地圖不動；跨區的移動（成田特快、新幹線、踊子、靜岡 → 熱海、飛機…）才縮放到整段路線 */
@@ -4440,6 +4470,7 @@ function mapFocus(Z,d,S,i,gi,o={}){
     // 只亮起出發地與目的地，其他地標變淺灰（變更（八十三）：靜岡、熱海那種點擠在一起的地方才看得出從哪到哪）
     svg.classList.add('gf');[e.a,e.b].forEach(k=>{const g=mapSel(svg,k);if(g)g.classList.add('ep');});mapFront(svg.querySelector(`.mk[data-key="${e.a}"]`));mapFront(svg.querySelector(`.mk[data-key="${e.b}"]`));
     const ride=()=>{if(legs[0])rideLeg(Z,legs[0]);};
+    if(o.still){Z.apply();Z.relayout();ride();return;} // 手機地圖分頁：地圖不動，只亮起（變更（一百三十四））
     const ra=regOfKey(e.a),rb=regOfKey(e.b);
     if(ra&&ra===rb&&!o.noMove){regViewTo(Z,rb,o,ride);return;} // 同一區裡的短程移動：地圖不動，路線亮起
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);};
@@ -4462,14 +4493,14 @@ function mapFocus(Z,d,S,i,gi,o={}){
     svg.querySelectorAll('.leg,.legx,.legi').forEach(x=>x.classList.add('dim'));
     if(arr){arr.classList.remove('dim');arr.classList.add('hi');svg.querySelectorAll(`.legx[data-i="${arr.dataset.i}"],.legi[data-i="${arr.dataset.i}"]`).forEach(x=>x.classList.remove('dim'));}
     const ride=()=>{if(arr)rideLeg(Z,arr);};
-    if(o.noMove||s.nz){Z.apply();Z.relayout();ride();return;} // nz：這站不放大（Day 1 成田降落，停在飛機航線的畫面）
+    if(o.noMove||o.still||s.nz){Z.apply();Z.relayout();ride();return;} // nz：這站不放大（Day 1 成田降落，停在飛機航線的畫面）
     const r=regOfKey(k);if(r&&regViewTo(Z,r,o,ride))return;
     const ppk=Z.sbar?Z.sbar.ppk:20;let z=Math.max(1,Math.min(Z.zmax,(o.ppk||70)/ppk));if(Z.z>z)z=Z.z;Z._reg=null;
     Z.anim(z,+g.dataset.bx,+g.dataset.by,()=>{Z.relayout();ride();},o.D||420,o.fy,o.fx);
   }
 }
 /* ===== 手機地圖分頁：整張地圖＋下方一站一張卡（2026-10-15 使用者選 M3＋C2，取代原本的路線列表） ===== */
-const MC_H=236; // 卡片列高度（px）
+const MC_H=86; // 卡片列高度（px）；變更（一百三十四）起是矮的一行小卡
 function renderMap(){
   const d=DAYS[APP.day],AS=actStops(d),R=routeInfo(d,AS),box=$a('maMap');
   box.innerHTML=`<div class="mm-svg"></div>
@@ -4477,15 +4508,16 @@ function renderMap(){
   <div class="mm-zoom"><button data-mz="in" aria-label="放大">${ico('plus',18)}</button><button data-mz="out" aria-label="縮小"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-mz="reset" aria-label="還原" class="rs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>`;
   const cfg=dayMapCfg(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
   const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:60,padB:Math.round((MC_H+20)*sc)});
-  const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);if(MZ.sbar){MZ.sbar.y-=(MC_H+14)*sc;MZ.apply();}addZones(svg,d);addWxBadges(svg,d);
+  const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);if(MZ.sbar){MZ.sbar.y-=(MC_H+14)*sc;MZ.apply();}addZones(svg,d);addWxBadges(svg,d);
   const items=[],FG=foldGos(AS),pv=DAYS[APP.day-1],nx=DAYS[APP.day+1];if(pv)items.push({nav:-1,d:pv});items.push({ov:1});
   AS.forEach((s,i)=>{if(s.k==='提醒')return;items.push({s,i});(s.go||[]).forEach((g,gi)=>{if(!FG.has(i,gi))items.push({s,i,gi,g});});});if(nx)items.push({nav:1,d:nx});
   $a('maRoute').innerHTML=items.map(it=>{
-    if(it.nav)return `<div class="mc-card nav${it.nav<0?' prev':''}" data-nav="${it.nav}" data-hint="${it.nav<0?'再往右滑一次，或點一下':'再往左滑一次，或點一下'}"><span class="mc-na">${it.nav<0?'‹':'›'}</span><small>${it.nav<0?'前一天':'下一天'}</small><b>Day ${it.d.n}</b><span>${it.d.date} 週${it.d.wd}</span><em>${it.d.title}</em><u class="mc-nh">${it.nav<0?'再往右滑一次，或點一下':'再往左滑一次，或點一下'}</u></div>`;
-    if(it.ov)return `<div class="mc-card ov on" data-ov="1"><div class="mc-ov"><small>DAY ${d.n} · ${d.date} 週${d.wd}</small><b>${d.title}</b><span>${Object.keys(R.nums).length} 個地點 · 全天路線</span><em>${nx?'往左滑一站一站看，滑到底換下一天 ›':'往左滑，一站一站看 ›'}</em></div></div>`;
-    if(it.g){const g=it.g;return `<div class="mc-card go" data-i="${it.i}" data-gi="${it.gi}"><div class="mc-im" style="--c:#7a8a5e"><span class="mc-ph"><i>${g.i}</i></span>${g.at?`<span class="mc-tm">${g.at} 出發</span>`:''}</div><div class="mc-bar"><div><b>${g.t}</b><small>${g.gd||'交通'}</small></div></div></div>`;}
-    const s=it.s,k=locOf(s),tbd=stayTBD(s.card),c=s.card&&CARDS[s.card],img=c&&!tbd?cardImg(s.card):'',num=k?R.nums[k]:'',col=(KSTY[s.k]||KSTY['景點'])[2],opt=!/^\d/.test(s.t),gu=s.card?gUrl(s.card):'',tm=opt?s.t:s.t+(s.dur?' · '+s.dur:'');
-    return `<div class="mc-card" data-i="${it.i}"><div class="mc-im" style="--c:${col}">${img?`<img src="${img}" alt="" loading="lazy">`:`<span class="mc-ph"><i>${s.i||'📍'}</i></span>`}${num?`<b class="mc-num" style="background:${col}">${num}</b>`:''}<span class="mc-tm">${tm}</span></div><div class="mc-bar"><div><b>${s.n}</b><small>${s.k}${c&&c.jp&&c.jp!==s.n&&!stayRgOfCard(s.card)?' · '+c.jp:''}</small></div><button class="mc-ic" data-detail="${it.i}" aria-label="詳情">${ico('right',18)}</button>${gu?`<a class="mc-ic" href="${gu}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟">${ico('nav',16)}</a>`:''}</div></div>`;}).join('');
+    /* 變更（一百三十四）：小卡＝左邊 56px 方圖（照片或圖示＋號碼）、右邊時間・名稱・分類 */
+    if(it.nav)return `<div class="mc-card mc2 nav${it.nav<0?' prev':''}" data-nav="${it.nav}"><span class="mc2-ph mc2-na">${it.nav<0?'‹':'›'}</span><div class="mc2-t"><small>${it.nav<0?'前一天':'下一天'} · ${it.d.date} 週${it.d.wd}</small><b>Day ${it.d.n} ${it.d.title}</b><em class="mc-nh">${it.nav<0?'再往右滑一次，或點一下':'再往左滑一次，或點一下'}</em></div></div>`;
+    if(it.ov)return `<div class="mc-card mc2 ov on" data-ov="1"><span class="mc2-ph mc2-ovi">🗺</span><div class="mc2-t"><small>DAY ${d.n} · 全天路線</small><b>${Object.keys(R.nums).length} 個地點</b><em>${nx?'往左滑一站一站看 ›':'往左滑一站一站看 ›'}</em></div></div>`;
+    if(it.g){const g=it.g;return `<div class="mc-card mc2 go" data-i="${it.i}" data-gi="${it.gi}"><span class="mc2-ph" style="--c:#7a8a5e"><i>${g.i}</i></span><div class="mc2-t"><small>${g.at?g.at+' 出發':'交通'}</small><b>${g.t}</b><em>${g.gd||''}</em></div></div>`;}
+    const s=it.s,k=locOf(s),tbd=stayTBD(s.card),c=s.card&&CARDS[s.card],img=c&&!tbd?cardImg(s.card):'',num=k?R.nums[k]:'',col=(KSTY[s.k]||KSTY['景點'])[2],opt=!/^\d/.test(s.t),tm=opt?s.t:s.t+(s.dur?' · '+s.dur:'');
+    return `<div class="mc-card mc2" data-i="${it.i}" style="--c:${col}"><span class="mc2-ph">${img?`<img src="${img}" alt="" loading="lazy">`:`<i>${s.i||'📍'}</i>`}${num?`<b class="mc2-num">${num}</b>`:''}</span><div class="mc2-t"><small>${tm}</small><b>${s.n}</b><em>${s.k}</em></div><button class="mc2-go" data-detail="${it.i}" aria-label="詳情">${ico('right',16)}</button></div>`;}).join('');
   const tr=$a('maRoute'),cards=[...tr.querySelectorAll('.mc-card:not(.nav)')],st=APP._mcEnd?cards[cards.length-1]:tr.querySelector('.mc-card.ov');APP._mcEnd=0;
   APP._mc=st;requestAnimationFrame(()=>{tr.scrollLeft=st.offsetLeft-(tr.clientWidth-st.offsetWidth)/2;if(!st.dataset.ov)mcFocus(st);});
   if(APP.pin)focusPin(APP.pin,true);
@@ -4499,7 +4531,26 @@ function mcFocus(c,o){const d=DAYS[APP.day],S=actStops(d);$a('maRoute').querySel
   const top=76*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
   if(c.dataset.ov){APP.pin=null;mapFocus(MZ,d,S,0,null,{overview:1});return;}
   const i=+c.dataset.i,gi=c.dataset.gi==null?null:+c.dataset.gi;
-  mapFocus(MZ,d,S,i,gi,Object.assign({vw:390,vh,fy},o||{}));APP.pin=gi==null?(locOf(S[i])||null):null;}
+  mapFocus(MZ,d,S,i,gi,Object.assign({vw:390,vh,fy,still:1},o||{}));APP.pin=gi==null?(locOf(S[i])||null):null;
+  mcBubble(d,S,i,gi);mcReveal(top,MH-bot);}
+/* 變更（一百三十四）：地圖不跟著換站縮放（still），選中的那站上方浮出深色名牌；名牌放在標記的 <g> 裡，所以縮放時維持螢幕大小 */
+function mcBubble(d,S,i,gi){const svg=MZ.svg;if(!svg)return;svg.querySelectorAll('.selbub').forEach(x=>x.remove());const s=S[i];if(!s)return;
+  let k,t1,t2;if(gi!=null&&gi>=0){const e=goEnds(d,S,i,gi),g=(s.go||[])[gi]||{};if(!e)return;k=e.b;t1=g.t;t2=g.at?g.at+' 出發':'';}
+  else if(s.k==='交通'&&!(s.go||[]).length&&GO_MODE[s.i]){const e=goEnds(d,S,i,-1);if(!e)return;k=e.b;t1=s.n;t2=s.t;}
+  else{k=stopLoc(d,S,i);t1=s.n.replace(/（[^）]*）$/,'');t2=/^\d/.test(s.t)?s.t+(s.dur?' · '+s.dur:''):s.t;}
+  const g=k&&svg.querySelector(`.mk[data-key="${k}"]`);if(!g)return;const ns='http://www.w3.org/2000/svg',b=document.createElementNS(ns,'g');b.setAttribute('class','selbub');
+  const r=thOn(g)?29:15;b.innerHTML=`<rect rx="9" fill="#2a221b"/><path fill="#2a221b"/><text class="b1" fill="#fff" font-size="13.5" font-weight="800"></text><text class="b2" fill="#fff" fill-opacity=".72" font-size="11"></text>`;
+  g.appendChild(b);const T1=b.querySelector('.b1'),T2=b.querySelector('.b2');T1.textContent=t1.length>15?t1.slice(0,14)+'…':t1;T2.textContent=t2||'';
+  let w=0;try{w=Math.max(T1.getComputedTextLength(),t2?T2.getComputedTextLength():0);}catch(_){w=t1.length*13;}w+=22;const h=t2?42:28,y0=-r-8-h;
+  b.querySelector('rect').setAttribute('x',-w/2);b.querySelector('rect').setAttribute('y',y0);b.querySelector('rect').setAttribute('width',w);b.querySelector('rect').setAttribute('height',h);
+  b.querySelector('path').setAttribute('d',`M-6 ${y0+h-1}L0 ${y0+h+6}L6 ${y0+h-1}Z`);
+  T1.setAttribute('x',-w/2+11);T1.setAttribute('y',y0+(t2?18:19));T2.setAttribute('x',-w/2+11);T2.setAttribute('y',y0+34);mapFront(g);
+  // 名牌超出畫面左右邊就往內推（小三角仍指著標記）
+  try{const R=b.querySelector('rect').getBoundingClientRect(),V=svg.getBoundingClientRect(),f=R.width/w;let dx=0;if(R.left<V.left+8)dx=V.left+8-R.left;else if(R.right>V.right-8)dx=V.right-8-R.right;
+    if(dx){const lx=dx/f;['rect','.b1','.b2'].forEach(q=>{const e=b.querySelector(q);e.setAttribute('x',+e.getAttribute('x')+lx);});}}catch(_){}}
+/* 使用者自己放大後，選中的那站跑出畫面外：只平移、不改倍率 */
+function mcReveal(top,bot){const Z=MZ,svg=Z.svg;if(!svg||Z.z<=1.01)return;const g=svg.querySelector('.mk.sel');if(!g)return;const x=+g.dataset.bx,y=+g.dataset.by;
+  const [vx,vy,vw,vh]=Z.vb,sx=(x-vx)/vw*Z.BW,sy=(y-vy)/vh*Z.BH;if(sx>40&&sx<Z.BW-40&&sy>top+50&&sy<bot-20)return;Z.anim(Z.z,x,y-((top+bot)/2-Z.BH/2)/Z.z,()=>Z.relayout(),380);}
 function focusPin(k,quiet,fromMap){
   APP.pin=k;const tr=$a('maRoute'),S=actStops(DAYS[APP.day]);
   const c=k&&[...tr.querySelectorAll('.mc-card[data-i]:not([data-gi])')].find(x=>locOf(S[+x.dataset.i])===k);
