@@ -3158,13 +3158,10 @@ const INFO_PANES=[['stay','住宿',[]],['spots','景點',[]],['tix','交通',['#
    每列 [id, 第幾天(0＝未定), 餐別, 地區, 店名, 料理, 備註, 狀態('in' 已排入／'c' 候選), 卡片 key, Google 地圖查詢字, 座標(沒卡片時填，[lat,lng])]。
    家人推薦改由記帳工具（trip-tools）收：「＋ 新增餐廳」開它的推薦表單，主辦人收錄後由 rsFam() 讀進來標「家人推薦」。 */
 const RESTO={v:1,date:'2026/10/07',list:[
- ['ndhotel',2,'點心','靜岡','日本平飯店 露台酒廊','下午茶','14:00–17:00，全景窗看富士山','c','ndhotel',''],
  ['aoba',2,'晚餐','靜岡','青葉橫丁','靜岡おでん','小店多，現場排','in','aoba',''],
- ['ichigo',3,'點心','靜岡','日晴農場（採草莓）','採草莓','10:00–10:45，要預約','in','hibare',''],
  ['shimizu',3,'午餐','靜岡','清水 河岸の市・まぐろ館','鮪魚丼','13:45 前後，中午人潮散了','in','shimizu',''],
  ['kinnoji',3,'晚餐','靜岡','金之字 本店','清水もつカレー','想在清水吃晚餐的話','c','kinnoji',''],
  ['shzminami',3,'晚餐','靜岡','靜岡站南口一帶','居酒屋・定食','車停 Airbnb 可以喝酒（店家待選）','in','','静岡駅南口 居酒屋',[34.9700,138.3893]],
- ['fruitking',4,'點心','熱海・河津','熱海フルーツキング','水果甜點','逛熱海銀座時順路','c','fruitking',''],
  ['yoichi',4,'晚餐','熱海・河津','土曜夜市（熱海魚市場）','海鮮市集','每週六 17:30–19:30','in','yoichi',''],
  ['lv-bf1',5,'早餐','熱海・河津','La Vista 飯店早餐','自助早餐（已訂，含在房價）','08:00・飯店餐廳，海鮮、烤牛肉、現做料理；吃完 9:15 搭接駁車','in','','La Vista ATAMI Terrace 熱海',P.lavista,[11,10,7,6].map(i=>IMG.lavista[i])],
  ['kz-kichimaru',5,'午餐','熱海・河津','きち丸','金目鯛煮付','漁師食堂・週四休（部分週三）・0558-32-1913','c','','きち丸 河津',[34.7547,138.9903]],
@@ -3187,14 +3184,14 @@ const RESTO={v:1,date:'2026/10/07',list:[
 function rsFsList(){const v=lsGet('izu-fsresto',null);return v&&Array.isArray(v.list)?v.list:[];}
 const rsSeeded=()=>rsFsList().some(r=>r.seed); // 主辦人把名單匯入資料庫之後，網站只看資料庫，不再看下面寫死的 RESTO
 function rsFam(){const L=rsFsList();if(rsSeeded())return L;const off=new Set(RESTO.list.map(r=>rsNorm(r.n)));return L.filter(r=>!off.has(rsNorm(r.n)));}
-const rsOff=()=>rsSeeded()?rsFam():RESTO.list.concat(rsFam());
+const rsOff=()=>(rsSeeded()?rsFam():RESTO.list.concat(rsFam())).filter(r=>r.m!=='點心'); // 點心已拿掉（變更（一百五十））：資料庫裡舊的點心不顯示
 function rsRegOf(ll){if(!ll)return '其他';const [la,lo]=ll;return la>=35.4?'東京':la<35.25&&lo<138.75?'靜岡':la<35.25?'熱海・河津':'其他';}
 /* restos 文件 → 名單列（網站名單、家人推薦頁、編輯面板共用） */
 const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.stringValue:'doubleValue' in v?+v.doubleValue:'integerValue' in v?+v.integerValue:'arrayValue' in v?(v.arrayValue.values||[]).map(rsVal):null;
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -3271,9 +3268,9 @@ async function rsNeedSet(k){const [dn,m]=k.split('|'),had=!!rsSlots(+dn).find(x=
     await rsDocReq('_cfg','PATCH',F,['status','cfg','rsc']);rsToast(had?`${DAYS[dn-1].date} ${m}：不用排了`:`${DAYS[dn-1].date} ${m}：改成要排`);}
   catch(e){if(old)RSC[k]=old;else delete RSC[k];lsSet('izu-rsc',RSC);rsRefresh();rsErr(e);}}
 setTimeout(rsPriLoad,1600);
-const RS_MEALS=['早餐','午餐','點心','晚餐'],RS_REGS=['靜岡','熱海・河津','東京'];
+const RS_MEALS=['早餐','午餐','晚餐'],RS_REGS=['靜岡','熱海・河津','東京'];
 const rsNorm=t=>(t||'').replace(/[\s・·（）()「」]/g,'').toLowerCase();
-function rsMealOf(t){const m=/^(\d\d):(\d\d)/.exec(t||'');if(!m)return '';const h=+m[1]+m[2]/60;return h<10.5?'早餐':h<14.5?'午餐':h<17?'點心':'晚餐';}
+function rsMealOf(t){const m=/^(\d\d):(\d\d)/.exec(t||'');if(!m)return '';const h=+m[1]+m[2]/60;return h<10.5?'早餐':h<16?'午餐':'晚餐';}
 function rsSlots(dn){ // 當天的用餐時段：行程裡的「美食」站＋有餐廳的餐別，依時間排序；沒有候選的飯店早餐不列
   const d=DAYS[dn-1],S=(d&&d.stops)||[],o={},ents=rsOff().filter(r=>r.d===dn),tm=t=>/^\d\d:\d\d/.test(t||'')?t:'';
   S.forEach(s=>{if(s.k!=='美食')return;const m=rsMealOf(s.t);if(!m||o[m])return;if(/早餐$/.test(s.n)&&!ents.some(r=>r.m===m))return;o[m]={m,t:s.t,n:s.n};});
@@ -3290,16 +3287,16 @@ function rsThumb(r){const yt=/^https:\/\//.test(r.v||'')?ytId(r.v):'',src=r.card
 const RS_AREA={
  '1|晚餐':['品川・高輪台','品川站～高輪台一帶（COMPASS STAY 附近，約 20:15 才到）'],
  '2|早餐':['品川・高輪','品川・高輪一帶（COMPASS STAY 出發前）'],'2|午餐':['靜岡站周邊','靜岡站周邊（剛取車，下午開上日本平）'],
- '2|點心':['日本平・夢テラス','日本平夢テラス 展望回廊、日本平飯店一帶'],'2|晚餐':['靜岡市區・青葉','靜岡市區 青葉橫丁・両替町一帶（Airbnb 走路約 20 分）'],
- '3|早餐':['靜岡 Airbnb','靜岡 Airbnb（馬渕，整棟可自理）'],'3|點心':['三保・日晴農場','清水區折戸 日晴農場（三保松原旁）'],
+ '2|晚餐':['靜岡市區・青葉','靜岡市區 青葉橫丁・両替町一帶（Airbnb 走路約 20 分）'],
+ '3|早餐':['靜岡 Airbnb','靜岡 Airbnb（馬渕，整棟可自理）'],
  '3|午餐':['清水港・河岸の市','清水港 河岸の市・まぐろ館一帶（逛完小丸子樂園走路過去）'],'3|晚餐':['靜岡站南口','靜岡站南口一帶（走回 Airbnb）'],
  '4|早餐':['靜岡 Airbnb','靜岡 Airbnb（退房前自理）'],'4|午餐':['靜岡站','靜岡站內・站前（還車後、13:00 新幹線前）'],
- '4|點心':['熱海站前','熱海站前 平和通り・LUSCA 一帶（14:20 接駁車前）'],'4|晚餐':['熱海・魚市場','熱海魚市場（土曜夜市）・熱海銀座一帶'],
- '5|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'5|午餐':['河津車站','河津車站～河津櫻步道一帶（走路可到）'],'5|點心':['河津櫻步道','河津櫻步道沿路（豐泉橋、交流館）'],
+ '4|晚餐':['熱海・魚市場','熱海魚市場（土曜夜市）・熱海銀座一帶'],
+ '5|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'5|午餐':['河津車站','河津車站～河津櫻步道一帶（走路可到）'],
  '5|晚餐':['熱海市區','熱海市區 銀座・渚町一帶（La Vista 附近，走路或計程車）'],
- '6|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'6|午餐':['熱海站前','熱海站前（13:30 新幹線前）'],'6|點心':['品川・高輪','品川・高輪一帶'],
+ '6|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'6|午餐':['熱海站前','熱海站前（13:30 新幹線前）'],
  '6|晚餐':['品川・六本木','品川～六本木一帶（COMPASS STAY 出發）'],
- '7|早餐':['品川・高輪','品川・高輪一帶'],'7|午餐':['神保町','神保町・神田一帶（之後去秋葉原）'],'7|點心':['秋葉原','秋葉原一帶'],'7|晚餐':['居酒屋橫丁','居酒屋橫丁（地點待定，品川出發 30 分內）'],
+ '7|早餐':['品川・高輪','品川・高輪一帶'],'7|午餐':['神保町','神保町・神田一帶（之後去秋葉原）'],'7|晚餐':['居酒屋橫丁','居酒屋橫丁（地點待定，品川出發 30 分內）'],
  '8|早餐':['品川・高輪','品川・高輪一帶（10:00 退房前）'],'8|午餐':['成田機場 T2','成田機場 第二航廈（12:00 報到後）']};
 function rsArea(dn,m){const a=RS_AREA[dn+'|'+m];if(a)return a;const d=DAYS[dn-1];if(!d)return null;const S=d.stops||[],sl=rsSlots(dn).find(x=>x.m===m);
   const i=sl?S.findIndex(s=>s.t===sl.t&&s.k==='美食'):-1,k=i>=0?stopLoc(d,S,i):'';return k&&NAMES[k]?[NAMES[k][0],NAMES[k][0]+' 一帶']:null;}
@@ -3495,7 +3492,7 @@ function renderResto(){
     const R=APP.rreg||'熱海・河津',regs=RS_REGS.concat(rsFam().some(r=>(r.reg||'其他')==='其他')?['其他']:[]);
     h+=`<div class="rs-chips">${regs.map(g=>{const c=rsOff().filter(r=>(r.reg||'其他')===g).length;return `<button data-rsreg="${g}" class="${R===g?'on':''}">${g} ${c}</button>`;}).join('')}</div>`;
     const ord=(a,b)=>(a.d||99)-(b.d||99)||RS_MEALS.indexOf(a.m)-RS_MEALS.indexOf(b.m),inR=r=>(r.reg||'其他')===R;
-    [['午餐',['午餐']],['晚餐',['晚餐']],['早餐・點心',['早餐','點心']]].forEach(([lab,ms])=>{
+    [['午餐',['午餐']],['晚餐',['晚餐']],['早餐',['早餐']]].forEach(([lab,ms])=>{
       const A=rsOff().filter(r=>inR(r)&&ms.includes(r.m)).sort(ord);
       if(A.length)groups.push({m:ms[0],head:lab,A,wd:1});});
   }
@@ -3504,7 +3501,7 @@ function renderResto(){
     const nd=RSP.own&&g.dn&&g.m&&!g.A.length?(rsSlots(g.dn).find(x=>x.m===g.m)?`<button class="rs-need" data-rsneed="${g.dn}|${g.m}" title="這一餐不用找餐廳，表格上改成「—」">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${g.dn}|${g.m}" title="這一餐要找餐廳，表格上顯示「待排」">這餐要排</button>`):'';
     return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.ar?`<p class="rs-area">📍 這一餐在 <b>${g.ar[1]}</b> 吃，推薦附近的店</p>`:''}${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
   h+=`<div class="rs-split${n?'':' nomap'}"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div>
-    <div class="rs-leg"><span><i style="background:${RS_COL.午餐}"></i>午餐</span><span><i style="background:${RS_COL.晚餐}"></i>晚餐</span><span><i style="background:${RS_COL.早餐}"></i>早餐・點心</span></div></div>
+    <div class="rs-leg"><span><i style="background:${RS_COL.午餐}"></i>午餐</span><span><i style="background:${RS_COL.晚餐}"></i>晚餐</span><span><i style="background:${RS_COL.早餐}"></i>早餐</span></div></div>
     <div class="rs-lst"><div class="rs-grid">${body||'<p class="rs-empty">這天沒有安排在外用餐（移動日／機場）。</p>'}${typeof rsSkipH==='string'?rsSkipH:''}</div></div></div>`;
   ps.forEach(p=>{p.innerHTML=h;rsDrawMap(p,pts);});
 }
