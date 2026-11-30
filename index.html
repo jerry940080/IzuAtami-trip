@@ -1473,6 +1473,8 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .st-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
 .rs-tx small.rs-st{color:#2b4c7e;font-weight:700}
 .mgrab{cursor:grab}.mgrab.dragging{cursor:grabbing}.mgrab .mk-a,.mgrab .rs-cl{cursor:pointer}
+.wheel-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(42,34,27,.82);color:#fff;font:700 14px var(--font-body);padding:10px 16px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}.wheel-hint.on{opacity:1}
+#maMap .osm-attr{left:auto;right:6px;bottom:auto;top:72px}
 </style>
 </head>
 <body>
@@ -3463,6 +3465,14 @@ function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>
     im.setAttribute('preserveAspectRatio','none');im.dataset.t=x+'/'+y;pend++;im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',done,{once:true});g.appendChild(im);}
   if(!pend)done();layer.appendChild(g);
   const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap';box.appendChild(a);}}
+/* 所有地圖都套用底圖（變更（一百三十））：svg[data-geo] 出現在畫面上（IntersectionObserver）就鋪圖磚；
+   電腦版沒有自己縮放功能的地圖（住宿、交通、總覽位置圖、首頁…）自動加一個縮放：拖曳平移、Ctrl／⌘＋滾輪縮放（一般滾輪照常捲頁面） */
+const TILE_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const svg=en.target;
+  if(typeof MOB!=='undefined'&&!MOB&&!svg._Z&&svg.parentElement&&!svg.closest('#heroMap')){const vb=svg.viewBox.baseVal;if(vb&&vb.width){const Z=makeZoom(vb.width,vb.height);Z.zmax=40;Z.init(svg,vb.width,vb.height);Z.mbind(svg.parentElement,'button,a',true);}}
+  requestAnimationFrame(()=>mapTiles(svg));}),{rootMargin:'200px'}):null;
+function tileWatch(root){if(!TILE_IO)return;(root.matches&&root.matches('svg[data-geo]')?[root]:[...(root.querySelectorAll?root.querySelectorAll('svg[data-geo]'):[])]).forEach(svg=>{if(!svg._tw){svg._tw=1;TILE_IO.observe(svg);}});}
+if(window.MutationObserver)new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)tileWatch(n);});}).observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(()=>tileWatch(document),0);
 /* 最近的車站與距離（直線 ×1.3 當步行距離、每分鐘 80 m） */
 function nearStation(ll){if(!ll)return null;let best=null;for(const k in P){if(!NAMES[k]||NAMES[k][1]!=='station'||k==='taipei')continue;const q=P[k],dy=(q[0]-ll[0])*111320,dx=(q[1]-ll[1])*111320*Math.cos(ll[0]*Math.PI/180),d=Math.hypot(dx,dy);if(!best||d<best.d)best={k,d,n:NAMES[k][0]};}
   if(!best||best.d>6000)return null;const w=best.d*1.3;return Object.assign(best,{txt:`🚉 ${best.n} ${best.d<1000?Math.round(best.d/10)*10+' m':(best.d/1000).toFixed(1)+' km'}${w<2500?'・走路約 '+Math.max(1,Math.round(w/80))+' 分':''}`});}
@@ -4249,7 +4259,7 @@ function layoutLabels(svg){
 function makeZoom(BW,BH){
 const Z={svg:null,z:1,vb:[0,0,BW,BH],BW,BH,zmax:16,done:0,sbar:null,_t:0,gen:0};
 Z.init=function(svg,W,H){
-  if(W){Z.BW=W;Z.BH=H;}Z.svg=svg;Z.z=1;Z.vb=[0,0,Z.BW,Z.BH];Z.done=0;Z.gen++; // gen：換圖後還在跑的舊動畫要停
+  if(W){Z.BW=W;Z.BH=H;}Z.svg=svg;svg._Z=Z;Z.z=1;Z.vb=[0,0,Z.BW,Z.BH];Z.done=0;Z.gen++; // gen：換圖後還在跑的舊動畫要停
   svg.querySelectorAll('.mk').forEach(g=>{const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')||'');if(m){g.dataset.bx=m[1];g.dataset.by=m[2];}});
   svg.querySelectorAll('circle.hit,.sp-rg circle').forEach(c=>c.dataset.r=c.getAttribute('r'));
   svg.querySelectorAll('.zs').forEach(g=>{const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform')||'');if(m){g.dataset.bx=m[1];g.dataset.by=m[2];}});
@@ -4292,7 +4302,7 @@ Z.anim=function(z1,cx,cy,done,D,fy,fxr){ // fy／fxr：目標點落在畫面的�
     Z.set(z,x,y,0,0);if(k<1)requestAnimationFrame(step);else{Z._anim=0;Z.relayout();if(done)done();}};
   requestAnimationFrame(step);
 };
-Z.relayout=function(){clearTimeout(Z._t);Z._t=setTimeout(()=>{if(Z.svg&&Z.svg._cfg)layoutLabels(Z.svg);},180);};
+Z.relayout=function(){clearTimeout(Z._t);Z._t=setTimeout(()=>{if(Z.svg&&Z.svg._cfg)layoutLabels(Z.svg);if(Z.svg)mapTiles(Z.svg);},180);};
 Z.frac=function(cx,cy){ // 螢幕座標 → 地圖可視範圍內的比例位置（考慮 meet 留白）
   const r=Z.svg.getBoundingClientRect(),s=Math.min(r.width/Z.BW,r.height/Z.BH),dw=Z.BW*s,dh=Z.BH*s;
   return [(cx-r.left-(r.width-dw)/2)/dw,(cy-r.top-(r.height-dh)/2)/dh,dw,dh];
@@ -4328,13 +4338,15 @@ Z.bind=function(box){
     Z.set(Z.z*Math.exp(-e.deltaY*.0025),Z.vb[0]+fx*Z.vb[2],Z.vb[1]+fy*Z.vb[3],fx,fy);Z.relayout();},{passive:false});
 };
 /* 電腦：滑鼠滾輪縮放（以游標為中心）、按住拖曳平移；拖過就吃掉接下來的 click，避免放開時誤點標記 */
-Z.mbind=function(box,skip){let drag=null;box.classList.add('mgrab');
-  box.addEventListener('wheel',e=>{if(!Z.svg)return;e.preventDefault();const [fx,fy]=Z.frac(e.clientX,e.clientY);Z.set(Z.z*Math.exp(-e.deltaY*.002),Z.vb[0]+fx*Z.vb[2],Z.vb[1]+fy*Z.vb[3],fx,fy);Z.relayout();},{passive:false});
-  box.addEventListener('mousedown',e=>{if(!Z.svg||e.button!==0||(skip&&e.target.closest(skip)))return;drag={x:e.clientX,y:e.clientY,vb:Z.vb.slice(),moved:0};e.preventDefault();});
-  const mv=e=>{if(!drag)return;if(!box.isConnected){drag=null;return;}const [,,dw,dh]=Z.frac(0,0),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<=3)return;
-    if(!drag.moved){drag.moved=1;box.classList.add('dragging');}Z.set(Z.z,drag.vb[0]-dx*Z.vb[2]/dw,drag.vb[1]-dy*Z.vb[3]/dh,0,0);};
-  const up=()=>{if(!drag)return;const m=drag.moved;drag=null;box.classList.remove('dragging');if(m){Z.relayout();box._eat=Date.now();}};
-  addEventListener('mousemove',mv);addEventListener('mouseup',up);
+Z.mbind=function(box,skip,ctrl){if(box._mz){box._mz.Z=Z;return;}const M=box._mz={Z};let drag=null;box.classList.add('mgrab');
+  box.addEventListener('wheel',e=>{const Z=M.Z;if(!Z.svg||!Z.svg.isConnected)return;
+    if(ctrl&&!(e.ctrlKey||e.metaKey)){let h=box.querySelector(':scope>.wheel-hint');if(!h){h=document.createElement('div');h.className='wheel-hint';h.textContent=/Mac/.test(navigator.platform)?'按住 ⌘ 再滾輪可以縮放地圖':'按住 Ctrl 再滾輪可以縮放地圖';box.appendChild(h);}
+      h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('on'),1200);return;}
+    e.preventDefault();const [fx,fy]=Z.frac(e.clientX,e.clientY);Z.set(Z.z*Math.exp(-e.deltaY*.002),Z.vb[0]+fx*Z.vb[2],Z.vb[1]+fy*Z.vb[3],fx,fy);Z.relayout();},{passive:false});
+  box.addEventListener('mousedown',e=>{const Z=M.Z;if(!Z.svg||!Z.svg.isConnected||e.button!==0||(skip&&e.target.closest(skip))||!e.target.closest('svg'))return;drag={Z,x:e.clientX,y:e.clientY,vb:Z.vb.slice(),moved:0};e.preventDefault();});
+  addEventListener('mousemove',e=>{if(!drag)return;const Z=drag.Z,[,,dw,dh]=Z.frac(0,0),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<=3)return;
+    if(!drag.moved){drag.moved=1;box.classList.add('dragging');}Z.set(Z.z,drag.vb[0]-dx*Z.vb[2]/dw,drag.vb[1]-dy*Z.vb[3]/dh,0,0);});
+  addEventListener('mouseup',()=>{if(!drag)return;const m=drag.moved,Z=drag.Z;drag=null;box.classList.remove('dragging');if(m){Z.relayout();box._eat=Date.now();}});
   box.addEventListener('click',e=>{if(Date.now()-(box._eat||0)<300){e.stopPropagation();e.preventDefault();}},true);};
 return Z;}
 const MZ=makeZoom(390,400),SZ=makeZoom(390,340),FZ=makeZoom(390,340),TZ=makeZoom(390,340);
@@ -4704,7 +4716,7 @@ function deskInit(){
      W=oW;H=oH;const f=svg.querySelector('.mk,.mk-a');(f?f:svg.lastChild).insertAdjacentHTML('beforebegin',`<g class="txrs">${g}</g>`);}
     // 點色塊或欄位標題：地圖放大到那一區（標記維持原大小）；「← 看全部地區」還原
     (skip||[]).forEach(k=>svg.querySelectorAll(`.mk[data-key="${k}"]`).forEach(g=>(g.closest('.mk-a')||g).classList.add('ovz-only'))); // skip：離別的點太近，放大後才畫
-    const Z=makeZoom(MW,MH);Z.zmax=60;Z.init(svg);const mb=box.querySelector('.shzb-map');
+    const Z=makeZoom(MW,MH);Z.zmax=60;Z.init(svg);const mb=box.querySelector('.shzb-map');Z.mbind(mb,'.ovz-back',true);
     mb.insertAdjacentHTML('beforeend','<button class="ovz-back" hidden>← 看全部地區</button><div class="ovz-hint">點色塊或下面的地區標題，放大看那一區</div>');
     const back=mb.querySelector('.ovz-back');
     const mark=n=>{box.dataset.on=n;box.querySelectorAll('.shzb-col').forEach(c=>{c.classList.toggle('on',c.dataset.r===n);c.classList.toggle('off',!!n&&c.dataset.r!==n);});};

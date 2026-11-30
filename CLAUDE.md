@@ -1773,6 +1773,16 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - **電腦也能滾輪縮放、拖曳平移**（同日追加）：`makeZoom` 多一個 `Z.mbind(box,略過的選擇器)`（滾輪以游標為中心縮放、按住拖曳、拖過吃掉放開時的 click、游標 grab），餐廳地圖電腦版改用它（原本電腦只有 ＋／－ 鈕）。之後其他地圖套底圖時一起用。驗證 scratchpad `tile/drag.js`。
 - 驗證：scratchpad `tile/t.js`（電腦 12 張 z15 鋪滿、放大換 z17、名單距離、點店畫線、手機 z9 鋪滿、無錯誤）、`check.js` 通過。
 
+### 2026-11-30 變更（一百三十）：街道地圖底圖套用到全部地圖
+使用者確認試做後要全部套用。
+- **全部地圖自動鋪底圖**：`IntersectionObserver`（`TILE_IO`）＋`MutationObserver` 盯著所有 `svg[data-geo]`（buildMap 畫的都有），出現在畫面上（含 200px 預載）就 `mapTiles`；隱藏的頁面、分頁不會下載圖磚。
+  縮放停下：`makeZoom` 預設的 `Z.relayout` 也會呼叫 `mapTiles`（動畫結束本來就會呼叫 relayout），所以每日地圖、手機地圖分頁、景點／住宿頁、總覽色塊圖放大後都會換更細的圖磚。
+- **電腦版縮放**：`Z.mbind(box,略過選擇器,ctrl)` 改成同一個容器只綁一次（`box._mz.Z` 換成新的地圖）。
+  沒有自己縮放的地圖（住宿頁、交通地圖、總覽位置圖…）由 `TILE_IO` 自動加一個 `makeZoom`＋`mbind(…,'button,a',true)`：**拖曳平移、Ctrl／⌘＋滾輪縮放**，一般滾輪照常捲頁面並跳提示「按住 Ctrl 再滾輪可以縮放地圖」（`.wheel-hint`）；總覽色塊圖（`ovBuild`）也是 Ctrl＋滾輪。
+  每日地圖（左邊整片）與餐廳地圖維持一般滾輪就縮放。首頁 `#heroMap` 不加縮放（有自己的 hover 展開）。`makeZoom.init` 會設 `svg._Z`，用來判斷地圖是否已經有縮放。
+- 手機地圖分頁的「© OpenStreetMap」移到右上（底部被卡片列擋住）。
+- 驗證：scratchpad `tile/all.js`（電腦首頁、Day 2、Day 5、靜岡總覽、熱海河津總覽、交通、住宿、餐廳都鋪了圖磚；住宿地圖一般滾輪出提示、Ctrl＋滾輪放大；手機地圖、景點、住宿、交通；無錯誤）、`tile/t.js`、`tile/drag.js`、`check.js` 通過。截圖 `tile/a_*.png`（假圖磚）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
