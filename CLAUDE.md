@@ -1822,6 +1822,13 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 使用者：電腦版「記一筆」還是彈出手機那種窄長視窗。從三個樣板（scratchpad `acc/acc_all.png`：A 右側面板／B 置中寬視窗兩欄／C 列表最上面展開）選 **A**。
 行程網站沒動（記帳是嵌入的 trip-tools iframe），細節見 trip-tools CLAUDE.md「電腦版表單改成右側面板」。驗證 scratchpad `acc/t.js`。
 
+### 2026-11-30 變更（一百三十六）：電腦版住宿頁右欄只留標題，說明疊在大照片下緣；拿掉門牌
+使用者：右欄只要大項標題，說明點了才顯示；從三個樣板（scratchpad `stl/all.png`：A 疊在大照片下緣／B 右欄手風琴／C 照片下方）選 **A**，並要求「文字太長就簡化」。
+- `stayDeskHTML`：右欄 `.dkv-sec` 只剩標籤＋標題＋「›」；選到某一組照片時（`gi>0`），大照片下緣疊一條深色漸層字幕 `.dkv-say`（標籤、標題、說明），換組就換字，總覽不顯示。手機住宿頁照舊（說明在每段照片旁）。
+- 精簡說明（三家已訂的，每段 60 字內）：COMPASS STAY 外觀／客廳／臥室、La Vista 三段重寫；靜岡 Airbnb 原本就短。手機也跟著變短。
+- **隱私**：靜岡 Airbnb「抵達」段原本寫著門牌號碼，已拿掉（變更（一百一十六）的規則：公開網頁只寫到町名）。
+- 驗證：scratchpad `stl/t.js`（總覽沒字幕、右欄沒內文、點 2F 字幕出現、換張仍在 2F、La Vista、手機照常、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
