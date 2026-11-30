@@ -1798,6 +1798,16 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - 全站檢查（scratchpad `audit2.js`：電腦 18 頁、手機 4 個分頁＋4 個資訊分段，逐一看每個按鈕有沒有被別的東西蓋住）：沒有其他被擋的按鈕；地圖上互相重疊的標記是既有的（擠在一起的點）。
 - **新增 class 前先 `grep` 確認沒人用過**。
 
+### 2026-11-30 變更（一百三十三）：電腦版每天標題列加雨備開關（全部一起切換）
+使用者：每一天都要有按鈕直接看雨備版本，而不是電腦版時刻表下面那段文字。選「全部一起切換」（和手機同一個開關、同一個 localStorage `izu-rain`）。
+- 每日頁 `day-head` 多一顆 `.rain-tg.dk-rtg[data-dkrain]`（只在 `html.dk` 顯示）。`deskInit` 的 `dkRain(anim)`：切 `html.rainy-ui`（整站換陰天灰藍，0.7 秒淡入淡出 `html.dk-theming`）、
+  每天的 `ul.tl[data-tl]` 用 `tlLis(d,stopsToTl(actStops(d)))` 重畫（住宿小卡 `.stbf`、餐廳候選連結 `rsTlPaint` 跟著補）、`[data-rnote]` 在雨備時顯示「☔ 雨天版」＋`d.rain` 說明（沒有雨天版的天寫「照原行程走」）、
+  目前那天的地圖用 `dayMapCfg(d,actStops(d))` 重畫；`dkFocus` 也改讀 `actStops(d)`。
+- 原本時刻表下方一直顯示的 `.rain` 說明拿掉了（只在雨備時以 `.dk-rainnote` 出現在時刻表上方）。時刻表一列的 HTML 抽成 `tlLis(d,tl)`。
+- 桌機一開頁就依存檔套用（`dkRain(false)`）；`APP.rain` 在電腦版由 `deskInit` 讀，手機仍由 `appInit` 讀。
+- `STOPS` 的 `d` 不要放 HTML：Day 3 的「車停 <b>P2 停車場</b>」在照片卡裡斷成三行，已改回純文字。
+- 驗證：scratchpad `mapq/rain.js`（Day 3 晴雨列不同、雨天說明、點列照片卡、Day 1 沒有雨天版的提示、重新整理後記得、Day 6 雨天版 MOA、切回晴天、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

@@ -981,6 +981,13 @@ html.rainy-ui body{background:#e4eaf1}
 .rain-tg.on .ic .rain{transform:none;opacity:1}
 .rain-tg.on{background:var(--color-accent-600);color:#fff}
 .rain-tg.on .ic{background:rgba(255,255,255,.22)}
+/* 電腦版每日頁的雨備開關與雨天版說明（變更（一百三十三）） */
+.dk-rtg{flex:0 0 auto;align-self:flex-start;border:1.5px solid var(--color-accent-300,#e0b089);box-shadow:0 2px 8px rgba(42,34,27,.08)}
+.dk-rtg.on{border-color:transparent}
+html:not(.dk) .dk-rtg{display:none}
+.dk-rainnote{margin:0 0 12px;background:#e3ebf4;border-left:4px solid #3f6fa8;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.6;color:#1f2a36}
+.dk-rainnote b{color:#2f578a}
+html.dk-theming body,html.dk-theming body *{transition:background-color .55s,color .55s,border-color .55s,fill .55s,stroke .55s!important}
 .rain-tg:active{transform:scale(.95)}
 .ph-act{display:flex;align-items:center;gap:8px}
 .mh-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -2000,7 +2007,7 @@ const STOPS={
 3:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，前一晚在站前超商或麵包店買好',go:[{at:'09:15',i:'🚗',t:'開車出發',gd:'開車 → 日晴農場（清水區折戸）　約 40 分（估）'}]},
  {t:'10:00',i:'🍓',n:'日晴農場 採草莓（10:00 場）',k:'體驗',d:'三保松原旁的減農藥草莓園・10:00–10:45；平日上午第一場果子最多。品種、價格、預約方式待確認',card:'hibare',dur:'45 分',go:[{at:'10:45',i:'🚗',t:'開車前往ドリームプラザ',gd:'日晴農場 → エスパルスドリームプラザ P2 停車場　約 10 分（估）；時間抓寬一點，11:30 前到就好'}]},
- {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'車停 <b>P2 停車場</b>。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
+ {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'車停 P2 停車場。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
  {t:'13:45',i:'🦐',n:'まぐろ館午餐・いちば館買東西',k:'美食',d:'中午人潮散了比較不用排；まぐろ館各店時間不同（みやもと到 16:00、漁師めし 岸家到 20:00），いちば館 9:30–17:30、週三休。吃完買干物、櫻花蝦',card:'shimizu',dur:'1 小時 15 分',go:[{at:'15:00',i:'🚶',t:'走回 P2 停車場',gd:'清水河岸の市 → ドリームプラザ P2　步行約 12 分',to:'maruko'},{at:'15:30',i:'🚗',t:'開車前往三保松原',gd:'ドリームプラザ → 三保松原　約 20 分'}]},
  {t:'15:50',i:'🌲',n:'三保松原・看夕陽（日沒 17:25）',k:'景點',d:'先走御穗神社的神の道（500 公尺松林參道），再到羽衣の松看夕陽：2/12 日沒約 17:25，富士山會被夕照染色',card:'miho',cx:['mihoshrine'],dur:'1 小時 55 分',go:[{at:'17:45',i:'🚗',t:'開車回 Airbnb',gd:'三保 → 靜岡 Airbnb　開車約 40 分（估；車續租到 2/13，不用還）'}]},
  {t:'18:30',i:'🏠',n:'回 Airbnb 停車、拿泳衣',k:'住宿',d:'車停在 Airbnb 就不再開，晚上可以喝酒；男女一起進三溫暖要穿泳衣',at:'shizuhotel',dur:'15 分',go:[{at:'18:45',i:'🚶',t:'步行約 10 分',gd:'Airbnb → 泉サウナ（靜岡站南口）　步行約 10 分（估）'}]},
@@ -2087,7 +2094,7 @@ const RAIN_STOPS={
 3:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，前一晚在站前超商或麵包店買好',go:[{at:'09:15',i:'🚗',t:'開車出發',gd:'開車 → 日晴農場（清水區折戸）　約 40 分（估）'}]},
  {t:'10:00',i:'🍓',n:'日晴農場 採草莓（10:00 場）',k:'體驗',d:'下雨照去前先問是不是溫室・10:00–10:45',card:'hibare',dur:'45 分',go:[{at:'10:45',i:'🚗',t:'開車前往ドリームプラザ',gd:'日晴農場 → エスパルスドリームプラザ P2 停車場　約 10 分（估）；時間抓寬一點，11:30 前到就好'}]},
- {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'雨天照逛（室內）。車停 <b>P2 停車場</b>。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
+ {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'雨天照逛（室內）。車停 P2 停車場。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
  {t:'13:45',i:'🦐',n:'まぐろ館午餐・いちば館買東西',k:'美食',d:'有屋頂；吃完買干物、櫻花蝦',card:'shimizu',dur:'1 小時 15 分',go:[{at:'15:00',i:'🚶',t:'走回ドリームプラザ',gd:'清水河岸の市 → ドリームプラザ　步行約 12 分（撐傘；雨大可以叫計程車）',to:'maruko'},{at:'17:00',i:'🚗',t:'開車回 Airbnb',gd:'回ドリームプラザ館內多待一會，17:00 開車 → 靜岡 Airbnb　約 35 分（估）'}]},
  {t:'選項',i:'🌲',n:'三保松原（雨停再去）',k:'選項',d:'看不到夕陽就跳過',card:'miho'},
  {t:'17:35',i:'🏠',n:'回 Airbnb 停車、拿泳衣',k:'住宿',d:'車停好就不再開，晚上可以喝酒',at:'shizuhotel',dur:'15 分',go:[{at:'17:50',i:'🚶',t:'步行約 10 分',gd:'Airbnb → 泉サウナ（靜岡站南口）　步行約 10 分（估）'}]},
@@ -2838,6 +2845,8 @@ function bgRow(ls){
   if(!ls.length) return '';
   return '<div class="mapbg"><b>圖中鐵道</b>'+ls.map(L=>'<span class="lg"><i style="border-color:'+L.c+'"></i>'+L.n+'</span>').join('')+'</div>';
 }
+/* 時刻表一列一列的 HTML（電腦版雨備切換時重畫，變更（一百三十三）） */
+function tlLis(d,tl){return tl.map(r=>{const hx=r.x||r.card;return `<li class="${r.move?'move':''}${hx?' hx':''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}</span><span class="i">${r.i}</span><span><div class="h">${r.h}${hx?'<i class="xv">⌄</i>':''}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span></li>`;}).join('');}
 const daysEl=document.getElementById('days');
 const dayBlocks=DAYS.map(d=>{
   const mcfg=dayMapCfg(d);d._mcfg=mcfg;
@@ -2847,6 +2856,7 @@ const dayBlocks=DAYS.map(d=>{
     <div class="day-head">
       <div class="num"><small>Day</small>${d.n}</div>
       <div class="t"><h2>${d.date}（${d.wd}）${d.title}</h2><div class="sub">${d.sub}</div></div>
+      <button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button>
       <div class="stay stay-b" data-stbday="${d.n}"><div class="lab">今晚住</div>${d.stay}</div>
       <div class="wts dk" data-wxt="${d.n}" title="天氣">${wxTiles(d)}</div>
       <div class="wxd dk" data-wxd="${d.n}">${wxDetail(d)}</div>
@@ -2854,8 +2864,8 @@ const dayBlocks=DAYS.map(d=>{
     <div class="day-body">
       <div class="mapcard" data-day="${d.n}"><div class="maphead"><span class="n">${d.n}</span><span class="t"><b>${d.date}（${d.wd}）</b>${d.title}</span><i class="chev" aria-hidden="true"></i></div>${buildMap(mcfg,{aria:'第'+d.n+'天路線圖',big:MOB})}<div class="mapfoot">${legend}<button type="button" class="replay">重播路線</button></div>${bgRow(bgLines)}</div>
       <div>
-        <ul class="tl">${d.tl.map(r=>{const hx=r.x||r.card;return `<li class="${r.move?'move':''}${hx?' hx':''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}</span><span class="i">${r.i}</span><span><div class="h">${r.h}${hx?'<i class="xv">⌄</i>':''}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span></li>`;}).join('')}</ul>
-        ${d.rain?`<div class="rain">${d.rain}</div>`:''}
+        <div class="dk-rainnote" data-rnote="${d.n}" hidden></div>
+        <ul class="tl" data-tl="${d.n}">${tlLis(d,d.tl)}</ul>
       </div>
     </div>
     <div class="cards">${dayCards(d).map(([k,n])=>cardHTML(k,n)).join('')}</div>
@@ -4781,13 +4791,26 @@ function deskInit(){
     const col=lay.querySelector('.dk-tl');col.append(head,tlw);if(pn)col.append(pn);
     body.remove();if(cards)cards.classList.add('dk-old');wrap.prepend(lay);});
   function dkMapBuild(n){const d=DAYS[n-1],box=document.querySelector(`.dk-map[data-day="${n}"]`);if(!box)return;const Wd=box.clientWidth,Hd=box.clientHeight;if(!Wd||!Hd)return;
-    const cfg=dayMapCfg(d);d._mcfg=cfg;const sv=box.querySelector('.dk-msvg');sv.innerHTML=buildMap(cfg,{W:Wd,H:Hd,aria:'第'+n+'天路線圖',pad:60});
+    const cfg=dayMapCfg(d,actStops(d));d._mcfg=cfg;const sv=box.querySelector('.dk-msvg');sv.innerHTML=buildMap(cfg,{W:Wd,H:Hd,aria:'第'+n+'天路線圖',pad:60});
     const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;try{layoutLabels(svg);}catch(_){}animateMap(svg);
     const Z=DZ[n]||(DZ[n]=makeZoom(Wd,Hd));Z.zmax=800;Z.init(svg,Wd,Hd);DKW[n]=Wd+'x'+Hd;
     const sel=box.closest('.dk-dayl').querySelector('.tl li.sel');if(sel)dkFocus(sel,{noAnim:1});}
+  /* 電腦版雨備：每天標題列一顆按鈕，全部一起切換（和手機同一個 izu-rain），時刻表、地圖都換成雨天版（變更（一百三十三）） */
+  function dkRain(anim){const on=!!APP.rain;document.documentElement.classList.toggle('rainy-ui',on);
+    if(anim){document.documentElement.classList.add('dk-theming');setTimeout(()=>document.documentElement.classList.remove('dk-theming'),700);}
+    document.querySelectorAll('[data-dkrain]').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.querySelector('.tx').textContent=on?'雨備':'晴天';});
+    DAYS.forEach(d=>{const ul=document.querySelector(`ul.tl[data-tl="${d.n}"]`);if(!ul)return;const S=actStops(d);
+      ul.innerHTML=tlLis(d,stopsToTl(S));
+      ul.querySelectorAll('.stbf[data-card]').forEach(e=>{const rg=stayRgOfCard(e.dataset.card);e.outerHTML=rg?stayBriefHTML(rg,{dk:1,lab:'住這裡'}):'';});
+      const nt=document.querySelector(`[data-rnote="${d.n}"]`);if(nt){nt.hidden=!on;nt.innerHTML=on?(d.rainStops?`<b>☔ 雨天版</b>${d.rain?'　'+d.rain.replace(/^<b>雨備<\/b>\s*/,''):''}`:'<b>☔ 雨備</b>　這天沒有另外的雨天版，照原行程走。'):'';}
+      const sec=document.getElementById('day'+d.n);if(sec){const fc=sec.querySelector('.dk-fcard');if(fc)fc.hidden=true;}});
+    try{rsTlPaint();}catch(_){}
+    const m=/^day(\d)$/.exec(cur||'');if(m){const n=+m[1];if(DZ[n]&&DZ[n].svg){rideLeg(DZ[n],null);mapClearSel(DZ[n].svg);}dkMapBuild(n);}}
+  APP.rain=lsGet('izu-rain',false)===true;
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;APP.rain=!APP.rain;lsSet('izu-rain',APP.rain);dkRain(true);});
   function dkFocus(li,o={}){const sec=li.closest('.day'),n=+sec.id.slice(3),d=DAYS[n-1],Z=DZ[n];if(!Z||!Z.svg)return;
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));li.classList.add('sel');
-    const si=+li.dataset.si,gi=li.dataset.gi==null?null:+li.dataset.gi,S=d.stops,st=S[si];
+    const si=+li.dataset.si,gi=li.dataset.gi==null?null:+li.dataset.gi,S=actStops(d),st=S[si];
     mapFocus(Z,d,S,si,gi,{ppk:110,vw:Z.BW-340,vh:Z.BH-80,fx:.56,fy:.46,noMove:o.noMove,D:o.noAnim?1:460});
     const fc=sec.querySelector('.dk-fcard');if(!fc)return;
     if(gi!=null){const g=(st.go||[])[gi];fc.hidden=false;fc.innerHTML=`<div class="dk-fc-go"><span>${g.i}</span><div><small>${g.at||''}</small><b>${g.t}</b>${g.gd?`<p>${g.gd}</p>`:''}</div></div>`;return;}
@@ -4813,6 +4836,7 @@ function deskInit(){
   side.addEventListener('click',e=>{if(e.target.closest('a'))document.documentElement.classList.remove('dk-peek');});
   let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{const m=/^day(\d)$/.exec(cur||'');if(m)dkMapBuild(+m[1]);},200);});
   const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));show(h||'home');};
+  dkRain(false);
   addEventListener('hashchange',fromHash);fromHash();
   document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select'))return;if(!document.getElementById('modal').hidden||!document.getElementById('lb').hidden)return;
     if(cur==='stay'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const R=rgOf(document.getElementById('stay').dataset.sel),k=R?rgSel(R).key:STAYS[0].key,dd=e.key==='ArrowRight'?1:-1,SS=STAYS.find(x=>x.key===k);if(SS&&isHotelCand(SS))htStep(k,dd);else dkvGo(k,(DKV[k]||0)+dd);return;}
