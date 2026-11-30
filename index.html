@@ -1468,6 +1468,10 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .rs-area{margin:2px 0 8px;font-size:12.5px;color:#56633f;background:#eef1e6;border-radius:10px;padding:6px 10px;line-height:1.5}.rs-area b{color:#3f4a2c}
 .rse .rs-area{margin:-4px 0 12px}.rs-area[hidden]{display:none}
 .rs-wk td{height:64px}
+.rs-map{position:relative}svg.tiled .railbg{display:none}svg .tiles image{pointer-events:none}
+.osm-attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:4px;text-decoration:none;z-index:3}
+.st-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
+.rs-tx small.rs-st{color:#2b4c7e;font-weight:700}
 </style>
 </head>
 <body>
@@ -2605,10 +2609,12 @@ function buildMap(cfg,opts={}){
   cfg.pts.forEach(kk=>{if(!order.includes(kk))order.push(kk);});
   if(cfg.auto)for(let i=order.length-1;i>=0;i--)if(!cfg.pts.includes(order[i]))order.splice(i,1); // 自動路線的起點可能在圖外（前一晚的住宿），不畫標記
   const mks=order.map(kk=>marker(kk,pr,(cfg.labels||{})[kk],opts.big,(cfg.nums||{})[kk])).join('');
-  const out=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.aria||'路線圖'}">
+  const geo=[pr.s,pr.k,(bbox.lo0+bbox.lo1)/2,(bbox.la0+bbox.la1)/2,W,H,PADT,PADB].map(v=>+(+v).toFixed(7)).join(',');
+  const out=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${opts.aria||'路線圖'}" data-geo="${geo}">
 <rect width="${W}" height="${H}" fill="#d7e3ea"/>
 <path d="${landPaths(pr,LAND_WIDE)}" fill="#ece6d8"/><path d="${landPaths(pr)}" fill="#ece6d8" stroke="#c9bfa9" stroke-width=".7" stroke-linejoin="round"/>
-${railBg(pr,bbox)}
+<g class="tiles"></g>
+<g class="railbg">${railBg(pr,bbox)}</g>
 <g class="legs">${legs}</g>
 <g class="mks">${mks}</g>
 ${scaleBar(pr)}
@@ -3242,10 +3248,10 @@ const rsLL=r=>r.ll||(r.card&&P[r.card])||null;
 function rsRow(r,withDay,num){
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const pri=rsIsPri(r),pill=(pri?'<em class="rp p-pri">★ 優先</em>':'')+(r.st==='in'?'<em class="rp p-ok">已排入</em>':'')+(r.fam?'<em class="rp p-fam">家人推薦</em>':'');
-  const sub=[withDay?(r.d?`Day ${r.d} ${r.m}`:`未定 ${r.m||''}`):'',esc(r.c),r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam?(r.by?esc(r.by)+' 推薦':''):r.note,r.fam?esc(r.note):'',num?'':'地圖上沒有位置'].filter(Boolean).join(' · ');
+  const sub=[withDay?(r.d?`Day ${r.d} ${r.m}`:`未定 ${r.m||''}`):'',esc(r.c),r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam?(r.by?esc(r.by)+' 推薦':''):r.note,r.fam?esc(r.note):'',num?'':'地圖上沒有位置'].filter(Boolean).join(' · ');const ns=nearStation(rsLL(r));
   const act=r.card&&CARDS[r.card]?` data-full="${r.card}"`:` data-rsx="${r.fam?'f':'o'}:${r.id}"`;
   const drg=RSP.own&&r.doc&&!MOB;
-  return `<div class="rs-it"${num?` data-rsn="${num}"`:''}${drg?` draggable="true" data-rsdrag="${r.id}" title="拖到上面一週表的任一格就能換日期、餐別"`:''}>${drg?'<span class="rs-grip" aria-hidden="true">⋮⋮</span>':''}<div class="rs-main"${act}><div class="rs-thw">${rsThumb(r)}${num?`<i class="rs-n" style="background:${RS_COL[r.m]||'#2a221b'}">${num}</i>`:''}</div><div class="rs-tx"><b>${r.fam?esc(r.n):r.n}${pill}</b><small>${sub}</small></div></div>
+  return `<div class="rs-it"${num?` data-rsn="${num}"`:''}${drg?` draggable="true" data-rsdrag="${r.id}" title="拖到上面一週表的任一格就能換日期、餐別"`:''}>${drg?'<span class="rs-grip" aria-hidden="true">⋮⋮</span>':''}<div class="rs-main"${act}><div class="rs-thw">${rsThumb(r)}${num?`<i class="rs-n" style="background:${RS_COL[r.m]||'#2a221b'}">${num}</i>`:''}</div><div class="rs-tx"><b>${r.fam?esc(r.n):r.n}${pill}</b><small>${sub}</small>${ns?`<small class="rs-st">${ns.txt}</small>`:''}</div></div>
     ${RSP.can&&r.d&&r.st!=='in'?`<button class="rs-pri${pri?' on':''}" data-rspri="${r.d}|${r.m}|${r.id}" aria-pressed="${pri}" title="${pri?'取消優先':'設為優先考慮'}">${pri?'★':'☆'}</button>`:''}${/^https:\/\/[^\s"<>]+$/.test(r.v||'')?`<button class="rs-vd" data-rsx="${r.fam?'f':'o'}:${r.id}" aria-label="看推薦影片">▶</button>`:''}<a class="rs-gm" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟">${ico('pin',17)}</a></div>${RSP.own&&r.doc?rsAdmHTML(r):''}`;}
 /* 主辦人（登入記帳、是這趟的主辦人）才看得到：設為已定／改回候選、移到別天別餐、編輯、刪除。資料存在記帳工具的 restos */
 function rsAdmHTML(r){const cur=r.d?r.d+'|'+r.m:'';
@@ -3435,6 +3441,34 @@ function renderResto(){
   ps.forEach(p=>{p.innerHTML=h;rsDrawMap(p,pts);});
 }
 /* 餐廳地圖：借 buildMap 畫海岸線與編號圓標（暫時註冊 rs_ 開頭的地點），再依餐別換圓標顏色；可縮放 */
+/* 街道地圖底圖（變更（一百二十九），試做：先用在餐廳地圖）：OpenStreetMap 圖磚當底，我們的標記、路線疊在上面。
+   buildMap 把投影參數寫在 svg 的 data-geo（s,k,中心經度,中心緯度,W,H,PADT,PADB）；mapTiles(svg) 依目前 viewBox 與螢幕寬度挑圖磚層級，
+   每張圖磚用投影算出四角位置放成 <image>（小範圍內 Web Mercator 和我們的等距投影誤差很小）。縮放停下後再呼叫一次換解析度。離線或載不到就保留原本的海岸線底圖。 */
+const TILE_URL=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+function mapGeo(svg){const g=(svg.dataset.geo||'').split(',').map(Number);if(g.length<8||!g[0])return null;const [s,k,cx,cy,W0,H0,ex,exb]=g;
+  return {pt:(la,lo)=>[W0/2+(lo-cx)*k*s,H0/2+(ex-exb)/2-(la-cy)*s],inv:(x,y)=>[cy-(y-H0/2-(ex-exb)/2)/s,cx+(x-W0/2)/(k*s)],s,k};}
+function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>.tiles');if(!G||!layer||navigator.onLine===false)return;
+  const vb=svg.viewBox.baseVal,sw=svg.getBoundingClientRect().width;if(!sw||!vb.width)return;
+  const pxDegLon=G.k*G.s*sw/vb.width/G.k,z=Math.max(5,Math.min(19,Math.round(Math.log2(pxDegLon*360/256*(window.devicePixelRatio>1?1.4:1)))));
+  const [la1,lo0]=G.inv(vb.x,vb.y),[la0,lo1]=G.inv(vb.x+vb.width,vb.y+vb.height),n=2**z;
+  const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
+  const X0=tx(lo0),X1=tx(lo1),Y0=ty(la1),Y1=ty(la0);if((X1-X0+1)*(Y1-Y0+1)>80)return;
+  const lon=x=>x/n*360-180,lat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI;
+  let g=layer.querySelector(`:scope>g[data-z="${z}"]`);const fresh=!g;if(fresh){g=document.createElementNS('http://www.w3.org/2000/svg','g');g.dataset.z=z;layer.appendChild(g);}
+  let pend=0;const done=()=>{if(--pend<=0)layer.querySelectorAll(`:scope>g:not([data-z="${z}"])`).forEach(o=>o.remove());};
+  for(let x=X0;x<=X1;x++)for(let y=Y0;y<=Y1;y++){if(g.querySelector(`[data-t="${x}/${y}"]`))continue;
+    const [ax,ay]=G.pt(lat(y),lon(x)),[bx,by]=G.pt(lat(y+1),lon(x+1)),im=document.createElementNS('http://www.w3.org/2000/svg','image');
+    im.setAttribute('href',TILE_URL(z,x,y));im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',bx-ax+.02*(bx-ax));im.setAttribute('height',by-ay+.02*(by-ay));
+    im.setAttribute('preserveAspectRatio','none');im.dataset.t=x+'/'+y;pend++;im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',done,{once:true});g.appendChild(im);}
+  if(!pend)done();layer.appendChild(g);
+  const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap';box.appendChild(a);}}
+/* 最近的車站與距離（直線 ×1.3 當步行距離、每分鐘 80 m） */
+function nearStation(ll){if(!ll)return null;let best=null;for(const k in P){if(!NAMES[k]||NAMES[k][1]!=='station'||k==='taipei')continue;const q=P[k],dy=(q[0]-ll[0])*111320,dx=(q[1]-ll[1])*111320*Math.cos(ll[0]*Math.PI/180),d=Math.hypot(dx,dy);if(!best||d<best.d)best={k,d,n:NAMES[k][0]};}
+  if(!best||best.d>6000)return null;const w=best.d*1.3;return Object.assign(best,{txt:`🚉 ${best.n} ${best.d<1000?Math.round(best.d/10)*10+' m':(best.d/1000).toFixed(1)+' km'}${w<2500?'・走路約 '+Math.max(1,Math.round(w/80))+' 分':''}`});}
+function rsStLine(svg,key){svg.querySelectorAll('.st-line').forEach(x=>x.remove());const G=mapGeo(svg),ll=P[key],ns=nearStation(ll);if(!G||!ns)return;
+  const [ax,ay]=G.pt(ll[0],ll[1]),[bx,by]=G.pt(P[ns.k][0],P[ns.k][1]),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','st-line');g.setAttribute('pointer-events','none');
+  g.innerHTML=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#2b4c7e" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><circle cx="${bx}" cy="${by}" r="5" fill="#2b4c7e" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  svg.querySelector(':scope>.mks').before(g);const box=svg.parentElement;let c=box.querySelector(':scope>.st-chip');if(!c){c=document.createElement('div');c.className='st-chip';box.appendChild(c);}c.textContent=`${NAMES[key][0]} → ${ns.txt.replace('🚉 ','🚉 ')}`;c.hidden=false;}
 function rsDrawMap(p,pts){
   const box=p.querySelector('.rs-map'),wrap=p.querySelector('.rs-mapw');if(!box)return;
   if(!pts.length){wrap.classList.add('none');box.innerHTML='<p class="rs-nomap">這裡的餐廳還沒有位置可以畫在地圖上</p>';return;}
@@ -3449,9 +3483,9 @@ function rsDrawMap(p,pts){
     svg._thk['rs_'+q.num]=q.card;if(q.card&&(IMG[q.card]||cardImg(q.card))){g.dataset.th='1';g.dataset.card=q.card;}});
   svg._cfg=cfg;
   const Z=makeZoom(RW,RH);Z.zmax=80;Z.init(svg,RW,RH);box._z=Z;if(MOB)Z.bind(box);
-  Z.relayout=function(){clearTimeout(Z._t);Z._t=setTimeout(()=>{rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}},180);};
+  Z.relayout=function(){clearTimeout(Z._t);Z._t=setTimeout(()=>{rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}mapTiles(svg);},180);};
   svg._pre=()=>rsCluster(svg,Z);
-  rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}
+  rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}requestAnimationFrame(()=>mapTiles(svg));
 }
 /* 靠太近的標記合成一顆群組圓標（有照片的標記是 51px 縮圖，所以距離門檻依兩邊大小算）：外圈依餐別比例分色、家數；
    群組裡有照片就顯示第一張照片（疊兩層像一疊相片），沒有就是白底數字。點一下放大到分得開。縮放停下後重算 */
@@ -3864,7 +3898,7 @@ function rsClick(t){let el;
     if(Z&&Z.z>=Z.zmax-.01){const rows=el.dataset.keys.split(',').map(k=>box.closest('.rs-body').querySelector(`.rs-it[data-rsn="${k.slice(3)}"]`)).filter(Boolean);if(rows[0])rows[0].scrollIntoView({block:MOB?'nearest':'center',behavior:'smooth'});rows.forEach(r=>{r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');});return true;} // 放到最大還疊著（地址相鄰）：名單上一起標亮
     if(Z&&svg){const G=el.dataset.keys.split(',').map(k=>svg.querySelector(`.mk[data-key="${k}"]`)).filter(Boolean),xs=G.map(g=>+g.dataset.bx),ys=G.map(g=>+g.dataset.by);
     const sp=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys),1);Z.anim(Math.min(Z.zmax,Math.max(Z.z*1.6,(Math.min(Z.BW,Z.BH)*.55)/sp)),(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,null,420);}return true;}
-  if(el=t.closest('.rs-map .mk[data-key^="rs_"]')){const num=el.dataset.key.slice(3),row=el.closest('.rs-body').querySelector(`.rs-it[data-rsn="${num}"]`);
+  if(el=t.closest('.rs-map .mk[data-key^="rs_"]')){rsStLine(el.closest('svg'),el.dataset.key);const num=el.dataset.key.slice(3),row=el.closest('.rs-body').querySelector(`.rs-it[data-rsn="${num}"]`);
     if(row){row.scrollIntoView({block:MOB?'nearest':'center',behavior:'smooth'});row.classList.remove('flash');void row.offsetWidth;row.classList.add('flash');}return true;}
   if(el=t.closest('[data-rsv]')){const was=APP.rview;APP.rview=el.dataset.rsv;if(was==='fam'&&APP.rview!=='fam')rsFetchFam();renderResto();return true;} // 從推薦切回名單時重抓一次收錄結果
   if(el=t.closest('[data-rsday]')){APP.rday=+el.dataset.rsday;renderResto();return true;}
