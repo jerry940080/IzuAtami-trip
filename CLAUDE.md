@@ -1878,6 +1878,10 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   新的錯路段加進腳本的 `VIA`）。重跑結果和這次手動產生的完全一樣。
 - 驗證：scratchpad `rg/shot.js`、`rg/zoom.js`（新舊對照：Day 3 租車沿國道 150 號、Day 4 熱海計程車／巴士／步行、Day 5 河津步行、成田→高輪台沿北總線與淺草線）、`check.js` 全部通過、零錯誤。
 
+### 2026-11-30 變更（一百四十五）：Day 4 拿掉起雲閣
+使用者：「day4 起雲閣刪除」。晴雨兩版的起雲閣 `選項` 列、`DAYS[3]` 的 pts／cards、sub／rain 與每日交通 Day 4 要訣裡的起雲閣字樣都拿掉。
+`kiunkaku` 卡片、照片、座標、熱海・河津總覽與景點頁的候選（標「未排入」）**還留著**；`ROUTE_GEO` 的起雲閣路段也留著沒用到。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
