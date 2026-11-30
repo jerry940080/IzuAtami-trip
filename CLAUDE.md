@@ -1734,6 +1734,16 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - trip-tools 讀 restos 時濾掉 `cfg` 文件（不會在推薦・收錄頁多一筆空白店），`app.js?v=20261130c`。
 - 驗證：scratchpad `rsd/need.js`（12 項）、`rsd/dnd.js` 通過。
 
+### 2026-11-30 變更（一百二十六）：電腦版新增餐廳與家人推薦不再嵌手機頁（使用者從三個方案選 A）
+使用者：電腦版按「新增」會跳到嵌入的記帳工具推薦頁，那是手機版的畫面。樣板 scratchpad `rsd/mk4_1～4.png`（A 右側面板＋家人推薦卡片牆／B 格子旁小卡／C 置中大視窗），選 **A**。**手機版不變**（照舊嵌記帳工具）。
+- **新增**：電腦版的「＋ 新增餐廳」、格子的＋、名單上方的「＋ 推薦一家到…」都改開和編輯同一個右側面板（`rsAddOpen`→`rsEdit('',{d,m})`，捕獲階段攔 `[data-rsadd]`）。
+  貼 Google 地圖連結自動帶店名與座標（`rsGParse`，同記帳工具 `parseG`；短網址讀不到會提示）；多了 Google／Tabelog 評分欄（編輯也有）。
+  送出＝REST POST `restos`：`by`＝token 的 uid、`byName`＝members 文件的名字、主辦人 `status:'in'`（直接上表）、其他成員 `'pending'`（規則本來就允許）。沒登入（`RSP.can` false）→ 提示並帶到 `#acct`。
+- **家人推薦分頁（電腦版）**：`.rs-fam` iframe 在電腦版一律藏起來，改畫 `.rsf`（`rsFamHTML`）：左欄「待收錄」卡片（主辦人：收錄／編輯／婉拒；成員自己的：撤回），下面摺疊「已婉拒」（改回待收錄／刪除）；右欄「已收錄（在表上）」。
+  資料 `RSFP`（`rsFamLoad`：帶 token runQuery `status IN [pending,no]`，成員才讀得到；讀不到顯示「登入記帳後才看得到」）。`rsAdm` 多了 `ok`／`no`／`back`。
+- 共用：restos 文件解析抽成 `rsMapDoc`（多了 `status`、`byId`），`rsFind(id)` 同時找名單與待收錄。`RSP.uid` 記目前登入者。
+- 驗證：scratchpad `rsd/fam.js`（18 項）、`dnd.js`、`need.js`、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
