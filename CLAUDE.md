@@ -711,8 +711,8 @@ CSS 的手機規則全部集中在樣式表**最末尾**的 `@media (max-width:6
 - **真實路徑**（`legGeo`，結果快取在 `GEO_C`）：
   - 鐵道類（rail／izukyu＝JR＋伊豆急、shinkansen＝東海道新幹線、subway＝都營線）用 `LINES` 建路網 `railGraph()`：同座標合併、不同路線 250 m 內可轉乘、
     線段斷頭端點 800 m 內接任何軌道、2.5 km 內補直線（代價 ×4，只在必要時走；**成田站附近資料缺約 2 km**，靠這條才接得到機場）。`railRoute` 用 Dijkstra，起訖點各找 3 km 內最近的軌道點，繞路超過直線 3 倍＋2 km 就放棄改畫直線。
-  - 長途開車（直線 > 15 km）沿 `CAR_ROUTES` 兩條**高速公路走廊示意折線**：東名 → 沼津 → 熱函道路 → 熱海、真鶴道路 → 西湘 → 小田原厚木 → 東名 → 首都高 → 品川。
-    座標是沿途城市／交流道附近的約略位置，**不是精確道路**；起訖點要在走廊頂點 6 km 內才會套用。市區短程開車、計程車、步行、纜車、巴士仍是直線（沒有道路資料）。
+  - **開車／計程車／巴士／步行先查 `ROUTE_GEO`**（變更（一百四十二）：OSRM 算好的實際道路，`a|b|mode`；沒有就查反方向；起訖點換成目前的 `P`）。
+    都沒有才退回舊做法：長途開車（直線 > 15 km）沿 `CAR_ROUTES` 高速公路走廊示意折線，其餘直線。纜車照舊直線。
 - **畫法**（`autoLegSvg`）：鐵道類＝色線＋白色 5/5 間隔（`.legx`，像鐵軌），開車實線加粗，計程車／巴士虛線、步行點點、纜車紫虛線；
   和前面路線重疊超過一半（來回同一條路、同一段鐵軌）就平移 3.5 px（手機 4.5 px）並排；螢幕長度 ≥ 42 px（手機 50）的線段中間放交通方式小圖示（`.legi.zs`，縮放時維持大小，步行不放）。
   `animateMap` 依 `data-b`（終點 key）讓標記出現，`.legx`／`.legi` 跟著該段淡入；`Z.apply` 第一次縮放時一併顯示。`layoutLabels` 讓地名避開 `.legi`。
@@ -1854,6 +1854,20 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - 原本的整段說明改成 `rainSumHTML`：一行「改了 N 項・取消 N 項」＋取消的站（刪除線膠囊）＋摺疊的「為什麼這樣改」（`d.rain` 原文）。沒有雨天版的天照舊寫「照原行程走」。
 - 驗證 scratchpad `rn/t2.js`（Day 2–6 的差異、電腦標籤列數、手機標籤）、`check.js` 通過。
 
+### 2026-11-30 變更（一百四十二）：地圖路線貼實際道路、京成アクセス特急改沿京成線
+- **道路**：`ROUTE_GEO`（`legGeo` 之前）＝八天晴雨兩版 `autoLegs` ＋ 交通總覽 `TXLEGS` 的開車／計程車／巴士／步行共 39 段，
+  用 FOSSGIS OSRM（`routing.openstreetmap.de`，`routed-car`；步行 `routed-foot`）算路，Douglas-Peucker 簡化（3 km 內 6 m、15 km 內 15 m、60 km 內 35 m、更長 60 m），約 16 KB。
+  `legGeo` 先查 `a|b|mode`、再查反方向（鐵道不查反方向），起訖點換成目前 `P` 的座標，`smooth=false`。
+  - 河津櫻並木 → 峰溫泉大噴湯（步行）：終點會吸到對岸的路（繞 5.4 km），改成只算到東岸路口 `[34.7712,138.9870]` 再直線接過去（`VIA`）。
+  - 巴士用開車路線（熱海站 ⇄ La Vista、MOA），所以會照單行道繞，和實際巴士路線大致相同。
+- **京成線**：`LINES` 多 `京成押上線`（押上→青砥）、`京成成田スカイアクセス線`（上野→青砥→高砂→北總線→成田湯川→空港，取自 Mini Tokyo 3D `data/coordinates.json`，MIT，
+  raw.githubusercontent.com 下載；Overpass 在這個環境 TLS 一直被重置，連不上）、`京急本線`（泉岳寺→品川一小段）。背景鐵道線也會畫出來。
+  `nrt|compass|rail`、`compass|nrt|rail`、`nrt|shinagawa|rail` 三段用臨時的 `RAIL_OK.keisei`（京成／都營淺草／京急）跑 `railRoute` 算好存進 `ROUTE_GEO`，
+  並拿掉成田第 1 航廈站那個點（資料線段的終點，T2 不會經過）。`RAIL_OK.rail` 沒改，其他 JR 路段不受影響。
+- **行程改了要重算**：在 trip-sites 環境跑 `node tools/route_geo.js index.html`（Playwright 列出路段 → OSRM → 改寫 `ROUTE_GEO` 的道路部分，鐵道三段保留；
+  新的錯路段加進腳本的 `VIA`）。重跑結果和這次手動產生的完全一樣。
+- 驗證：scratchpad `rg/shot.js`、`rg/zoom.js`（新舊對照：Day 3 租車沿國道 150 號、Day 4 熱海計程車／巴士／步行、Day 5 河津步行、成田→高輪台沿北總線與淺草線）、`check.js` 全部通過、零錯誤。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
@@ -1894,11 +1908,7 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
    缺影片的卡片：`shizuhotel`、`yakiniku`、`roppongi`、`yokocho`、`souvenir`、`mihoshrine`、`kinmedai`、`asaichi`、`moa`、`cruise`、`fruitking`、`ekimae`
    （2026-10-05 已補：`ginza` ZKFLQpWv0Wk、`yoichi` tTb1MG5qnLc（熱海魚市場）、`prince` fReu3hI4R9I 從 4:11、`kiunkaku` 3FKCN8QfeCs、`livemax` IdDyEtAexHo 從 2:24、`kinnoji`、`ndhotel`）
    （`katsumoto`、`akiba` 使用者說去過不用放）。
-0. **（2026-11-30 使用者要求，下一個對話先做）地圖路線貼實際道路與交通工具**：目前開車／計程車／巴士／步行是直線（長途開車是 `CAR_ROUTES` 示意折線），
-   京成アクセス特急沿 JR 線畫（`LINES` 沒有京成スカイアクセス線）。做法：在 **trip-sites 環境**（允許 `routing.openstreetmap.de`、`overpass-api.de`）
-   用 FOSSGIS OSRM（`routed-car`／`routed-foot`）把 `autoLegs` 產生的每段（八天晴雨兩版）算好、簡化後寫進 `index.html`（例如 `const ROUTE_GEO={'a|b|mode':[[lat,lng],…]}`），
-   `legGeo` 先查它；用 Overpass 抓京成成田スカイアクセス線（含北總線、京成本線高砂以東）與都營淺草線補進 `LINES`。纜車照舊直線。
-   預設環境（Default）連不到這兩個服務，這次對話因此沒做。
+（原待辦 0「地圖路線貼實際道路」已在變更（一百四十二）完成。）
 2. Day 7 居酒屋橫丁地點待定（已討論候選：野毛(最推,品川25分)、大井町東小路、上野アメ横、
    赤羽、北千住、蒲田、武藏小山；使用者喜歡大阪天滿的氛圍）。
 3. 租車訂車時要確認：**異地還車**（靜岡取、品川還）費用、品川還車營業所、LiVEMAX 停車場（有無、費用）、
