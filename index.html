@@ -4488,7 +4488,7 @@ function mapClearSel(svg){svg.querySelectorAll('.selbub').forEach(x=>x.remove())
 function mapSel(svg,k){const g=svg.querySelector(`.mk[data-key="${k}"]`);if(!g)return null;g.classList.add('sel');const ts=g.querySelectorAll(':scope>text'),t=ts[ts.length-1];if(t&&!/^\d+$/.test(t.textContent)){t.classList.add('sel-l');t.style.display='';}return g;}
 /* 地區固定視角（變更（八十二））：同一區裡換站只把地標亮起來、地圖不動；跨區的移動（成田特快、新幹線、踊子、靜岡 → 熱海、飛機…）才縮放到整段路線 */
 const MAP_REG=[{n:'台北・桃園',la:[24.9,25.2],lo:[121.1,121.7]},{n:'成田',la:[35.70,35.86],lo:[140.28,140.46]},{n:'東京',la:[35.52,35.78],lo:[139.55,139.90]},
-  {n:'日本平',la:[34.955,34.985],lo:[138.42,138.48],chip:'日本平 局部放大'},{n:'靜岡',la:[34.90,35.08],lo:[138.30,138.60],chip:'靜岡・清水'},{n:'熱海',la:[35.04,35.14],lo:[139.02,139.12]},{n:'河津',la:[34.72,34.80],lo:[138.94,139.02]}];
+  {n:'日本平',la:[34.955,34.985],lo:[138.42,138.48],chip:'日本平 局部放大'},{n:'清水・三保',la:[34.99,35.08],lo:[138.46,138.60],chip:'清水・三保'},{n:'靜岡',la:[34.90,35.08],lo:[138.30,138.60],chip:'靜岡市區'},{n:'熱海',la:[35.04,35.14],lo:[139.02,139.12]},{n:'河津',la:[34.72,34.80],lo:[138.94,139.02]}];
 function regOfKey(k){const p=P[k];return p?MAP_REG.find(r=>p[0]>=r.la[0]&&p[0]<=r.la[1]&&p[1]>=r.lo[0]&&p[1]<=r.lo[1])||null:null;}
 function stopLoc(d,S,i){const L=locOf(S[i]);if(L)return L;for(let j=i-1;j>=0;j--){const s=S[j];if(isMainStop(s)&&locOf(s))return locOf(s);}return lodgingAt(d.n)||null;} // 沒地點的站（早餐、午餐）＝還在上一個地點／早上的住宿
 function regChip(svg,txt){const host=svg.parentElement;if(!host)return;let c=host.querySelector(':scope>.reg-chip');
@@ -4541,16 +4541,24 @@ function mapFocus(Z,d,S,i,gi,o={}){
     const k=stopLoc(d,S,i);if(!k)return;
     // 一站＝只聚焦這一站（變更（八十四））：只有它亮著，其他地標變淺灰小點、路線全部變淡。
     // 開車、計程車這種短程移動已經併進這一站（foldGos）時，那段路線亮起、車子跑一趟，但出發地不亮。
-    let arr=null;
+    let arr=null,arrFrom=null;
     if(locOf(s)&&!o.noInc){let inc=null;for(let j=i-1;j>=0;j--){const G=S[j].go||[];if(G.length){inc={j,g:G.length-1};break;}if(isMainStop(S[j])&&locOf(S[j]))break;}
       const md=inc&&GO_MODE[S[inc.j].go[inc.g].i];
       if(inc&&md&&md!=='walk'&&foldGos(S).has(inc.j,inc.g)){const e=goEnds(d,S,inc.j,inc.g);
-        if(e&&e.b===k&&e.a&&e.a!==k){let L=[...svg.querySelectorAll('.leg:not(.opt)')].filter(l=>l.dataset.b===k);if(L.some(l=>l.dataset.m===md))L=L.filter(l=>l.dataset.m===md);arr=L[0]||null;}}}
+        if(e&&e.b===k&&e.a&&e.a!==k){let L=[...svg.querySelectorAll('.leg:not(.opt)')].filter(l=>l.dataset.b===k);if(L.some(l=>l.dataset.m===md))L=L.filter(l=>l.dataset.m===md);arr=L[0]||null;if(arr)arrFrom=e.a;}}}
     const g=mapSel(svg,k);if(!g)return;mapFront(g);svg.classList.add('gf');g.classList.add('ep');
     svg.querySelectorAll('.leg,.legx,.legi').forEach(x=>x.classList.add('dim'));
     if(arr){arr.classList.remove('dim');arr.classList.add('hi');svg.querySelectorAll(`.legx[data-i="${arr.dataset.i}"],.legi[data-i="${arr.dataset.i}"]`).forEach(x=>x.classList.remove('dim'));}
     const ride=()=>{if(arr)rideLeg(Z,arr);};
     if(o.noMove||o.still||s.nz){Z.apply();Z.relayout();ride();return;} // nz：這站不放大（Day 1 成田降落，停在飛機航線的畫面）
+    // 變更（一百五十二）：從別的地方開車／搭計程車過來的（例：靜岡市區午餐 → 日本平夢テラス），縮到出發地、目的地、路線都看得到；出發地也亮起
+    if(arr&&arrFrom){const ga=mapSel(svg,arrFrom);if(ga){ga.classList.add('ep');ga.classList.remove('sel');}mapFront(g);
+      const ra=regOfKey(arrFrom),rb=regOfKey(k);
+      if(!(ra&&ra===rb)){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);};
+        try{const bb=arr.getBBox();add(bb.x,bb.y);add(bb.x+bb.width,bb.y+bb.height);}catch(_){}
+        [arrFrom,k].forEach(q=>{const m=svg.querySelector(`.mk[data-key="${q}"]`);if(m)add(+m.dataset.bx,+m.dataset.by);});
+        if(x1>x0||y1>y0){const vw=o.vw||Z.BW,vh=o.vh||Z.BH,z=Math.max(1,Math.min(Z.zmax,(vw-150)/Math.max(x1-x0,1),(vh-120)/Math.max(y1-y0,1)));Z._reg=null;
+          Z.anim(z,(x0+x1)/2,(y0+y1)/2,()=>{Z.relayout();ride();},o.D||Math.round(420+120*Math.log(Math.max(1,Math.max(Z.z/z,z/Z.z)))),o.fy,o.fx);return;}}}
     const r=regOfKey(k);if(r&&regViewTo(Z,r,o,ride))return;
     const ppk=Z.sbar?Z.sbar.ppk:20;let z=Math.max(1,Math.min(Z.zmax,(o.ppk||70)/ppk));if(Z.z>z)z=Z.z;Z._reg=null;
     Z.anim(z,+g.dataset.bx,+g.dataset.by,()=>{Z.relayout();ride();},o.D||420,o.fy,o.fx);
@@ -4588,8 +4596,8 @@ function mcFocus(c,o){const d=DAYS[APP.day],S=actStops(d);$a('maRoute').querySel
   const top=76*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
   if(c.dataset.ov){APP.pin=null;mapFocus(MZ,d,S,0,null,{overview:1});return;}
   const i=+c.dataset.i,gi=c.dataset.gi==null?null:+c.dataset.gi;
-  mapFocus(MZ,d,S,i,gi,Object.assign({vw:390,vh,fy,still:1},o||{}));APP.pin=gi==null?(locOf(S[i])||null):null;
-  mcBubble(d,S,i,gi);mcReveal(top,MH-bot);}
+  mapFocus(MZ,d,S,i,gi,Object.assign({vw:330,vh,fy,fx:.58},o||{})); // 變更（一百五十二）：滑到哪一張，地圖就移到哪一站（同一區固定視角、跨區縮到整段路線）APP.pin=gi==null?(locOf(S[i])||null):null;
+  mcBubble(d,S,i,gi);[700,1300].forEach(t=>setTimeout(()=>{if(APP._mc===c&&APP.tab==='map')mcBubble(d,S,i,gi);},t));} // 縮放動畫跑完再重放一次名牌（位置依畫面邊界推）
 /* 變更（一百三十四）：地圖不跟著換站縮放（still），選中的那站上方浮出深色名牌；名牌放在標記的 <g> 裡，所以縮放時維持螢幕大小 */
 function mcBubble(d,S,i,gi){const svg=MZ.svg;if(!svg)return;svg.querySelectorAll('.selbub').forEach(x=>x.remove());const s=S[i];if(!s)return;
   let k,t1,t2;if(gi!=null&&gi>=0){const e=goEnds(d,S,i,gi),g=(s.go||[])[gi]||{};if(!e)return;k=e.b;t1=g.t;t2=g.at?g.at+' 出發':'';}
@@ -4919,7 +4927,7 @@ function deskInit(){
   function dkFocus(li,o={}){const sec=li.closest('.day'),n=+sec.id.slice(3),d=DAYS[n-1],Z=DZ[n];if(!Z||!Z.svg)return;
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));li.classList.add('sel');
     const si=+li.dataset.si,gi=li.dataset.gi==null?null:+li.dataset.gi,S=actStops(d),st=S[si];
-    mapFocus(Z,d,S,si,gi,{ppk:110,vw:Z.BW-340,vh:Z.BH-80,fx:.56,fy:.46,noMove:o.noMove,D:o.noAnim?1:460});
+    mapFocus(Z,d,S,si,gi,{ppk:110,vw:Z.BW-420,vh:Z.BH-240,fx:.6,fy:.42,noMove:o.noMove,D:o.noAnim?1:460});
     const fc=sec.querySelector('.dk-fcard');if(!fc)return;
     if(gi!=null){const g=(st.go||[])[gi];fc.hidden=false;fc.innerHTML=`<div class="dk-fc-go"><span>${g.i}</span><div><small>${g.at||''}</small><b>${g.t}</b>${g.gd?`<p>${g.gd}</p>`:''}</div></div>`;return;}
     const c=st.card&&CARDS[st.card],img=c?cardImg(st.card):'',gu=st.card?gUrl(st.card):'',gn=(foldGos(S).notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join(''),tx=gn+(st.d||(c&&c.short)||'');
