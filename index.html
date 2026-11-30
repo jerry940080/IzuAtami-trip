@@ -1517,6 +1517,7 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .pk-ga,.pk-gn{border:0;background:none;color:#c67139;font:800 13px var(--font-body);padding:6px 0;cursor:pointer;text-align:left}.pk-gn{display:block;border:1.5px dashed #c67139;border-radius:12px;width:100%;padding:10px;margin-top:14px;text-align:center;background:#fff6ea}
 .pk-inp{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1.5px solid #c67139;border-radius:10px;padding:8px 10px;margin:4px 0;background:#fff}
 #mapp .td-new,#mapp .pk-ga,#mapp .pk-gn{color:#c67139}#mapp .td-lock button{color:#fff}#mapp .pk-ops button,#mapp .td-ed{color:#6b5d4f}
+.rse .tmr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.rse .tmr label{font-weight:700;font-size:13px}.rse .tmr input{width:auto;padding:6px 8px;font:inherit}.rse .tmr button{padding:5px 10px;border-radius:999px;border:1px solid var(--rule,#e2d3bb);background:#fff;cursor:pointer;font:inherit;font-size:12.5px}.rse .tmr small{color:var(--color-neutral-500);font-size:12px;flex-basis:100%}
 .rs-wk td small.ar{color:#56633f;font-weight:700;font-size:10.5px;margin-top:1px}
 .rs-area{margin:2px 0 8px;font-size:12.5px;color:#56633f;background:#eef1e6;border-radius:10px;padding:6px 10px;line-height:1.5}.rs-area b{color:#3f4a2c}
 .rse .rs-area{margin:-4px 0 12px}.rs-area[hidden]{display:none}
@@ -3193,7 +3194,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -3232,7 +3233,7 @@ function rsDetail(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp
     el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-rsdx]'))rsDetClose();});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden)rsDetClose();});}
   const v=/^https:\/\/[^\s"<>]+$/.test(r.v||'')?r.v:'',yid=v?ytId(v):'',st=yid?ytStart(v):0,pri=rsIsPri(r);
-  const chips=[r.d?`Day ${r.d}・${r.m}`:'日期未定',r.c?esc(r.c):'',r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam&&r.by?esc(r.by)+' 推薦':'',r.st==='in'?'已排入':''].filter(Boolean);
+  const chips=[r.d?`Day ${r.d}・${r.m}${r.tm?' '+r.tm:''}`:'日期未定',r.c?esc(r.c):'',r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam&&r.by?esc(r.by)+' 推薦':'',r.st==='in'?'已排入':''].filter(Boolean);
   const vid=yid?`<div class="yt"><div class="yt-ld" aria-hidden="true"><i></i><span>影片載入中…</span></div><iframe onload="this.parentNode.classList.add('ok')" src="https://www.youtube.com/embed/${yid}?rel=0${st?'&start='+st:''}" title="${esc(r.n)} 推薦影片" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
     :v?`<a class="rsd-vlink" href="${esc(v)}" target="_blank" rel="noopener noreferrer">▶ 看推薦影片（開新視窗）</a>`:'';
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${esc(r.n)}"><button class="rsd-x" data-rsdx aria-label="關閉">×</button>
@@ -3277,6 +3278,7 @@ function rsSlots(dn){ // 當天的用餐時段：行程裡的「美食」站＋�
   const d=DAYS[dn-1],S=(d&&d.stops)||[],o={},ents=rsOff().filter(r=>r.d===dn),tm=t=>/^\d\d:\d\d/.test(t||'')?t:'';
   S.forEach(s=>{if(s.k!=='美食')return;const m=rsMealOf(s.t);if(!m||o[m])return;if(/早餐$/.test(s.n)&&!ents.some(r=>r.m===m))return;o[m]={m,t:s.t,n:s.n};});
   ents.forEach(r=>{const s=r.card&&S.find(x=>x.card===r.card&&tm(x.t));if(!o[r.m])o[r.m]={m:r.m,t:s?s.t:'',n:''};else if(!o[r.m].t&&s)o[r.m].t=s.t;});
+  Object.values(o).forEach(x=>{const E=ents.filter(r=>r.m===x.m&&r.tm),r=E.find(r=>r.st==='in')||(E.length===1?E[0]:null);if(r)x.t=r.tm;}); // 主辦人在餐廳填的時間優先（已定的那家；沒有已定就只有一家有填時才用）
   RS_MEALS.forEach(m=>{const v=rsNeedVal(dn,m);if(v==='off'&&o[m]&&!ents.some(r=>r.m===m))delete o[m];else if(v==='on'&&!o[m])o[m]={m,t:'',n:'待排'};}); // 主辦人設定的要排／不用排
   const DEF={早餐:'08:00',午餐:'12:00',點心:'15:00',晚餐:'19:00'};
   return Object.values(o).sort((x,y)=>(tm(x.t)||DEF[x.m]).localeCompare(tm(y.t)||DEF[y.m]));}
@@ -3309,7 +3311,7 @@ const rsLL=r=>r.ll||(r.card&&P[r.card])||null;
 function rsRow(r,withDay,num){
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const pri=rsIsPri(r),pill=(pri?'<em class="rp p-pri">★ 優先</em>':'')+(r.st==='in'?'<em class="rp p-ok">已排入</em>':'')+(r.fam?'<em class="rp p-fam">家人推薦</em>':'');
-  const sub=[withDay?(r.d?`Day ${r.d} ${r.m}`:`未定 ${r.m||''}`):'',esc(r.c),r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam?(r.by?esc(r.by)+' 推薦':''):r.note,r.fam?esc(r.note):'',num?'':'地圖上沒有位置'].filter(Boolean).join(' · ');const ns=nearStation(rsLL(r));
+  const sub=[withDay?(r.d?`Day ${r.d} ${r.m}`:`未定 ${r.m||''}`):'',r.tm?'🕐 '+r.tm:'',esc(r.c),r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam?(r.by?esc(r.by)+' 推薦':''):r.note,r.fam?esc(r.note):'',num?'':'地圖上沒有位置'].filter(Boolean).join(' · ');const ns=nearStation(rsLL(r));
   const act=r.card&&CARDS[r.card]?` data-full="${r.card}"`:` data-rsx="${r.fam?'f':'o'}:${r.id}"`;
   const drg=RSP.own&&r.doc&&!MOB;
   return `<div class="rs-it"${num?` data-rsn="${num}"`:''}${drg?` draggable="true" data-rsdrag="${r.id}" title="拖到上面一週表的任一格就能換日期、餐別"`:''}>${drg?'<span class="rs-grip" aria-hidden="true">⋮⋮</span>':''}<div class="rs-main"${act}><div class="rs-thw">${rsThumb(r)}${num?`<i class="rs-n" style="background:${RS_COL[r.m]||'#2a221b'}">${num}</i>`:''}</div><div class="rs-tx"><b>${r.fam?esc(r.n):r.n}${pill}</b><small>${sub}</small>${ns?`<small class="rs-st">${ns.txt}</small>`:''}</div></div>
@@ -3348,7 +3350,7 @@ function rsGParse(txt){const o={},u=(txt||'').match(/https?:\/\/\S+/);if(u)o.url
 /* 新增（電腦版）：同一個面板。v＝"天|餐"（從格子帶入）或空白。要登入記帳；主辦人加的直接進名單，家人加的先進待收錄 */
 async function rsAddOpen(v){if(!RSP.can){rsToast('要先登入記帳才能推薦，帶你去登入');setTimeout(()=>{location.hash='#acct';},900);return;}
   const [dn,m]=String(v||'').split('|');rsEdit('',{d:+dn||APP.rday||0,m:RS_MEALS.includes(m)?m:(APP.rmeal||'晚餐')});}
-function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',d:add.d,m:add.m,phs:[],gr:null,tb:null}:rsFind(id);if(!r||(!add&&!r.doc))return;
+function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null}:rsFind(id);if(!r||(!add&&!r.doc))return;
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let el=document.getElementById('rsEd');if(!el){el=document.createElement('div');el.id='rsEd';el.className='rsd rse';el.hidden=true;document.body.appendChild(el);
     el.addEventListener('click',rsEdClick);el.addEventListener('input',()=>{RSE.dirty=1;});
@@ -3361,7 +3363,8 @@ function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',d:add.d,m:
     ${add?`<p class="rs-area" id="rseAr"></p>${inp('G','Google 地圖連結',r.g,'在 Google 地圖按「分享」→ 複製連結，貼在這裡')}<div class="gp" id="rseGp" hidden></div>`:''}
     <div class="r2">${inp('N','店名',r.n)}${inp('C','料理',r.c,'例：海鮮丼・金目鯛')}</div>
     <div class="f"><label>哪一天・哪一餐</label><div class="ch" data-g="d">${DAYS.map(d=>`<button data-v="${d.n}" class="${r.d===d.n?'on':''}">${d.date}（${d.wd}）</button>`).join('')}<button data-v="0" class="${r.d?'':'on'}">未定</button></div>
-      <div class="ch" data-g="m">${RS_MEALS.map(m=>`<button data-v="${m}" class="${r.m===m?'on':''}">${m}</button>`).join('')}</div></div>
+      <div class="ch" data-g="m">${RS_MEALS.map(m=>`<button data-v="${m}" class="${r.m===m?'on':''}">${m}</button>`).join('')}</div>
+      <div class="tmr"><label for="rseTm">時間</label><input id="rseTm" type="time" step="300" value="${esc(r.tm)}"><button type="button" data-rsetm>清除</button><small>例：訂位 18:30。空白＝照行程的時間</small></div></div>
     <div class="r2">${inp('P','價格（每人）',r.p,'例：¥2,000–3,000')}${inp('V','影片連結',r.v,'貼 YouTube 網址')}</div>
     <div class="r2">${inp('Gr','Google 評分',num(r.gr),'例：4.3')}${inp('Tb','Tabelog 評分',num(r.tb),'例：3.52')}</div>
     ${add?'':inp('G','Google 地圖連結',r.g,'貼分享連結（可空白）')}
@@ -3386,15 +3389,16 @@ function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hi
 async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
   if(t===el||t.closest('[data-rsex]'))return rsEdClose();
   if(b=t.closest('.ch button')){const g=b.parentNode.dataset.g;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='d')RSE.d=+b.dataset.v;else RSE.m=b.dataset.v;RSE.dirty=1;rsEdArea();return;}
+  if(t.closest('[data-rsetm]')){el.querySelector('#rseTm').value='';RSE.dirty=1;return;}
   if(b=t.closest('[data-rsep]')){RSE.phs.splice(+b.dataset.rsep,1);RSE.dirty=1;rsEdPh();return;}
   if(t.closest('[data-rsef]')){await rsAdm('fix',RSE.id);const r=rsFind(RSE.id);if(r)t.closest('[data-rsef]').textContent=r.st==='in'?'改回候選':'✓ 設為已定';return;}
   if(t.closest('[data-rsedel]')){const id=RSE.id;await rsAdm('del',id);if(!rsFind(id))rsEdClose(1);return;}
   if(b=t.closest('[data-rses]')){const r=RSE.add?{}:rsFind(RSE.id);if(!r)return rsEdClose(1);
     const v=k=>el.querySelector('#rse'+k).value.trim(),n=v('N'),url=x=>!x||/^https:\/\/[^\s"<>]+$/.test(x);
-    if(!n)return rsToast('店名不能空白');if(!url(v('V'))||!url(v('G')))return rsToast('連結要用 https:// 開頭的網址');
+    if(!n)return rsToast('店名不能空白');const tmv=v('Tm');if(tmv&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(tmv))return rsToast('時間要是 24 小時制，例如 18:30');if(!url(v('V'))||!url(v('G')))return rsToast('連結要用 https:// 開頭的網址');
     const sc=(k,mx,dp)=>{const x=v(k).replace('，','.');if(!x)return null;const z=+x;return isFinite(z)&&z>=0&&z<=mx?Math.round(z*10**dp)/10**dp:NaN;},gr=sc('Gr',5,1),tb=sc('Tb',5,2);
     if(Number.isNaN(gr)||Number.isNaN(tb))return rsToast('評分要是 0 到 5 的數字');const NUM=z=>z==null?{nullValue:null}:{doubleValue:z};
-    const S=x=>({stringValue:x}),F={name:S(n),cuisine:S(v('C')),price:S(v('P')),video:S(v('V')),url:S(v('G')),note:S(el.querySelector('#rseT').value.trim()),day:S(rsIso(RSE.d)),meal:S(RSE.m),grating:NUM(gr),tabelog:NUM(tb),photos:{arrayValue:{values:RSE.phs.map(S)}}};
+    const S=x=>({stringValue:x}),F={name:S(n),cuisine:S(v('C')),price:S(v('P')),video:S(v('V')),url:S(v('G')),note:S(el.querySelector('#rseT').value.trim()),day:S(rsIso(RSE.d)),meal:S(RSE.m),time:S(tmv),grating:NUM(gr),tabelog:NUM(tb),photos:{arrayValue:{values:RSE.phs.map(S)}}};
     b.disabled=true;b.textContent=RSE.add?'送出中…':'儲存中…';
     if(RSE.add){try{const tok=await ttToken();if(!tok)throw 401;let uid='',nm='';try{const J=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));uid=J.user_id||'';nm=J.name||'';}catch(x){}
         try{const mr=await fetch(TT.db+'trips/'+TT.trip+'/members/'+uid+'?key='+TT.key+'&mask.fieldPaths=name',{headers:{Authorization:'Bearer '+tok}});if(mr.ok){const mj=await mr.json();nm=(((mj.fields||{}).name||{}).stringValue)||nm;}}catch(x){}
@@ -3403,7 +3407,7 @@ async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
         rsEdClose(1);rsToast(own?`已加進名單：${n}`:`已送出：${n}，等主辦人收錄`);if(own&&RSE.d&&!MOB){APP.rday=RSE.d;APP.rmeal=RSE.m;}rsFetchFam();rsFamLoad();setTimeout(rsFetchFam,800);}
       catch(err){b.disabled=false;b.textContent=RSP.own?'加進名單':'送出推薦';rsErr(err);}return;}
     try{await rsDocReq(r.doc,'PATCH',F,Object.keys(F),'currentDocument.exists=true');
-      const d=RSE.d,m=RSE.m,up=x=>x.id===r.id?{...x,n,c:v('C'),p:v('P'),v:v('V'),g:v('G'),gr,tb,note:F.note.stringValue,d,m,phs:RSE.phs.slice()}:x;rsLocal(L=>L.map(up));if(typeof RSFP==='object')RSFP.list=RSFP.list.map(up);
+      const d=RSE.d,m=RSE.m,up=x=>x.id===r.id?{...x,n,c:v('C'),p:v('P'),v:v('V'),g:v('G'),gr,tb,note:F.note.stringValue,tm:tmv,d,m,phs:RSE.phs.slice()}:x;rsLocal(L=>L.map(up));if(typeof RSFP==='object')RSFP.list=RSFP.list.map(up);
       if(d&&!MOB){APP.rday=d;APP.rmeal=m;}rsEdClose(1);rsRefresh();rsToast(`已儲存：${n}`);setTimeout(rsFetchFam,600);rsFamLoad();}
     catch(err){b.disabled=false;b.textContent='儲存';rsErr(err);}}}
 /* 電腦版：主辦人把名單上的店拖到一週表的任一格（HTML5 拖放） */
@@ -3432,7 +3436,7 @@ function rsFamHTML(){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp
   if(RSFP.st!=='ok')return `<div class="rsf-msg"><b>登入記帳後才看得到家人推薦</b><p>推薦、收錄都要先在「花費・記帳」登入，並且是這趟的成員。</p><a class="rsf-go" href="#acct">去登入 ›</a></div>`;
   let uid='';try{uid=RSP.uid||'';}catch(e){}
   const own=RSP.own,P=RSFP.list.filter(r=>r.status==='pending'),N=RSFP.list.filter(r=>r.status==='no');
-  const meta=r=>[r.d?rsDayLab(r.d)+r.m:'日期未定・'+r.m,esc(r.c),r.p?'💴 '+esc(r.p):''].filter(Boolean).join('・');
+  const meta=r=>[r.d?rsDayLab(r.d)+r.m+(r.tm?' '+r.tm:''):'日期未定・'+r.m,esc(r.c),r.p?'💴 '+esc(r.p):''].filter(Boolean).join('・');
   const card=(r,no)=>{const mine=r.byId&&r.byId===RSP.uid;
     const bt=own?(no?`<button data-rsa="back" data-id="${r.id}">改回待收錄</button><button class="dl" data-rsa="del" data-id="${r.id}">刪除</button>`:`<button class="go" data-rsa="ok" data-id="${r.id}">收錄</button><button data-rsa="edit" data-id="${r.id}">編輯</button><button class="dl" data-rsa="no" data-id="${r.id}">婉拒</button>`)
       :(mine&&!no?`<button class="dl" data-rsa="del" data-id="${r.id}">撤回</button>`:'');
