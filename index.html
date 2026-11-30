@@ -1470,7 +1470,7 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .rs-wk td{height:64px}
 .rs-map{position:relative}svg.tiled .railbg{display:none}svg .tiles image{pointer-events:none}
 .osm-attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:4px;text-decoration:none;z-index:3}
-.st-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
+.stn-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
 .rs-tx small.rs-st{color:#2b4c7e;font-weight:700}
 .mgrab{cursor:grab}.mgrab.dragging{cursor:grabbing}.mgrab .mk-a,.mgrab .rs-cl{cursor:pointer}
 .wheel-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(42,34,27,.82);color:#fff;font:700 14px var(--font-body);padding:10px 16px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}.wheel-hint.on{opacity:1}
@@ -3483,7 +3483,7 @@ function nearStation(ll){if(!ll)return null;let best=null;for(const k in P){if(!
 function rsStLine(svg,key){svg.querySelectorAll('.st-line').forEach(x=>x.remove());const G=mapGeo(svg),ll=P[key],ns=nearStation(ll);if(!G||!ns)return;
   const [ax,ay]=G.pt(ll[0],ll[1]),[bx,by]=G.pt(P[ns.k][0],P[ns.k][1]),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','st-line');g.setAttribute('pointer-events','none');
   g.innerHTML=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#2b4c7e" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><circle cx="${bx}" cy="${by}" r="5" fill="#2b4c7e" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  svg.querySelector(':scope>.mks').before(g);const box=svg.parentElement;let c=box.querySelector(':scope>.st-chip');if(!c){c=document.createElement('div');c.className='st-chip';box.appendChild(c);}c.textContent=`${NAMES[key][0]} → ${ns.txt.replace('🚉 ','🚉 ')}`;c.hidden=false;}
+  svg.querySelector(':scope>.mks').before(g);const box=svg.parentElement;let c=box.querySelector(':scope>.stn-chip');if(!c){c=document.createElement('div');c.className='stn-chip';box.appendChild(c);}c.textContent=`${NAMES[key][0]} → ${ns.txt.replace('🚉 ','🚉 ')}`;c.hidden=false;}
 function rsDrawMap(p,pts){
   const box=p.querySelector('.rs-map'),wrap=p.querySelector('.rs-mapw');if(!box)return;
   if(!pts.length){wrap.classList.add('none');box.innerHTML='<p class="rs-nomap">這裡的餐廳還沒有位置可以畫在地圖上</p>';return;}

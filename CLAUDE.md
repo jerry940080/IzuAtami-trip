@@ -1792,6 +1792,12 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - `DAYS[2]` 標題改「租車一日：清水・三保」、sub／rain、map（`hibare→maruko` car、`maruko→shimizu` walk）、cards 順序；`RS_AREA` 3|點心、3|午餐；靜岡總覽加 `hibare` ⑮；`RESTO`／`BOOK` 種子跟著改。
   **已匯入資料庫的待辦（預約石垣草莓）與餐廳要使用者自己在網站上改**。久能的 `ichigo` 卡片保留當參考。
 
+### 2026-11-30 變更（一百三十二）：修正電腦版住宿頁地區按鈕點不到
+使用者回報住宿頁不能切換地區。原因：變更（一百二十九）餐廳地圖「到最近車站」的膠囊用了 class `.st-chip`，和住宿頁地區按鈕 `.st-chip` 撞名，
+那條規則的 `position:absolute;pointer-events:none` 套到住宿按鈕上，按鈕疊在一起又點不到（只有電腦版；手機住宿頁點的是地圖色塊，不受影響）。餐廳那個改名 **`.stn-chip`**。
+- 全站檢查（scratchpad `audit2.js`：電腦 18 頁、手機 4 個分頁＋4 個資訊分段，逐一看每個按鈕有沒有被別的東西蓋住）：沒有其他被擋的按鈕；地圖上互相重疊的標記是既有的（擠在一起的點）。
+- **新增 class 前先 `grep` 確認沒人用過**。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
