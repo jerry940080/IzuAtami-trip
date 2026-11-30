@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path');const FILE=path.resolve(process.argv[2]||'index.html');
 let pw;try{pw=require('playwright');}catch(e){pw=require('/opt/node22/lib/node_modules/playwright/index.js');}
 // 終點吸到錯的路（例如河的對岸）時，只算到這個點，最後一小段直線
-const VIA={'sakura|funto|walk':[34.7712,138.9870]};
+const VIA={}; // 終點會吸到對岸的路時，在這裡加中途點：{'a|b|mode':[緯度,經度]}
 function dp(pts,eps){const m=p=>[p[1]*111320*Math.cos(p[0]*Math.PI/180),p[0]*110570],q=pts.map(m),keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;
   const st=[[0,pts.length-1]];while(st.length){const [i,j]=st.pop();let bd=0,bi=-1;const [ax,ay]=q[i],[bx,by]=q[j],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
     for(let k=i+1;k<j;k++){let t=L2?((q[k][0]-ax)*dx+(q[k][1]-ay)*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(q[k][0]-ax-t*dx,q[k][1]-ay-t*dy);if(d>bd){bd=d;bi=k;}}
