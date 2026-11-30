@@ -1894,6 +1894,11 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
    缺影片的卡片：`shizuhotel`、`yakiniku`、`roppongi`、`yokocho`、`souvenir`、`mihoshrine`、`kinmedai`、`asaichi`、`moa`、`cruise`、`fruitking`、`ekimae`
    （2026-10-05 已補：`ginza` ZKFLQpWv0Wk、`yoichi` tTb1MG5qnLc（熱海魚市場）、`prince` fReu3hI4R9I 從 4:11、`kiunkaku` 3FKCN8QfeCs、`livemax` IdDyEtAexHo 從 2:24、`kinnoji`、`ndhotel`）
    （`katsumoto`、`akiba` 使用者說去過不用放）。
+0. **（2026-11-30 使用者要求，下一個對話先做）地圖路線貼實際道路與交通工具**：目前開車／計程車／巴士／步行是直線（長途開車是 `CAR_ROUTES` 示意折線），
+   京成アクセス特急沿 JR 線畫（`LINES` 沒有京成スカイアクセス線）。做法：在 **trip-sites 環境**（允許 `routing.openstreetmap.de`、`overpass-api.de`）
+   用 FOSSGIS OSRM（`routed-car`／`routed-foot`）把 `autoLegs` 產生的每段（八天晴雨兩版）算好、簡化後寫進 `index.html`（例如 `const ROUTE_GEO={'a|b|mode':[[lat,lng],…]}`），
+   `legGeo` 先查它；用 Overpass 抓京成成田スカイアクセス線（含北總線、京成本線高砂以東）與都營淺草線補進 `LINES`。纜車照舊直線。
+   預設環境（Default）連不到這兩個服務，這次對話因此沒做。
 2. Day 7 居酒屋橫丁地點待定（已討論候選：野毛(最推,品川25分)、大井町東小路、上野アメ横、
    赤羽、北千住、蒲田、武藏小山；使用者喜歡大阪天滿的氛圍）。
 3. 租車訂車時要確認：**異地還車**（靜岡取、品川還）費用、品川還車營業所、LiVEMAX 停車場（有無、費用）、
