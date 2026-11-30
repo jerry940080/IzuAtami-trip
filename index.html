@@ -4623,7 +4623,8 @@ function focusPin(k,quiet,fromMap){
 }
 /* 時間軸說明預設收起，點一下展開（變更（七十六））；APP.xp 記住哪些列展開，30 秒重繪也不會收回去 */
 const xpKey=(i,gi)=>`${APP.day}:${rainOn(DAYS[APP.day])&&DAYS[APP.day].rainStops?'r':''}:${i}${gi==null?'':':'+gi}`;
-function xpToggle(el,k){const on=!APP.xp.has(k);on?APP.xp.add(k):APP.xp.delete(k);el.classList.toggle('xo',on);el.setAttribute('aria-expanded',on);}
+function xpToggle(el,k){const on=!APP.xp.has(k);if(on){APP.xp.clear();document.querySelectorAll('#mapp .xo').forEach(x=>{if(x!==el){x.classList.remove('xo');x.setAttribute('aria-expanded',false);}});APP.xp.add(k);}else APP.xp.delete(k); // 一次只展開一項（變更（一百五十三））
+  el.classList.toggle('xo',on);el.setAttribute('aria-expanded',on);}
 function openSheet(s){
   const c=s.card&&CARDS[s.card],d=DAYS[APP.day],img=c?cardImg(s.card):'',nm=s.n||(c&&c.name)||'';
   const addr=c&&c.info?((c.info.find(r=>r[0]==='地址')||[])[1]||''):'';
@@ -5011,8 +5012,9 @@ function txMapInit(){
 /* 桌機時刻表：點有 ⌄ 的列展開說明（變更（七十六）） */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
   if(el=t.closest('.tl .xl[data-xcard]')){e.preventDefault();openCard(el.dataset.xcard);return;}
-  if(el=t.closest('.tl li.hx')){el.classList.toggle('xo');}});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tl li.hx')){e.preventDefault();e.target.classList.toggle('xo');}});
+  if(el=t.closest('.tl li.hx'))tlXo(el);});
+function tlXo(el){const on=!el.classList.contains('xo');if(on)el.closest('.tl').querySelectorAll('li.xo').forEach(x=>x.classList.remove('xo'));el.classList.toggle('xo',on);} // 一次只展開一列
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tl li.hx')){e.preventDefault();tlXo(e.target);}});
 txMapInit();
 deskInit();
 

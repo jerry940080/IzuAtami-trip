@@ -1934,6 +1934,9 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 已知：河津、熱海站與站很近，地區視角最小 2.2 km 寬，標記仍會擠在一起，要手動放大。
 - 驗證：scratchpad `v152/t.js`（手機 Day 2–6 每張卡的倍率與亮起的地點、全部在可見區內）、`v152/d.js`（電腦 Day 2）、`check.js` 全過。
 
+### 2026-11-30 變更（一百五十三）：時間軸說明一次只展開一項
+使用者：點另一項的細項時，前一項要自動收起。電腦時刻表 `tlXo(el)`（同一個 `.tl` 只留一列 `.xo`，Enter／Space 也一樣）；手機 `xpToggle` 展開時先清掉 `APP.xp` 與其他 `.xo`。驗證 scratchpad `v152/xo.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
