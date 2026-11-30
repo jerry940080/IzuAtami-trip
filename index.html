@@ -815,6 +815,8 @@ html.app .rs-mapw{position:sticky;top:0;z-index:4;background:var(--color-bg);mar
 .rs-sadd:hover{background:#fbeadb}
 #mapp .rs-sadd{color:#c67139}#mapp .rs-sadd:active{background:#fbeadb}
 .rs-dk.wk .rs-split{grid-template-columns:minmax(360px,1fr) minmax(0,1.4fr)}.rs-dk.wk .rs-lst{order:-1}
+.rs-need{margin-left:auto;font:700 11.5px var(--font-body);border:1px solid var(--rule,#e2d3bb);background:#fff;color:#6b5d4f;border-radius:99px;padding:3px 10px;cursor:pointer;white-space:nowrap}.rs-need.on{background:#2a221b;border-color:#2a221b;color:#fff}.rs-slot h4 em+.rs-need{margin-left:8px}
+#mapp .rs-need{color:#6b5d4f}#mapp .rs-need.on{color:#fff}.rs-skipd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--color-neutral-500,#8a7d6b);margin:10px 4px}.rs-skipd .rs-need{margin:0}
 /* 主辦人：拖曳名單到一週表的某一格（電腦版） */
 .rs-it[draggable=true]{cursor:grab}.rs-grip{flex:none;color:#b9ab98;font-size:15px;letter-spacing:-3px;cursor:grab;padding:0 2px;user-select:none}.rs-it.drg{opacity:.35}
 html.rsdrag .rs-wk td{cursor:copy}html.rsdrag .rs-wk td.x{border-style:dashed}.rs-wk td.drop{border:2px dashed #c67139!important;background:#fde9d6!important;box-shadow:0 0 0 4px rgba(198,113,57,.15)}.rs-wk td.nod{opacity:.45}
@@ -3006,7 +3008,9 @@ function rsFetchFam(){
   .then(r=>r.ok?r.json():Promise.reject(r.status)).then(rows=>{
     const val=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.stringValue:'doubleValue' in v?+v.doubleValue:'integerValue' in v?+v.integerValue:'arrayValue' in v?(v.arrayValue.values||[]).map(val):null;
     const t0=new Date('2027-02-10T12:00:00');
-    const list=(rows||[]).filter(x=>x.document).map(x=>{const f=x.document.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
+    {const cf=(rows||[]).find(x=>x.document&&/\/_cfg$/.test(x.document.name));if(cf){const f=(((cf.document.fields||{}).rsc||{}).mapValue||{}).fields||{},o={};for(const k in f)if(/^\d\|(早餐|午餐|點心|晚餐)$/.test(k)&&/^(on|off)$/.test(f[k].stringValue||''))o[k]=f[k].stringValue;
+      if(JSON.stringify(o)!==JSON.stringify(RSC)){RSC=o;lsSet('izu-rsc',o);rsRefresh();}}}
+    const list=(rows||[]).filter(x=>x.document&&!/\/_cfg$/.test(x.document.name)).map(x=>{const f=x.document.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=x.document.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
       return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',fam:seed?0:1,at:g('at')||0};}).filter(r=>r.n).sort((a,b)=>(a.at||0)-(b.at||0)); // seed＝從網站程式匯入的名單；fix＝主辦人設為已定
@@ -3065,7 +3069,18 @@ function rsGo(dn,m){APP.rview='day';APP.rday=dn;APP.rmeal=m;
     el.scrollIntoView({block:MOB?'center':'start',behavior:'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1800);},MOB?90:260);}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let b;
   if(b=t.closest('[data-rsgo]')){e.preventDefault();e.stopPropagation();const [dn,m]=b.dataset.rsgo.split('|');rsGo(+dn,m);}
-  else if(b=t.closest('[data-rspri]')){e.preventDefault();e.stopPropagation();const [dn,m,id]=b.dataset.rspri.split('|');rsPriSet(+dn,m,id);}},true);
+  else if(b=t.closest('[data-rspri]')){e.preventDefault();e.stopPropagation();const [dn,m,id]=b.dataset.rspri.split('|');rsPriSet(+dn,m,id);}
+  else if(b=t.closest('[data-rsneed]')){e.preventDefault();e.stopPropagation();rsNeedSet(b.dataset.rsneed);}},true);
+/* 主辦人決定某一天某一餐要不要排：存在 restos 裡一份特別文件 _cfg（status 'in'，所以沒登入也讀得到），rsc＝{"天|餐":'off'|'on'}。
+   off＝這餐不用排（行程裡有這一餐也當成「—」）；on＝原本沒有這一餐也要排（顯示「待排」） */
+var RSC=lsGet('izu-rsc',{})||{};
+function rsNeedVal(dn,m){return (typeof RSC==="object"&&RSC||{})[dn+'|'+m]||'';}
+async function rsNeedSet(k){const [dn,m]=k.split('|'),had=!!rsSlots(+dn).find(x=>x.m===m),old=RSC[k];
+  if(had){if(old==='on')delete RSC[k];else RSC[k]='off';}else{if(old==='off')delete RSC[k];else RSC[k]='on';}
+  lsSet('izu-rsc',RSC);rsRefresh();
+  try{const F={status:{stringValue:'in'},cfg:{booleanValue:true},rsc:{mapValue:{fields:Object.fromEntries(Object.entries(RSC).map(([a,v])=>[a,{stringValue:v}]))}}};
+    await rsDocReq('_cfg','PATCH',F,['status','cfg','rsc']);rsToast(had?`${DAYS[dn-1].date} ${m}：不用排了`:`${DAYS[dn-1].date} ${m}：改成要排`);}
+  catch(e){if(old)RSC[k]=old;else delete RSC[k];lsSet('izu-rsc',RSC);rsRefresh();rsErr(e);}}
 setTimeout(rsPriLoad,1600);
 const RS_MEALS=['早餐','午餐','點心','晚餐'],RS_REGS=['靜岡','熱海・河津','東京'];
 const rsNorm=t=>(t||'').replace(/[\s・·（）()「」]/g,'').toLowerCase();
@@ -3074,6 +3089,7 @@ function rsSlots(dn){ // 當天的用餐時段：行程裡的「美食」站＋�
   const d=DAYS[dn-1],S=(d&&d.stops)||[],o={},ents=rsOff().filter(r=>r.d===dn),tm=t=>/^\d\d:\d\d/.test(t||'')?t:'';
   S.forEach(s=>{if(s.k!=='美食')return;const m=rsMealOf(s.t);if(!m||o[m])return;if(/早餐$/.test(s.n)&&!ents.some(r=>r.m===m))return;o[m]={m,t:s.t,n:s.n};});
   ents.forEach(r=>{const s=r.card&&S.find(x=>x.card===r.card&&tm(x.t));if(!o[r.m])o[r.m]={m:r.m,t:s?s.t:'',n:''};else if(!o[r.m].t&&s)o[r.m].t=s.t;});
+  RS_MEALS.forEach(m=>{const v=rsNeedVal(dn,m);if(v==='off'&&o[m]&&!ents.some(r=>r.m===m))delete o[m];else if(v==='on'&&!o[m])o[m]={m,t:'',n:'待排'};}); // 主辦人設定的要排／不用排
   const DEF={早餐:'08:00',午餐:'12:00',點心:'15:00',晚餐:'19:00'};
   return Object.values(o).sort((x,y)=>(tm(x.t)||DEF[x.m]).localeCompare(tm(y.t)||DEF[y.m]));}
 const rsRate=r=>[r.gr!=null&&isFinite(r.gr)?'⭐ Google '+r.gr:'',r.tb!=null&&isFinite(r.tb)?'Tabelog '+r.tb:''].filter(Boolean).join(' · ');
@@ -3210,6 +3226,7 @@ function renderResto(){
     rsSlots(dn).forEach(x=>groups.push({m:x.m,head:`${x.m}${/^\d/.test(x.t||'')?' · '+x.t:''}${x.n&&!all.some(r=>r.m===x.m&&r.st==='in')?' · '+x.n:''}`,
       A:all.filter(r=>r.m===x.m).sort((a,b)=>rsOrd(a)-rsOrd(b)),wd:0,empty:1,dn}));
     const undF=OFF.filter(r=>r.fam&&!r.d);if(undF.length)groups.push({m:'',head:'日期未定',A:undF,wd:1});
+    if(RSP.own){const sk=RS_MEALS.filter(m=>!rsSlots(dn).some(x=>x.m===m));if(sk.length)var rsSkipH=`<div class="rs-skipd">👑 這天沒排的餐：${sk.map(m=>`<button class="rs-need on" data-rsneed="${dn}|${m}">＋ ${m}要排</button>`).join('')}</div>`;}
   }else{
     const R=APP.rreg||'熱海・河津',regs=RS_REGS.concat(rsFam().some(r=>(r.reg||'其他')==='其他')?['其他']:[]);
     h+=`<div class="rs-chips">${regs.map(g=>{const c=rsOff().filter(r=>(r.reg||'其他')===g).length;return `<button data-rsreg="${g}" class="${R===g?'on':''}">${g} ${c}</button>`;}).join('')}</div>`;
@@ -3220,10 +3237,11 @@ function renderResto(){
   }
   let n=0;const pts=[];
   const body=groups.map(g=>{const rows=g.A.map(r=>{const ll=rsLL(r);let num=0;if(ll){num=++n;pts.push({num,ll,m:r.m,n:r.n,card:r.card&&CARDS[r.card]?r.card:''});}return rsRow(r,g.wd,num);}).join('');
-    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}</h4>${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
+    const nd=RSP.own&&g.dn&&g.m&&!g.A.length?(rsSlots(g.dn).find(x=>x.m===g.m)?`<button class="rs-need" data-rsneed="${g.dn}|${g.m}" title="這一餐不用找餐廳，表格上改成「—」">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${g.dn}|${g.m}" title="這一餐要找餐廳，表格上顯示「待排」">這餐要排</button>`):'';
+    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
   h+=`<div class="rs-split${n?'':' nomap'}"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div>
     <div class="rs-leg"><span><i style="background:${RS_COL.午餐}"></i>午餐</span><span><i style="background:${RS_COL.晚餐}"></i>晚餐</span><span><i style="background:${RS_COL.早餐}"></i>早餐・點心</span></div></div>
-    <div class="rs-lst"><div class="rs-grid">${body||'<p class="rs-empty">這天沒有安排在外用餐（移動日／機場）。</p>'}</div></div></div>`;
+    <div class="rs-lst"><div class="rs-grid">${body||'<p class="rs-empty">這天沒有安排在外用餐（移動日／機場）。</p>'}${typeof rsSkipH==='string'?rsSkipH:''}</div></div></div>`;
   ps.forEach(p=>{p.innerHTML=h;rsDrawMap(p,pts);});
 }
 /* 餐廳地圖：借 buildMap 畫海岸線與編號圓標（暫時註冊 rs_ 開頭的地點），再依餐別換圓標顏色；可縮放 */

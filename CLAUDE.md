@@ -1726,6 +1726,14 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
   儲存（PATCH `name/cuisine/price/video/url/note/day/meal/photos`）、設為已定／改回候選、刪除。有改過沒存，關閉會先問；Esc 關閉。**不再開記帳工具的 `resto/edit` 頁**（那個路由還在，沒用到）。
 - 驗證：scratchpad `rsd/dnd.js`（16 項：可拖、提示、鎖住的格子、放開寫入、編輯面板不跳頁、儲存含照片、跳到新格、空店名擋下、Esc、一般成員與手機不能拖、手機底部面板）、`check.js` 通過；`rsd/adm.js` 的「編輯 → 開記帳工具」已過時。
 
+### 2026-11-30 變更（一百二十五）：主辦人決定每一餐「要不要排」
+使用者：早餐大多不用排定，要能自己把格子改成和 Day 1 一樣的「—」。
+- 資料存在記帳工具 restos 的特別文件 **`_cfg`**（`status:'in'`、`cfg:true`，所以沒登入也讀得到）：`rsc`＝`{"天|餐":'off'|'on'}`。`off`＝行程裡有這一餐也當成「—」（那格已經有店就照樣顯示店）；`on`＝原本沒這一餐也要排（顯示「待排」）。
+  網站讀 `rsFetchFam` 時解析、快取在 localStorage `izu-rsc`（`RSC`，用 `var` 避免 TDZ），`rsSlots` 套用。
+- 主辦人：電腦版點一格，名單標題右邊「這餐不用排」／「這餐要排」（`[data-rsneed]`，`rsNeedSet`，只有那格沒有店時才出現）；手機依日期最下面列出「這天沒排的餐：＋ 早餐要排」。
+- trip-tools 讀 restos 時濾掉 `cfg` 文件（不會在推薦・收錄頁多一筆空白店），`app.js?v=20261130c`。
+- 驗證：scratchpad `rsd/need.js`（12 項）、`rsd/dnd.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
