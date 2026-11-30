@@ -1818,6 +1818,10 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - 地圖分頁藏起天氣徽章 `.wxb`、區域色塊 `.mz-zone`、地區膠囊 `.reg-chip`；＋／－ 移到左下卡片列上方。
 - 驗證：scratchpad `mapq/a.js`（Day 3 卡片數、選日晴／まぐろ館倍率維持 1、名牌文字、Day 5 踊子）、`a2.js`／`a3.js`（點標記換卡、› 開介紹、自己放大後選到畫面外會平移回來、點下一天、雨備、無錯誤）、`audit2.js`、`check.js` 通過。
 
+### 2026-11-30 變更（一百三十五）：記帳「記一筆」電腦版改成右側面板（只改 trip-tools）
+使用者：電腦版「記一筆」還是彈出手機那種窄長視窗。從三個樣板（scratchpad `acc/acc_all.png`：A 右側面板／B 置中寬視窗兩欄／C 列表最上面展開）選 **A**。
+行程網站沒動（記帳是嵌入的 trip-tools iframe），細節見 trip-tools CLAUDE.md「電腦版表單改成右側面板」。驗證 scratchpad `acc/t.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
