@@ -1472,6 +1472,7 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .osm-attr{position:absolute;left:6px;bottom:4px;font-size:10px;color:#333;background:rgba(255,255,255,.8);padding:1px 5px;border-radius:4px;text-decoration:none;z-index:3}
 .st-chip{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#2b4c7e;color:#fff;font:700 12.5px var(--font-body);padding:6px 12px;border-radius:99px;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none}.st-chip[hidden]{display:none}
 .rs-tx small.rs-st{color:#2b4c7e;font-weight:700}
+.mgrab{cursor:grab}.mgrab.dragging{cursor:grabbing}.mgrab .mk-a,.mgrab .rs-cl{cursor:pointer}
 </style>
 </head>
 <body>
@@ -3482,7 +3483,7 @@ function rsDrawMap(p,pts){
   pts.forEach(q=>{const g=svg.querySelector(`.mk[data-key="rs_${q.num}"]`);if(!g)return;g.dataset.meal=q.m;const c=g.querySelector(':scope>circle');if(c)c.setAttribute('fill',RS_COL[q.m]||'#2a221b');
     svg._thk['rs_'+q.num]=q.card;if(q.card&&(IMG[q.card]||cardImg(q.card))){g.dataset.th='1';g.dataset.card=q.card;}});
   svg._cfg=cfg;
-  const Z=makeZoom(RW,RH);Z.zmax=80;Z.init(svg,RW,RH);box._z=Z;if(MOB)Z.bind(box);
+  const Z=makeZoom(RW,RH);Z.zmax=80;Z.init(svg,RW,RH);box._z=Z;if(MOB)Z.bind(box);else Z.mbind(box,'.rs-zm');
   Z.relayout=function(){clearTimeout(Z._t);Z._t=setTimeout(()=>{rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}mapTiles(svg);},180);};
   svg._pre=()=>rsCluster(svg,Z);
   rsCluster(svg,Z);try{layoutLabels(svg);}catch(e){}requestAnimationFrame(()=>mapTiles(svg));
@@ -4326,6 +4327,15 @@ Z.bind=function(box){
   box.addEventListener('wheel',e=>{if(!Z.svg)return;e.preventDefault();const [fx,fy]=Z.frac(e.clientX,e.clientY);
     Z.set(Z.z*Math.exp(-e.deltaY*.0025),Z.vb[0]+fx*Z.vb[2],Z.vb[1]+fy*Z.vb[3],fx,fy);Z.relayout();},{passive:false});
 };
+/* 電腦：滑鼠滾輪縮放（以游標為中心）、按住拖曳平移；拖過就吃掉接下來的 click，避免放開時誤點標記 */
+Z.mbind=function(box,skip){let drag=null;box.classList.add('mgrab');
+  box.addEventListener('wheel',e=>{if(!Z.svg)return;e.preventDefault();const [fx,fy]=Z.frac(e.clientX,e.clientY);Z.set(Z.z*Math.exp(-e.deltaY*.002),Z.vb[0]+fx*Z.vb[2],Z.vb[1]+fy*Z.vb[3],fx,fy);Z.relayout();},{passive:false});
+  box.addEventListener('mousedown',e=>{if(!Z.svg||e.button!==0||(skip&&e.target.closest(skip)))return;drag={x:e.clientX,y:e.clientY,vb:Z.vb.slice(),moved:0};e.preventDefault();});
+  const mv=e=>{if(!drag)return;if(!box.isConnected){drag=null;return;}const [,,dw,dh]=Z.frac(0,0),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<=3)return;
+    if(!drag.moved){drag.moved=1;box.classList.add('dragging');}Z.set(Z.z,drag.vb[0]-dx*Z.vb[2]/dw,drag.vb[1]-dy*Z.vb[3]/dh,0,0);};
+  const up=()=>{if(!drag)return;const m=drag.moved;drag=null;box.classList.remove('dragging');if(m){Z.relayout();box._eat=Date.now();}};
+  addEventListener('mousemove',mv);addEventListener('mouseup',up);
+  box.addEventListener('click',e=>{if(Date.now()-(box._eat||0)<300){e.stopPropagation();e.preventDefault();}},true);};
 return Z;}
 const MZ=makeZoom(390,400),SZ=makeZoom(390,340),FZ=makeZoom(390,340),TZ=makeZoom(390,340);
 MZ.zmax=800; // 地圖分頁：熱海飯店周邊的點只差一兩百公尺，縮圖 51px，要放到幾十倍才分得開
