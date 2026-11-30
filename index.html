@@ -802,7 +802,13 @@ html.app .rs-mapw{position:sticky;top:0;z-index:4;background:var(--color-bg);mar
 .rs-wk td .cc{color:var(--color-accent-500,#c67139);font-weight:800}.rs-wk td .sl{color:var(--color-neutral-500)}
 .rs-wk td.x{background:transparent;border:1px dashed var(--rule,#e2d3bb);color:var(--color-neutral-400,#b9ab98);text-align:center;cursor:default}
 .rs-wk td:not(.x):hover{border-color:#e6b48d}.rs-wk td.on{border-color:var(--color-accent-500,#c67139);box-shadow:inset 0 0 0 1px var(--color-accent-500,#c67139)}
-.rs-wk td{position:relative}.rs-wk td.x{cursor:pointer}
+.rs-wk td{position:relative}
+.rs-adm{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 8px 56px;padding-bottom:8px;border-bottom:1px dashed var(--rule,#e2d3bb)}
+.rs-adm button,.rs-adm select{font:700 12px var(--font-body);border-radius:99px;border:1px solid var(--rule,#e2d3bb);background:#fff;color:var(--color-neutral-700,#4a3f35);padding:5px 11px;cursor:pointer}
+.rs-adm select{max-width:150px;padding:5px 8px}.rs-adm button.go{background:#2a221b;border-color:#2a221b;color:#fff}.rs-adm button.del{color:#b03a2e;border-color:#efc9c3}
+.rs-imp{background:#fbf1e4;border:1px solid #f0d3b3;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.6;color:var(--color-neutral-700,#4a3f35);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.rs-imp.ok{background:#eef2e6;border-color:#d4ddc2}.rs-imp button{border:0;border-radius:99px;background:var(--color-accent-500,#c67139);color:#fff;font:800 13px var(--font-body);padding:7px 16px;cursor:pointer}
+#mapp .rs-adm button{color:var(--color-neutral-700,#4a3f35)}#mapp .rs-adm button.go,#mapp .rs-imp button{color:#fff}#mapp .rs-adm button.del{color:#b03a2e}html.app .rs-imp{margin:0 16px 10px}html.app .rs-adm{margin-left:56px}.rs-wk td.x{cursor:pointer}
 .rs-cadd{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;background:var(--color-accent-500,#c67139);color:#fff;font:800 15px/22px var(--font-body);padding:0;cursor:pointer;opacity:0;transition:opacity .15s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .rs-wk td:hover .rs-cadd,.rs-wk td.on .rs-cadd,.rs-cadd:focus{opacity:1}
 .rs-sadd{display:block;width:100%;margin:4px 0 6px;border:1.5px dashed var(--color-accent-500,#c67139);background:transparent;color:var(--color-accent-500,#c67139);border-radius:14px;padding:10px;font:800 13.5px var(--font-body);cursor:pointer}
@@ -2306,6 +2312,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.tdm){const L=[...new Set(BOOK.filter(b=>b[1]).map(b=>b[1].slice(0,7)))].sort(),i=L.indexOf(TDM)+(+t.dataset.tdm);if(L[i]){TDM=L[i];renderBook();}return;}
   if(t.dataset.tdday){const rs=document.querySelectorAll(`[data-bkrow][data-dl="${t.dataset.tdday}"]`);rs.forEach(r=>{r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');});if(rs[0])rs[0].scrollIntoView({block:'center',behavior:'smooth'});}
 });
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-rsmv]');if(s&&s.value){rsAdm('mv',s.dataset.rsmv,s.value);s.value='';}});
 document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-bk]');if(!c)return;
   if(c.checked)BK[c.dataset.bk]=1;else delete BK[c.dataset.bk];try{localStorage.setItem('izu-book',JSON.stringify(BK));}catch(err){}renderBook();});
 document.addEventListener('click',e=>{const su=e.target.closest&&e.target.closest('#tickets details[data-mc]>summary');if(su&&!matchMedia('(max-width:640px)').matches)e.preventDefault();}); // 桌機一律展開，點標題不收合
@@ -2974,18 +2981,21 @@ const RESTO={v:1,date:'2026/10/07',list:[
 ].map(([id,d,m,reg,n,c,note,st,card,q,ll,phs])=>({id,d,m,reg,n,c,note,st,card,q,ll,phs}))}; // phs＝沒有景點卡時的照片（例：飯店早餐用飯店的餐點照片）
 /* 家人推薦（記帳工具 trip-tools 收錄的店）：用 Firestore REST 讀 status=='in' 的公開資料，不載入 SDK；
    存 localStorage izu-fsresto，離線或讀不到時沿用上次的，再不行就只顯示上面的正式版 RESTO。 */
-function rsFam(){const v=lsGet('izu-fsresto',null),off=new Set(RESTO.list.map(r=>rsNorm(r.n)));return v&&Array.isArray(v.list)?v.list.filter(r=>!off.has(rsNorm(r.n))):[];}
-const rsOff=()=>RESTO.list.concat(rsFam());
+function rsFsList(){const v=lsGet('izu-fsresto',null);return v&&Array.isArray(v.list)?v.list:[];}
+const rsSeeded=()=>rsFsList().some(r=>r.seed); // 主辦人把名單匯入資料庫之後，網站只看資料庫，不再看下面寫死的 RESTO
+function rsFam(){const L=rsFsList();if(rsSeeded())return L;const off=new Set(RESTO.list.map(r=>rsNorm(r.n)));return L.filter(r=>!off.has(rsNorm(r.n)));}
+const rsOff=()=>rsSeeded()?rsFam():RESTO.list.concat(rsFam());
 function rsRegOf(ll){if(!ll)return '其他';const [la,lo]=ll;return la>=35.4?'東京':la<35.25&&lo<138.75?'靜岡':la<35.25?'熱海・河津':'其他';}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
   .then(r=>r.ok?r.json():Promise.reject(r.status)).then(rows=>{
-    const val=v=>!v?null:'stringValue' in v?v.stringValue:'doubleValue' in v?+v.doubleValue:'integerValue' in v?+v.integerValue:'arrayValue' in v?(v.arrayValue.values||[]).map(val):null;
+    const val=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.stringValue:'doubleValue' in v?+v.doubleValue:'integerValue' in v?+v.integerValue:'arrayValue' in v?(v.arrayValue.values||[]).map(val):null;
     const t0=new Date('2027-02-10T12:00:00');
     const list=(rows||[]).filter(x=>x.document).map(x=>{const f=x.document.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
-      return {id:'f'+x.document.name.split('/').pop(),n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:rsRegOf(okll),c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)).slice(0,6),note:g('note')||'',by:g('byName')||'',g:g('url')||'',ll:okll,st:'c',fam:1};}).filter(r=>r.n);
+      const doc=x.document.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',fam:seed?0:1,at:g('at')||0};}).filter(r=>r.n).sort((a,b)=>(a.at||0)-(b.at||0)); // seed＝從網站程式匯入的名單；fix＝主辦人設為已定
     const old=JSON.stringify((lsGet('izu-fsresto',{})||{}).list||[]);{const put=L=>{try{localStorage.setItem('izu-fsresto',JSON.stringify({ts:Date.now(),list:L}));return 1;}catch(e){return 0;}};put(list)||put(list.map(r=>({...r,phs:r.phs.slice(0,1)})))||put(list.map(r=>({...r,phs:[]})));}/* 照片太多存不下就只存封面，再不行只存文字 */
     if(JSON.stringify(list)!==old)rsRefresh();
   }).catch(()=>{});}
@@ -2993,15 +3003,16 @@ setTimeout(rsFetchFam,1200);setInterval(rsFetchFam,10*60*1000);
 /* 候選裡的「優先」：每一天每一餐可以挑一家優先考慮（存在記帳工具的行程文件 rpri 欄位，{d5l:候選 id}，成員都能改）。
    登入記帳的成員才讀得到、才能改；讀到後存一份在 localStorage izu-rpri，離線或沒登入時沿用上次的。 */
 const RS_MK={早餐:'b',午餐:'l',點心:'s',晚餐:'d'},rsKey=(dn,m)=>'d'+dn+(RS_MK[m]||'x');
-const RSP={map:lsGet('izu-rpri',{})||{},can:false,st:'idle',t:0};
+const RSP={map:lsGet('izu-rpri',{})||{},can:false,own:false,st:'idle',t:0};
 const rsCands=(dn,m)=>rsOff().filter(r=>r.d===dn&&r.m===m&&r.st!=='in');
 const rsPriOf=(dn,m)=>{const id=RSP.map[rsKey(dn,m)];return id?rsCands(dn,m).find(r=>r.id===id)||null:null;};
 const rsIsPri=r=>!!(r.d&&r.st!=='in'&&RSP.map[rsKey(r.d,r.m)]===r.id);
 async function rsPriLoad(){if(RSP.st==='loading')return;RSP.st='loading';
   try{const tok=await Promise.race([ttToken(),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);if(!tok)throw 0;
-    const res=await fetch(TT.db+'trips/'+TT.trip+'?key='+TT.key+'&mask.fieldPaths=rpri',{headers:{Authorization:'Bearer '+tok}});if(!res.ok)throw 0;
+    const res=await fetch(TT.db+'trips/'+TT.trip+'?key='+TT.key+'&mask.fieldPaths=rpri&mask.fieldPaths=owner',{headers:{Authorization:'Bearer '+tok}});if(!res.ok)throw 0;
     const j=await res.json(),f=(((j.fields||{}).rpri||{}).mapValue||{}).fields||{},map={};for(const k in f)if(f[k].stringValue)map[k]=f[k].stringValue;
-    RSP.map=map;RSP.can=true;RSP.st='ok';lsSet('izu-rpri',map);}catch(e){RSP.can=false;RSP.st='no';}
+    let uid='';try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(e){}
+    RSP.map=map;RSP.can=true;RSP.own=!!uid&&(((j.fields||{}).owner||{}).stringValue===uid);RSP.st='ok';lsSet('izu-rpri',map);}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';}
   RSP.t=Date.now();rsRefresh();}
 async function rsPriSet(dn,m,id){const k=rsKey(dn,m),was=RSP.map[k],nv=was===id?'':id;
   if(nv)RSP.map[k]=nv;else delete RSP.map[k];rsRefresh();
@@ -3062,18 +3073,50 @@ const RS_COL={早餐:'#7a8a5e',點心:'#7a8a5e',午餐:'#d9822b',晚餐:'#3f4f8a
 const rsLL=r=>r.ll||(r.card&&P[r.card])||null;
 function rsRow(r,withDay,num){
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const pri=rsIsPri(r),pill=(pri?'<em class="rp p-pri">★ 優先</em>':'')+(r.fam?'<em class="rp p-fam">家人推薦</em>':(r.st==='in'?'<em class="rp p-ok">已排入</em>':''));
+  const pri=rsIsPri(r),pill=(pri?'<em class="rp p-pri">★ 優先</em>':'')+(r.st==='in'?'<em class="rp p-ok">已排入</em>':'')+(r.fam?'<em class="rp p-fam">家人推薦</em>':'');
   const sub=[withDay?(r.d?`Day ${r.d} ${r.m}`:`未定 ${r.m||''}`):'',esc(r.c),r.p?'💴 '+esc(r.p):'',rsRate(r),r.fam?(r.by?esc(r.by)+' 推薦':''):r.note,r.fam?esc(r.note):'',num?'':'地圖上沒有位置'].filter(Boolean).join(' · ');
   const act=r.card&&CARDS[r.card]?` data-full="${r.card}"`:` data-rsx="${r.fam?'f':'o'}:${r.id}"`;
   return `<div class="rs-it"${num?` data-rsn="${num}"`:''}><div class="rs-main"${act}><div class="rs-thw">${rsThumb(r)}${num?`<i class="rs-n" style="background:${RS_COL[r.m]||'#2a221b'}">${num}</i>`:''}</div><div class="rs-tx"><b>${r.fam?esc(r.n):r.n}${pill}</b><small>${sub}</small></div></div>
-    ${RSP.can&&r.d&&r.st!=='in'?`<button class="rs-pri${pri?' on':''}" data-rspri="${r.d}|${r.m}|${r.id}" aria-pressed="${pri}" title="${pri?'取消優先':'設為優先考慮'}">${pri?'★':'☆'}</button>`:''}${/^https:\/\/[^\s"<>]+$/.test(r.v||'')?`<button class="rs-vd" data-rsx="${r.fam?'f':'o'}:${r.id}" aria-label="看推薦影片">▶</button>`:''}<a class="rs-gm" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟">${ico('pin',17)}</a></div>`;}
+    ${RSP.can&&r.d&&r.st!=='in'?`<button class="rs-pri${pri?' on':''}" data-rspri="${r.d}|${r.m}|${r.id}" aria-pressed="${pri}" title="${pri?'取消優先':'設為優先考慮'}">${pri?'★':'☆'}</button>`:''}${/^https:\/\/[^\s"<>]+$/.test(r.v||'')?`<button class="rs-vd" data-rsx="${r.fam?'f':'o'}:${r.id}" aria-label="看推薦影片">▶</button>`:''}<a class="rs-gm" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer" aria-label="在 Google 地圖開啟">${ico('pin',17)}</a></div>${RSP.own&&r.doc?rsAdmHTML(r):''}`;}
+/* 主辦人（登入記帳、是這趟的主辦人）才看得到：設為已定／改回候選、移到別天別餐、編輯、刪除。資料存在記帳工具的 restos */
+function rsAdmHTML(r){const cur=r.d?r.d+'|'+r.m:'';
+  return `<div class="rs-adm"><button data-rsa="fix" data-id="${r.id}" class="${r.st==='in'?'':'go'}">${r.st==='in'?'改回候選':'✓ 設為已定'}</button>
+    <select data-rsmv="${r.id}" aria-label="移到哪一天哪一餐"><option value="">移到…</option>${DAYS.map(d=>RS_MEALS.map(m=>`<option value="${d.n}|${m}"${cur===d.n+'|'+m?' disabled':''}>${d.date}（${d.wd}）${m}</option>`).join('')).join('')}<option value="0|${r.m}">日期未定</option></select>
+    <button data-rsa="edit" data-id="${r.id}">編輯</button><button data-rsa="del" data-id="${r.id}" class="del">刪除</button></div>`;}
+const rsIso=dn=>{const d=DAYS[dn-1];if(!d)return '';const [mo,da]=d.date.split('/');return `2027-${mo.padStart(2,'0')}-${da.padStart(2,'0')}`;};
+async function rsDocReq(doc,method,fields,mask,pre){const tok=await ttToken();if(!tok)throw 401;
+  const q=[];(mask||[]).forEach(k=>q.push('updateMask.fieldPaths='+encodeURIComponent(k)));if(pre)q.push(pre);
+  const res=await fetch(TT.db+'trips/'+TT.trip+'/restos/'+encodeURIComponent(doc)+'?key='+TT.key+(q.length?'&'+q.join('&'):''),{method,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:fields?JSON.stringify({fields}):undefined});
+  if(!res.ok)throw res.status;return res;}
+function rsLocal(fn){try{const v=lsGet('izu-fsresto',null);if(v&&Array.isArray(v.list)){v.list=fn(v.list);localStorage.setItem('izu-fsresto',JSON.stringify(v));}}catch(e){}rsRefresh();}
+const rsErr=e=>rsToast(e===403?'沒有權限：要先把最新的 firestore.rules 貼到 Firebase':e===401?'要先登入記帳':'沒有存成功，確認網路正常後再試一次');
+async function rsAdm(kind,id,val){const r=rsOff().find(x=>x.id===id);if(!r||!r.doc)return;
+  try{
+    if(kind==='fix'){const nv=r.st!=='in';await rsDocReq(r.doc,'PATCH',{fix:{booleanValue:nv}},['fix'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,st:nv?'in':'c'}:x));rsToast(nv?`已設為已定：${r.n}`:`已改回候選：${r.n}`);}
+    else if(kind==='mv'){const [d,m]=val.split('|');await rsDocReq(r.doc,'PATCH',{day:{stringValue:rsIso(+d)},meal:{stringValue:m}},['day','meal'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,d:+d,m}:x));if(+d&&!MOB){APP.rday=+d;APP.rmeal=m;rsRefresh();}rsToast(+d?`已移到 ${DAYS[d-1].date} ${m}`:'已改成日期未定');}
+    else if(kind==='del'){if(!confirm(`確定刪除「${r.n}」？`))return;await rsDocReq(r.doc,'DELETE');rsLocal(L=>L.filter(x=>x.id!==id));rsToast(`已刪除：${r.n}`);}
+    else if(kind==='edit'){APP.rview='fam';APP._rsAdd='';APP._rsEdit=r.doc;renderResto();return;}
+    setTimeout(rsFetchFam,600);
+  }catch(e){rsErr(e);}}
+/* 匯入：把寫在程式裡的 RESTO 名單一次存進記帳工具的資料庫（id 不變，所以「優先」照舊）；已經有的不覆蓋 */
+async function rsImport(btn){if(!confirm(`把目前 ${RESTO.list.length} 家餐廳存進資料庫？之後名單就由主辦人在這裡調整。`))return;btn.disabled=true;
+  let ok=0,fail=0,err=0;const tok=await ttToken();let uid='';try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(e){}
+  for(const [i,r] of RESTO.list.entries()){btn.textContent=`匯入中 ${i+1}/${RESTO.list.length}…`;const ll=rsLL(r);
+    const F={name:{stringValue:r.n},day:{stringValue:rsIso(r.d)},meal:{stringValue:r.m},reg:{stringValue:r.reg||''},cuisine:{stringValue:r.c||''},note:{stringValue:r.note||''},status:{stringValue:'in'},fix:{booleanValue:r.st==='in'},seed:{booleanValue:true},
+      card:{stringValue:r.card||''},q:{stringValue:r.q||''},by:{stringValue:uid},byName:{stringValue:'主辦人'},at:{integerValue:String(Date.now()+i)},
+      photos:{arrayValue:{values:(r.phs||[]).map(u=>({stringValue:'/IzuAtami-trip/'+u}))}}};
+    if(ll)F.ll={arrayValue:{values:ll.map(v=>({doubleValue:v}))}};
+    try{await rsDocReq(r.id,'PATCH',F,null,'currentDocument.exists=false');ok++;}catch(e){if(e===400||e===409)ok++;else{fail++;err=err||e;}}}
+  if(fail){btn.disabled=false;btn.textContent='再試一次';rsErr(err);}else{rsToast(`已匯入 ${ok} 家，之後可以直接在名單上調整`);rsFetchFam();}}
 function renderResto(){
   const ps=document.querySelectorAll(MOB?'#maInfo .rs-body':'#resto .rs-body');if(!ps.length)return;
   const V=APP.rview||'day',groups=[],rsOrd=r=>r.st==='in'?0:rsIsPri(r)?1:r.fam?3:2;
   if(RSP.st!=='loading'&&!RSP.can&&Date.now()-RSP.t>5000)setTimeout(rsPriLoad,0);
   let h=`<div class="ma-segc rs-seg"><button data-rsv="day" class="${V==='day'?'on':''}">${MOB?'依日期':'一週表'}</button><button data-rsv="reg" class="${V==='reg'?'on':''}">依地區</button><button data-rsv="fam" class="${V==='fam'?'on':''}">家人推薦</button></div>`;
   ps.forEach(p=>{const rs=p.closest('.rs');rs.classList.toggle('fam',V==='fam');rs.classList.toggle('wk',!MOB&&V==='day');rs.querySelector('.rs-fam').hidden=V!=='fam';}); // 家人推薦＝嵌入記帳工具的推薦・收錄頁
-  if(V==='fam'){ps.forEach(p=>{p.innerHTML=h;ttLoad(p.closest('.rs').querySelector('.rs-fam .tt-fr'),APP._rsAdd?'resto/add'+(typeof APP._rsAdd==='string'?'/'+APP._rsAdd:''):'resto');});APP._rsAdd=0;return;}
+  if(V==='fam'){ps.forEach(p=>{p.innerHTML=h;ttLoad(p.closest('.rs').querySelector('.rs-fam .tt-fr'),APP._rsEdit?'resto/edit/'+encodeURIComponent(APP._rsEdit):APP._rsAdd?'resto/add'+(typeof APP._rsAdd==='string'?'/'+APP._rsAdd:''):'resto');APP._rsEdit='';});APP._rsAdd=0;return;}
+  if(RSP.own)h+=rsSeeded()?`<div class="rs-imp ok">👑 你是主辦人：名單上每家下面可以「設為已定／改回候選」、移到別天別餐、編輯、刪除，改了大家都看得到。</div>`
+    :`<div class="rs-imp">👑 你是主辦人。目前名單（${RESTO.list.length} 家）還寫在網站程式裡，匯入到資料庫之後，就能在這裡自己設為已定、移到別天、編輯、刪除。<button data-rsimp>匯入到資料庫</button></div>`;
   if(V==='day'&&!MOB){ // 電腦版：上面一週三餐表（每天一欄、等寬），點一格，下面列那一餐的候選、地圖對到那一餐
     const OFF=rsOff(),cell=(dn,m)=>({s:rsSlots(dn).find(x=>x.m===m),A:OFF.filter(r=>r.d===dn&&r.m===m)});
     if(!APP.rmeal){const ti=todayIdx();let pick=null;
@@ -3533,6 +3576,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
 });
 if(!MOB)setTimeout(renderStay,0);
 function rsClick(t){let el;
+  if(el=t.closest('[data-rsa]')){rsAdm(el.dataset.rsa,el.dataset.id);return true;}
+  if(el=t.closest('[data-rsimp]')){rsImport(el);return true;}
+  if(t.closest('[data-rsmv]'))return true;
   if(el=t.closest('[data-rsz]')){const Z=el.closest('.rs-mapw').querySelector('.rs-map')._z;if(Z){const k=el.dataset.rsz,[mx,my]=Z.mid();Z.anim(k==='reset'?1:k==='in'?Z.z*2:Z.z/2,k==='reset'?Z.BW/2:mx,k==='reset'?Z.BH/2:my,null,300);}return true;}
   if(el=t.closest('.rs-map .rs-cl')){const box=el.closest('.rs-map'),Z=box._z,svg=box.querySelector('svg');
     if(Z&&Z.z>=Z.zmax-.01){const rows=el.dataset.keys.split(',').map(k=>box.closest('.rs-body').querySelector(`.rs-it[data-rsn="${k.slice(3)}"]`)).filter(Boolean);if(rows[0])rows[0].scrollIntoView({block:MOB?'nearest':'center',behavior:'smooth'});rows.forEach(r=>{r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash');});return true;} // 放到最大還疊著（地址相鄰）：名單上一起標亮
@@ -3545,7 +3591,7 @@ function rsClick(t){let el;
   if(el=t.closest('[data-rsreg]')){APP.rreg=el.dataset.rsreg;renderResto();return true;}
   if(el=t.closest('[data-rsadd]')){APP.rview='fam';APP._rsAdd=rsAddKey(el.dataset.rsadd)||1;renderResto();return true;} // 直接在餐廳頁裡打開推薦表單（格子或時段的＋會先帶好哪一天、哪一餐）
   if(el=t.closest('[data-rscell]')){const [d,m]=el.dataset.rscell.split('|');APP.rday=+d;APP.rmeal=m;renderResto();return true;}
-  if(el=t.closest('[data-rsx]')){{const [k,id]=el.dataset.rsx.split(':'),r=(k==='f'?rsFam():RESTO.list).find(x=>x.id===id);if(r)rsDetail(r);}return true;}
+  if(el=t.closest('[data-rsx]')){{const [k,id]=el.dataset.rsx.split(':'),r=rsOff().find(x=>x.id===id);if(r)rsDetail(r);}return true;}
   return false;}
 
 /* ===== 資訊 › 景點：三區（靜岡／熱海河津／東京），各區上半「已排入」、下半「候選名單」 =====

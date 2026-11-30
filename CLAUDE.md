@@ -1702,6 +1702,22 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 - **trip-tools 也改了**：`parse()` 讀 `#/t/<id>/resto/add/<日期>/<餐別>`，日期要在行程範圍內、餐別要在 `MEALS` 裡才帶入（見那個 repo 的 CLAUDE.md）。推薦送出後仍是「待收錄」，主辦人收錄後才會出現在一週表。
 - 驗證：scratchpad `rsd/add.js`（有＋／已排入沒有＋／空格子有＋、名單按鈕、點＋帶 2/15 午餐、iframe 已載入時改 hash、記帳工具表單帶入 2/14 午餐、亂帶的值不帶入、舊連結照舊）、`rsd/addm.js`（手機時段按鈕）、`check.js` 通過。
 
+### 2026-11-30 變更（一百二十三）：餐廳名單改由主辦人自己管理（搬進記帳工具資料庫）
+使用者看過「依確定程度上色」的預覽後說差異不大，改要求：主辦人能自己把已排定的店新增、刪除、更換。顏色預覽**沒上線**。
+使用者選：**名單全部搬進資料庫**、**在一週表下面的名單直接調整**。
+- **匯入**：主辦人登入記帳後，餐廳頁出現提示「匯入到資料庫」（`rsImport`）：把 `RESTO.list` 23 家用 REST 寫進 `trips/IzuAtami-trip/restos/<原 id>`（`currentDocument.exists=false`，已存在的不覆蓋），
+  欄位 `name／day（2027-MM-DD）／meal／reg／cuisine／note／status:'in'／fix（原本已排入＝true）／seed:true／card／q／ll／photos（/IzuAtami-trip/img/… 絕對路徑）／by／byName:'主辦人'／at`。doc id 沿用原 id，所以「優先」（`rpri`）與 `RS_LOCK`（`lv-bf1`、`lv-bf2`）照舊有效。
+- **匯入之後**：`rsFetchFam` 讀到任何 `seed` 文件就 `rsSeeded()`＝true，`rsOff()` 只用資料庫（`rsFam()`），**不再看寫死的 `RESTO`**；讀不到資料庫又沒快取時才退回 `RESTO`。
+  資料庫的每一列：`fix===true`→`st:'in'`（已排入、黑色 ✓），否則候選；`seed` 的 id 不加 `f` 前綴、`fam:0`；家人推薦照舊 `f`＋doc id、`fam:1`。卡片 key（`card`）在 `CARDS` 裡才用。
+  **之後改餐廳不要再改 `RESTO`**（它只剩離線退路與匯入來源）；要改就請使用者在網站上改，或用 REST 改資料庫。
+- **主辦人管理列**（`rsAdmHTML`，`RSP.own`＝trip 文件 `owner`＝token 的 `user_id`；`rsPriLoad` 多讀 `owner`）：名單每一家下面「✓ 設為已定／改回候選」（PATCH `fix`）、「移到…」下拉（PATCH `day`／`meal`，含「日期未定」；電腦版會跳到新的那一格）、
+  「編輯」（切到家人推薦、開記帳工具 `resto/edit/<docId>`）、「刪除」（確認後 DELETE）。改完先改本機快取 `izu-fsresto` 立即重畫，600ms 後重抓。手機依日期的名單也有。一般成員、沒登入都看不到。
+- 名單上「已排入」與「家人推薦」兩個膠囊可以同時出現（家人推薦的店被設為已定時）。`[data-rsx]` 小視窗改成從 `rsOff()` 找。
+- **使用者要做**：重貼 trip-tools 的 `firestore.rules`（主辦人可以直接建立已收錄的店），然後在餐廳頁按一次「匯入到資料庫」。
+- **還沒做**：每日行程（`STOPS`）裡寫的店名（例如「青葉橫丁 晚餐」）仍是程式裡的文字，主辦人在名單上換店不會改到時間軸的那一句。
+- 驗證：scratchpad `rsd/adm.js`（假 Firestore：未登入沒有管理、主辦人有匯入提示、匯入 23 家與照片路徑、匯入後表格一樣、改回候選與設回已定、家人推薦設為已定、移到 2/15 晚餐、刪除、編輯網址、一般成員看不到、手機有管理列且無溢出）、
+  `rsd/tte.js`（記帳工具）、`check.js` 通過。`rsd/add.js` 的「已定好的格子沒有＋」是變更（一百二十二）後過時的測試。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
