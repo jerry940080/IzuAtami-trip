@@ -1550,6 +1550,8 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .mgrab{cursor:grab}.mgrab.dragging{cursor:grabbing}.mgrab .mk-a,.mgrab .rs-cl{cursor:pointer}
 .wheel-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(42,34,27,.82);color:#fff;font:700 14px var(--font-body);padding:10px 16px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:5;white-space:nowrap}.wheel-hint.on{opacity:1}
 #maMap .osm-attr{left:auto;right:6px;bottom:auto;top:72px}
+.tdc-x{display:inline-block;margin-left:6px;font-style:normal;opacity:.55;font-weight:700;padding:0 2px}.tdc-x:hover{opacity:1;color:#c0392b}
+.ch .tdc-new{border-style:dashed!important;background:transparent!important}
 </style>
 </head>
 <body>
@@ -2365,6 +2367,7 @@ const BOOK=[
 /* 待辦分組與訂票詳細步驟（變更（九十七））：tix＝訂票、rsv＝訂位、etc＝其他（沒列的都算其他） */
 const BOOK_CAT={sakura:'tix',bag:'tix',sx1:'tix',sx2:'tix',sx3:'tix',odo:'tix',ichigo:'rsv',dinner:'rsv',bbq:'rsv'};
 const BOOK_GRP=[['tix','🎫','訂票'],['rsv','🍽','訂位'],['etc','📋','其他']];
+const BOOK_GRP0=BOOK_GRP.map(g=>g.slice()); // 內建三類；使用者自訂的類別存在 todos/_cfg 的 grps（變更（一百五十四）），插在「其他」前面
 const bookCat=b=>BOOK_CAT[b[0]]||'etc';
 const BOOK_DT={
  car:{site:'<b>已訂</b>：トヨタレンタカー 靜岡新幹線口店（豐田租車官網）',open:'已訂好；車種 W2 等級 VOXY Hybrid（2022 年 1 月起車款），附加 JAF 雙重保險，無 ETC',
@@ -2440,7 +2443,7 @@ document.addEventListener('change',e=>{const c=e.target.closest&&e.target.closes
    待辦存在記帳工具 trips/IzuAtami-trip/todos（成員才讀得到）；打勾大家同步（done／doneName／doneAt），成員都能新增、編輯，
    刪除只有主辦人或建立的人。第一次有成員打開而資料庫是空的，就把上面的 BOOK／BOOK_DT 匯入（by:'seed'）。
    載入後直接改寫 BOOK／BOOK_CAT／BOOK_DT／BK，原本的畫面函式不用改。沒登入：待辦頁顯示鎖頭。 */
-var TD={st:'idle',busy:0,t:0,uid:'',name:'',own:false,who:{},by:{},docs:{}};
+var TD={st:'idle',busy:0,t:0,uid:'',name:'',own:false,who:{},by:{},docs:{},grps:[],cfg:false};
 const tdEsc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const tdH=t=>tdEsc(t).replace(/&lt;(\/?)(b|s)&gt;/g,'<$1$2>'); // 只放行 <b>、<s>
 const TD_SEED=BOOK.map(b=>b.slice()),TD_SEED_DT=JSON.parse(JSON.stringify(BOOK_DT)),TD_SEED_CAT=Object.assign({},BOOK_CAT);
@@ -2469,11 +2472,15 @@ async function tdSeed(H){let old={};try{old=JSON.parse(localStorage.getItem('izu
       rows:tdA((D.rows||[]).map(r=>r.join('｜'))),steps:tdA(D.steps),notes:tdA(D.notes),ord:{integerValue:String(i)},done:{booleanValue:!!old[b[0]]},by:tdV('seed'),byName:tdV('網站'),at:{integerValue:String(now)}};
     if(old[b[0]]){F.doneName=tdV(TD.name||'');F.doneAt={integerValue:String(now)};}
     await fetch(TT.db+'trips/'+TT.trip+'/todos/'+b[0]+'?key='+TT.key+'&currentDocument.exists=false',{method:'PATCH',headers:H,body:JSON.stringify({fields:F})}).catch(()=>{});}}
-function tdApply(rows){const val=rsVal,L=rows.map(x=>{const f=x.document.fields||{},g=k=>val(f[k]);return {id:x.document.name.split('/').pop(),title:g('title')||'',due:g('due')||'',when:g('when')||'',cat:g('cat')||'etc',desc:g('desc')||'',link:g('link')||'',
+function tdGrpSet(G){TD.grps=G;BOOK_GRP.length=0;BOOK_GRP0.slice(0,2).forEach(g=>BOOK_GRP.push(g.slice()));G.forEach(g=>BOOK_GRP.push([g[0],tdEsc(g[1]),tdEsc(g[2])]));BOOK_GRP.push(BOOK_GRP0[2].slice());}
+function tdApply(rows){const val=rsVal;
+  const C=rows.find(x=>x.document.name.split('/').pop()==='_cfg');TD.cfg=!!C;
+  tdGrpSet(C?((val((C.document.fields||{}).grps)||[]).map(x=>String(x).split('|')).filter(a=>a.length>=3&&/^c[a-z0-9]+$/.test(a[0])).map(a=>[a[0],a[1],a.slice(2).join('|')])):[]);
+  rows=rows.filter(x=>x!==C);const L=rows.map(x=>{const f=x.document.fields||{},g=k=>val(f[k]);return {id:x.document.name.split('/').pop(),title:g('title')||'',due:g('due')||'',when:g('when')||'',cat:g('cat')||'etc',desc:g('desc')||'',link:g('link')||'',
     site:g('site')||'',open:g('open')||'',rows:g('rows')||[],steps:g('steps')||[],notes:g('notes')||[],ord:+g('ord')||0,done:g('done')===true,doneName:g('doneName')||'',doneAt:+g('doneAt')||0,by:g('by')||''};}).filter(r=>r.title).sort((a,b)=>a.ord-b.ord);
   BOOK.length=0;for(const k in BOOK_DT)delete BOOK_DT[k];for(const k in BOOK_CAT)delete BOOK_CAT[k];BK={};TD.who={};TD.by={};TD.docs={};
   L.forEach(r=>{const lk=/^https:\/\/[^\s"<>|]+(\|.*)?$/.test(r.link)?r.link.split('|')[0]+'|'+tdEsc(r.link.split('|')[1]||'連結'):'';
-    BOOK.push([r.id,/^\d{4}-\d\d-\d\d$/.test(r.due)?r.due:null,tdEsc(r.when),tdH(r.title),tdH(r.desc),lk]);BOOK_CAT[r.id]=['tix','rsv'].includes(r.cat)?r.cat:'etc';
+    BOOK.push([r.id,/^\d{4}-\d\d-\d\d$/.test(r.due)?r.due:null,tdEsc(r.when),tdH(r.title),tdH(r.desc),lk]);BOOK_CAT[r.id]=BOOK_GRP.some(g=>g[0]===r.cat)?r.cat:'etc';
     if(r.site||r.open||r.rows.length||r.steps.length||r.notes.length)BOOK_DT[r.id]={site:tdH(r.site),open:tdH(r.open),rows:r.rows.map(x=>{const c=String(x).split(/[｜|]/).map(tdH);while(c.length<4)c.push('');return c;}),steps:r.steps.map(tdH),notes:r.notes.map(tdH)};
     if(r.done){BK[r.id]=1;TD.who[r.id]={n:r.doneName,at:r.doneAt};}TD.by[r.id]=r.by;TD.docs[r.id]=r;});}
 async function tdSetDone(id,on){if(tdLocked())return;const was=!!BK[id],ow=TD.who[id];
@@ -2492,7 +2499,7 @@ function tdEdit(id){if(tdLocked())return;const r=id?TD.docs[id]:{title:'',due:''
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${id?'編輯待辦':'新增待辦'}"><button class="rsd-x" data-tdex aria-label="關閉">×</button>
     <h3>${id?'編輯：'+tdEsc(r.title.replace(/<\/?[bs]>/g,'')):'新增待辦'}</h3>
     ${inp('T','標題',r.title,'例：訂 2/14 熱海晚餐')}
-    <div class="f"><label>分類</label><div class="ch" data-g="c">${BOOK_GRP.map(([g,ic,l])=>`<button data-v="${g}" class="${r.cat===g?'on':''}">${ic} ${l}</button>`).join('')}</div></div>
+    <div class="f"><label>分類</label><div class="ch" data-g="c">${tdCatChips(r.cat)}</div></div>
     <div class="r2">${inp('D','截止日（可空白）',r.due,'','date')}${inp('W','顯示文字',r.when,'例：1/14 09:00、越早越好')}</div>
     ${ta('S','說明',r.desc,'一兩句話',56)}
     <div class="r2">${inp('L','連結（https://…）',lu||'','可空白')}${inp('LN','連結名稱',ln||'','例：えきねっと')}</div>
@@ -2504,9 +2511,20 @@ function tdEdit(id){if(tdLocked())return;const r=id?TD.docs[id]:{title:'',due:''
     <div class="bt"><button class="sv" data-tdes>${id?'儲存':'新增'}</button><button data-tdex>取消</button>${can?'<button class="dl" data-tdedel>刪除</button>':''}</div>
     ${id&&!can?'<p class="rse-n">刪除只有主辦人或建立這一項的人可以。</p>':''}</div>`;
   el.hidden=false;document.body.style.overflow='hidden';el.querySelector('#tdeT').focus();}
+function tdCatChips(cur){if(!BOOK_GRP.some(g=>g[0]===cur))cur='etc';return BOOK_GRP.map(([g,ic,l])=>`<button data-v="${g}" class="${cur===g?'on':''}">${ic} ${l}${/^c/.test(g)?`<i class="tdc-x" data-tdcx="${g}" title="刪除這個類別" aria-label="刪除類別 ${l}">×</i>`:''}</button>`).join('')+'<button class="tdc-new" data-tdnc>＋ 新類別</button>';}
+async function tdGrpSave(G){const tok=await tdTokP();if(!tok)throw 401;const F={cfg:{booleanValue:true},grps:tdA(G.map(g=>g.join('|')))};if(!TD.cfg)F.by=tdV(TD.uid);
+  const r=await fetch(TT.db+'trips/'+TT.trip+'/todos/_cfg?key='+TT.key+Object.keys(F).map(k=>'&updateMask.fieldPaths='+k).join(''),{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:F})});
+  if(!r.ok)throw r.status;TD.cfg=true;tdGrpSet(G);}
 function tdEdClose(force){const el=document.getElementById('tdEd');if(!el||el.hidden)return;if(!force&&el._dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 async function tdEdClick(e){const el=e.currentTarget,t=e.target;let b;
   if(t===el||t.closest('[data-tdex]'))return tdEdClose();
+  if(b=t.closest('[data-tdcx]')){e.stopPropagation();const g=b.dataset.tdcx,G=TD.grps.find(x=>x[0]===g);if(!G)return;const n=BOOK.filter(x=>BOOK_CAT[x[0]]===g).length;
+    if(!confirm(`刪除類別「${G[2]}」？`+(n?`\n這類的 ${n} 項會改放到「其他」。`:'')))return;
+    try{await tdGrpSave(TD.grps.filter(x=>x[0]!==g));if(el._cat===g)el._cat='etc';el.querySelector('.ch[data-g="c"]').innerHTML=tdCatChips(el._cat);rsToast('已刪除類別');renderBook();}catch(err){rsErr(err);}return;}
+  if(t.closest('[data-tdnc]')){let s=(prompt('新類別的名稱（前面可以放一個表情符號，例：🎢 樂園門票）')||'').trim().replace(/\|/g,'／');if(!s)return;
+    const m=s.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*(.+)$/u),ic=m?m[1]:'🏷',lab=(m?m[2]:s).slice(0,12);
+    if(BOOK_GRP0.some(g=>g[2]===lab)||TD.grps.some(g=>g[2]===lab))return rsToast('已經有這個類別');const id='c'+Date.now().toString(36);
+    try{await tdGrpSave(TD.grps.concat([[id,ic,lab]]));el._cat=id;el._dirty=1;el.querySelector('.ch[data-g="c"]').innerHTML=tdCatChips(id);rsToast('已新增類別「'+lab+'」');}catch(err){rsErr(err);}return;}
   if(b=t.closest('.ch button')){b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));el._cat=b.dataset.v;el._dirty=1;return;}
   if(t.closest('[data-tdedel]')){const id=el._id,r=TD.docs[id];if(!r||!confirm(`刪除「${r.title.replace(/<\/?[bs]>/g,'')}」？`))return;
     try{const tok=await tdTokP();if(!tok)throw 401;const res=await fetch(TT.db+'trips/'+TT.trip+'/todos/'+encodeURIComponent(id)+'?key='+TT.key,{method:'DELETE',headers:{Authorization:'Bearer '+tok}});if(!res.ok)throw res.status;
