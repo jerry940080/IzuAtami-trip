@@ -3056,7 +3056,7 @@ function rsGmap(r){return r.g||('https://www.google.com/maps/search/?api=1&query
 const rsPhs=r=>r.phs||(r.ph?[r.ph]:[]);
 function rsThumb(r){const yt=/^https:\/\//.test(r.v||'')?ytId(r.v):'',src=r.card&&CARDS[r.card]?cardImg(r.card):rsPhs(r).length?rsPhs(r)[0]:yt?`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`:'';return `<div class="rs-th">${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${(r.n||'').replace(/^[鮨熱]\s*/,'').slice(0,2)}</span>`}</div>`;}
 function rsAddKey(v){const [dn,m]=String(v||'').split('|'),d=DAYS[+dn-1];if(!d)return '';const [mo,da]=d.date.split('/');return `2027-${mo.padStart(2,'0')}-${da.padStart(2,'0')}/${encodeURIComponent(m||'')}`;} // 給記帳工具推薦表單的 YYYY-MM-DD/餐別
-const rsCanAdd=A=>!A.some(r=>r.st==='in'); // 已經定好的那一餐（已排入）不再請大家推薦
+const RS_LOCK=new Set(['lv-bf1','lv-bf2']),rsCanAdd=A=>!A.some(r=>RS_LOCK.has(r.id)); // 只有確定在飯店吃的早餐不開放推薦；其他已排入的（夜市、烤肉…）仍可以加候選
 function rsDayLab(dn){const d=DAYS[dn-1];return d?`${d.date}（${d.wd}）`:'日期未定';}
 const RS_COL={早餐:'#7a8a5e',點心:'#7a8a5e',午餐:'#d9822b',晚餐:'#3f4f8a'};
 const rsLL=r=>r.ll||(r.card&&P[r.card])||null;
