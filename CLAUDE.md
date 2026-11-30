@@ -1833,6 +1833,9 @@ trip-tools 的預算項目改成每一項自己填「幾個人分」（`ppl`）�
 使用者要一顆按鈕隱藏變更（一百三十六）疊在大照片下緣的說明。電腦版住宿頁有字幕時，大照片右上角多一顆「💬 隱藏說明／顯示說明」`[data-dkvsay]`；
 狀態 `DKV_SAY` 存 localStorage `izu-dkvsay`，換張、換家、重新整理都記得（`.dkv-main.say-off .dkv-say{display:none}`）。驗證 scratchpad `stl/t2.js`。
 
+### 2026-11-30 變更（一百三十八）：拿掉「美食」頁
+使用者要求移除美食頁：刪掉 `<section id="food">`（要吃的料理與伴手禮）、電腦版目錄與上方導覽列的「美食」、手機餐廳頁底部的「必吃料理一覽」。舊 CSS（`#fdExtra #food`、`.rs-must`）沒刪。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
