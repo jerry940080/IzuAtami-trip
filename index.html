@@ -1464,6 +1464,10 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 .pk-ga,.pk-gn{border:0;background:none;color:#c67139;font:800 13px var(--font-body);padding:6px 0;cursor:pointer;text-align:left}.pk-gn{display:block;border:1.5px dashed #c67139;border-radius:12px;width:100%;padding:10px;margin-top:14px;text-align:center;background:#fff6ea}
 .pk-inp{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1.5px solid #c67139;border-radius:10px;padding:8px 10px;margin:4px 0;background:#fff}
 #mapp .td-new,#mapp .pk-ga,#mapp .pk-gn{color:#c67139}#mapp .td-lock button{color:#fff}#mapp .pk-ops button,#mapp .td-ed{color:#6b5d4f}
+.rs-wk td small.ar{color:#56633f;font-weight:700;font-size:10.5px;margin-top:1px}
+.rs-area{margin:2px 0 8px;font-size:12.5px;color:#56633f;background:#eef1e6;border-radius:10px;padding:6px 10px;line-height:1.5}.rs-area b{color:#3f4a2c}
+.rse .rs-area{margin:-4px 0 12px}.rs-area[hidden]{display:none}
+.rs-wk td{height:64px}
 </style>
 </head>
 <body>
@@ -3213,6 +3217,23 @@ const rsRate=r=>[r.gr!=null&&isFinite(r.gr)?'⭐ Google '+r.gr:'',r.tb!=null&&is
 function rsGmap(r){return r.g||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.q||(r.card&&GQ[r.card])||r.n));}
 const rsPhs=r=>r.phs||(r.ph?[r.ph]:[]);
 function rsThumb(r){const yt=/^https:\/\//.test(r.v||'')?ytId(r.v):'',src=r.card&&CARDS[r.card]?cardImg(r.card):rsPhs(r).length?rsPhs(r)[0]:yt?`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`:'';return `<div class="rs-th">${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${(r.n||'').replace(/^[鮨熱]\s*/,'').slice(0,2)}</span>`}</div>`;}
+/* 每一餐大約在哪一區吃（給推薦的人參考）：[表格上的短名, 名單與新增面板的說明]；沒列的用行程推算（stopLoc） */
+const RS_AREA={
+ '1|晚餐':['品川・高輪台','品川站～高輪台一帶（COMPASS STAY 附近，約 20:15 才到）'],
+ '2|早餐':['品川・高輪','品川・高輪一帶（COMPASS STAY 出發前）'],'2|午餐':['靜岡站周邊','靜岡站周邊（剛取車，下午開上日本平）'],
+ '2|點心':['日本平・夢テラス','日本平夢テラス 展望回廊、日本平飯店一帶'],'2|晚餐':['靜岡市區・青葉','靜岡市區 青葉橫丁・両替町一帶（Airbnb 走路約 20 分）'],
+ '3|早餐':['靜岡 Airbnb','靜岡 Airbnb（馬渕，整棟可自理）'],'3|點心':['久能・草莓街道','久能海岸 石垣草莓街道（日本平山腳）'],
+ '3|午餐':['清水港・河岸の市','清水港 河岸の市・まぐろ館一帶（之後去小丸子樂園）'],'3|晚餐':['靜岡站南口','靜岡站南口一帶（泉サウナ旁，走回 Airbnb）'],
+ '4|早餐':['靜岡 Airbnb','靜岡 Airbnb（退房前自理）'],'4|午餐':['靜岡站','靜岡站內・站前（還車後、13:00 新幹線前）'],
+ '4|點心':['熱海站前','熱海站前 平和通り・LUSCA 一帶（14:20 接駁車前）'],'4|晚餐':['熱海・魚市場','熱海魚市場（土曜夜市）・熱海銀座一帶'],
+ '5|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'5|午餐':['河津車站','河津車站～河津櫻步道一帶（走路可到）'],'5|點心':['河津櫻步道','河津櫻步道沿路（豐泉橋、交流館）'],
+ '5|晚餐':['熱海市區','熱海市區 銀座・渚町一帶（La Vista 附近，走路或計程車）'],
+ '6|早餐':['La Vista','La Vista 熱海 Terrace（飯店早餐）'],'6|午餐':['熱海站前','熱海站前（13:30 新幹線前）'],'6|點心':['品川・高輪','品川・高輪一帶'],
+ '6|晚餐':['品川・六本木','品川～六本木一帶（COMPASS STAY 出發）'],
+ '7|早餐':['品川・高輪','品川・高輪一帶'],'7|午餐':['神保町','神保町・神田一帶（之後去秋葉原）'],'7|點心':['秋葉原','秋葉原一帶'],'7|晚餐':['居酒屋橫丁','居酒屋橫丁（地點待定，品川出發 30 分內）'],
+ '8|早餐':['品川・高輪','品川・高輪一帶（10:00 退房前）'],'8|午餐':['成田機場 T2','成田機場 第二航廈（12:00 報到後）']};
+function rsArea(dn,m){const a=RS_AREA[dn+'|'+m];if(a)return a;const d=DAYS[dn-1];if(!d)return null;const S=d.stops||[],sl=rsSlots(dn).find(x=>x.m===m);
+  const i=sl?S.findIndex(s=>s.t===sl.t&&s.k==='美食'):-1,k=i>=0?stopLoc(d,S,i):'';return k&&NAMES[k]?[NAMES[k][0],NAMES[k][0]+' 一帶']:null;}
 function rsAddKey(v){const [dn,m]=String(v||'').split('|'),d=DAYS[+dn-1];if(!d)return '';const [mo,da]=d.date.split('/');return `2027-${mo.padStart(2,'0')}-${da.padStart(2,'0')}/${encodeURIComponent(m||'')}`;} // 給記帳工具推薦表單的 YYYY-MM-DD/餐別
 const RS_LOCK=new Set(['lv-bf1','lv-bf2']),rsCanAdd=A=>!A.some(r=>RS_LOCK.has(r.id)); // 只有確定在飯店吃的早餐不開放推薦；其他已排入的（夜市、烤肉…）仍可以加候選
 function rsDayLab(dn){const d=DAYS[dn-1];return d?`${d.date}（${d.wd}）`:'日期未定';}
@@ -3270,7 +3291,7 @@ function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',d:add.d,m:
   const inp=(k,lab,v,ph)=>`<div class="f"><label for="rse${k}">${lab}</label><input id="rse${k}" value="${esc(v)}"${ph?` placeholder="${ph}"`:''}></div>`;
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${add?'推薦一家餐廳':'編輯 '+esc(r.n)}"><button class="rsd-x" data-rsex aria-label="關閉">×</button>
     <h3>${add?(r.d?`推薦一家到 ${rsDayLab(r.d)}${r.m}`:'推薦一家餐廳'):'編輯：'+esc(r.n)}</h3>
-    ${add?`${inp('G','Google 地圖連結',r.g,'在 Google 地圖按「分享」→ 複製連結，貼在這裡')}<div class="gp" id="rseGp" hidden></div>`:''}
+    ${add?`<p class="rs-area" id="rseAr"></p>${inp('G','Google 地圖連結',r.g,'在 Google 地圖按「分享」→ 複製連結，貼在這裡')}<div class="gp" id="rseGp" hidden></div>`:''}
     <div class="r2">${inp('N','店名',r.n)}${inp('C','料理',r.c,'例：海鮮丼・金目鯛')}</div>
     <div class="f"><label>哪一天・哪一餐</label><div class="ch" data-g="d">${DAYS.map(d=>`<button data-v="${d.n}" class="${r.d===d.n?'on':''}">${d.date}（${d.wd}）</button>`).join('')}<button data-v="0" class="${r.d?'':'on'}">未定</button></div>
       <div class="ch" data-g="m">${RS_MEALS.map(m=>`<button data-v="${m}" class="${r.m===m?'on':''}">${m}</button>`).join('')}</div></div>
@@ -3281,10 +3302,11 @@ function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',d:add.d,m:
     <div class="f"><label>照片（第一張是封面，最多 6 張）</label><div class="phs" id="rsePh"></div></div>
     ${add?`<div class="bt"><button class="sv" data-rses>${RSP.own?'加進名單':'送出推薦'}</button><button data-rsex>取消</button></div><p class="rse-n">${RSP.own?'你是主辦人，加的店直接出現在表上（候選）。':'送出後先放在「家人推薦」的待收錄，主辦人收錄後才會出現在表上。'}</p>`
       :`<div class="bt"><button class="sv" data-rses>儲存</button>${r.status==='in'||!r.status?`<button data-rsef>${r.st==='in'?'改回候選':'✓ 設為已定'}</button>`:''}<button class="dl" data-rsedel>刪除</button></div>`}</div>`;
-  rsEdPh();el.hidden=false;document.body.style.overflow='hidden';el.querySelector(add?'#rseG':'#rseN').focus();
+  rsEdPh();rsEdArea();el.hidden=false;document.body.style.overflow='hidden';el.querySelector(add?'#rseG':'#rseN').focus();
   if(add)el.querySelector('#rseG').addEventListener('input',e=>{const o=rsGParse(e.target.value),N=el.querySelector('#rseN'),gp=el.querySelector('#rseGp');if(o.name&&!N.value)N.value=o.name;RSE.ll=o.ll||null;
     if(o.url&&o.url!==e.target.value.trim())e.target.value=o.url;
     gp.hidden=!o.url;gp.innerHTML=o.url?(o.name||o.ll?`<b>✓ 讀到了</b>　${esc(o.name||N.value||'')}${o.ll?'　📍 有位置，會畫在地圖上':''}`:'短網址讀不到店名和位置，請自己填店名（連結會一起存）'):'';gp.classList.toggle('w',!!o.url&&!o.name&&!o.ll);});}
+function rsEdArea(){const p=document.getElementById('rseAr');if(!p)return;const ar=RSE.d?rsArea(RSE.d,RSE.m):null;p.hidden=!ar;p.innerHTML=ar?`📍 ${rsDayLab(RSE.d)}${RSE.m}大約在 <b>${ar[1]}</b>，推薦這一帶的店`:'';}
 function rsEdPh(){const b=document.getElementById('rsePh');if(!b)return;
   b.innerHTML=RSE.phs.map((u,i)=>`<div class="ph"><img src="${u}" alt="">${i?'':'<i>封面</i>'}<button data-rsep="${i}" aria-label="拿掉這張">✕</button></div>`).join('')+(RSE.phs.length<6?'<label class="phadd" title="加照片">＋<input type="file" accept="image/*" multiple hidden></label>':'');}
 async function rsEdFiles(inp){const fs=[...inp.files].slice(0,6-RSE.phs.length);inp.value='';
@@ -3296,7 +3318,7 @@ async function rsEdFiles(inp){const fs=[...inp.files].slice(0,6-RSE.phs.length);
 function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hidden)return;if(!force&&RSE.dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
   if(t===el||t.closest('[data-rsex]'))return rsEdClose();
-  if(b=t.closest('.ch button')){const g=b.parentNode.dataset.g;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='d')RSE.d=+b.dataset.v;else RSE.m=b.dataset.v;RSE.dirty=1;return;}
+  if(b=t.closest('.ch button')){const g=b.parentNode.dataset.g;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));if(g==='d')RSE.d=+b.dataset.v;else RSE.m=b.dataset.v;RSE.dirty=1;rsEdArea();return;}
   if(b=t.closest('[data-rsep]')){RSE.phs.splice(+b.dataset.rsep,1);RSE.dirty=1;rsEdPh();return;}
   if(t.closest('[data-rsef]')){await rsAdm('fix',RSE.id);const r=rsFind(RSE.id);if(r)t.closest('[data-rsef]').textContent=r.st==='in'?'改回候選':'✓ 設為已定';return;}
   if(t.closest('[data-rsedel]')){const id=RSE.id;await rsAdm('del',id);if(!rsFind(id))rsEdClose(1);return;}
@@ -3382,16 +3404,16 @@ function renderResto(){
     h+=`<table class="rs-wk"><colgroup><col class="h">${DAYS.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${DAYS.map(d=>`<th title="${esc(d.title)}">Day ${d.n} <small>${d.date}（${d.wd}）</small></th>`).join('')}</tr></thead><tbody>${RS_MEALS.map(m=>`<tr><th><i class="rs-dot" style="background:${RS_COL[m]}"></i>${m}</th>${DAYS.map(d=>{const {s:sl,A}=cell(d.n,m);
       const add=rsCanAdd(A)?`<button class="rs-cadd" data-rsadd="${d.n}|${m}" title="推薦一家到 ${d.date} ${m}" aria-label="推薦一家到 ${d.date} ${m}">＋</button>`:'';
       if(!sl&&!A.length)return `<td class="x${d.n===dn&&m===mm?' on':''}" data-rscell="${d.n}|${m}">${add}—</td>`;const IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in'),pri=C.find(rsIsPri),t=sl&&/^\d/.test(sl.t||'')?sl.t:'';
-      const tip=[`${d.date} ${m}${t?' '+t:''}`].concat(IN.map(r=>'✓ '+r.n),C.map(r=>(rsIsPri(r)?'★ ':'')+r.n),!A.length&&sl&&sl.n?[sl.n]:[]).join('\n');
-      return `<td class="${d.n===dn&&m===mm?'on':''}" data-rscell="${d.n}|${m}" title="${esc(tip)}">${add}${t?`<small>${t}</small>`:''}${IN.map(r=>`<span class="in">${r.n}</span>`).join('')}${C.length?`<span class="cc">${pri?'★ '+pri.n+(C.length>1?` ＋${C.length-1}`:''):C.length+' 家候選'}</span>`:''}${!A.length?`<span class="sl">${(sl&&sl.n)||'自理'}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
+      const tip=[`${d.date} ${m}${t?' '+t:''}${rsArea(d.n,m)?'・在 '+rsArea(d.n,m)[1]:''}`].concat(IN.map(r=>'✓ '+r.n),C.map(r=>(rsIsPri(r)?'★ ':'')+r.n),!A.length&&sl&&sl.n?[sl.n]:[]).join('\n');
+      return `<td class="${d.n===dn&&m===mm?'on':''}" data-rscell="${d.n}|${m}" title="${esc(tip)}">${add}${t?`<small>${t}</small>`:''}${IN.map(r=>`<span class="in">${r.n}</span>`).join('')}${C.length?`<span class="cc">${pri?'★ '+pri.n+(C.length>1?` ＋${C.length-1}`:''):C.length+' 家候選'}</span>`:''}${!A.length?`<span class="sl">${(sl&&sl.n)||'自理'}</span>`:''}${(()=>{const ar=rsArea(d.n,m);return ar?`<small class="ar">📍 ${ar[0]}</small>`:'';})()}</td>`;}).join('')}</tr>`).join('')}</tbody></table>`;
     const {s:sl,A}=cell(dn,mm);
-    groups.push({m:mm,head:`${rsDayLab(dn)} ${mm}${sl&&/^\d/.test(sl.t||'')?' · '+sl.t:''}${sl&&sl.n&&!A.some(r=>r.st==='in')?' · '+sl.n:''}`,A:A.sort((a,b)=>rsOrd(a)-rsOrd(b)),wd:0,empty:1,dn});
+    groups.push({ar:rsArea(dn,mm),m:mm,head:`${rsDayLab(dn)} ${mm}${sl&&/^\d/.test(sl.t||'')?' · '+sl.t:''}${sl&&sl.n&&!A.some(r=>r.st==='in')?' · '+sl.n:''}`,A:A.sort((a,b)=>rsOrd(a)-rsOrd(b)),wd:0,empty:1,dn});
     const undF=OFF.filter(r=>r.fam&&!r.d);if(undF.length)groups.push({m:'',head:'家人推薦・日期未定',A:undF,wd:1});
   }else if(V==='day'){
     const dn=APP.rday||1;
     h+=`<div class="rs-days">${DAYS.map(d=>`<button data-rsday="${d.n}" class="${d.n===dn?'on':''}"><small>週${d.wd}</small><b>${d.date.split('/')[1]}</b></button>`).join('')}</div>`;
     const OFF=rsOff(),all=OFF.filter(r=>r.d===dn);
-    rsSlots(dn).forEach(x=>groups.push({m:x.m,head:`${x.m}${/^\d/.test(x.t||'')?' · '+x.t:''}${x.n&&!all.some(r=>r.m===x.m&&r.st==='in')?' · '+x.n:''}`,
+    rsSlots(dn).forEach(x=>groups.push({ar:rsArea(dn,x.m),m:x.m,head:`${x.m}${/^\d/.test(x.t||'')?' · '+x.t:''}${x.n&&!all.some(r=>r.m===x.m&&r.st==='in')?' · '+x.n:''}`,
       A:all.filter(r=>r.m===x.m).sort((a,b)=>rsOrd(a)-rsOrd(b)),wd:0,empty:1,dn}));
     const undF=OFF.filter(r=>r.fam&&!r.d);if(undF.length)groups.push({m:'',head:'日期未定',A:undF,wd:1});
     if(RSP.own){const sk=RS_MEALS.filter(m=>!rsSlots(dn).some(x=>x.m===m));if(sk.length)var rsSkipH=`<div class="rs-skipd">👑 這天沒排的餐：${sk.map(m=>`<button class="rs-need on" data-rsneed="${dn}|${m}">＋ ${m}要排</button>`).join('')}</div>`;}
@@ -3406,7 +3428,7 @@ function renderResto(){
   let n=0;const pts=[];
   const body=groups.map(g=>{const rows=g.A.map(r=>{const ll=rsLL(r);let num=0;if(ll){num=++n;pts.push({num,ll,m:r.m,n:r.n,card:r.card&&CARDS[r.card]?r.card:''});}return rsRow(r,g.wd,num);}).join('');
     const nd=RSP.own&&g.dn&&g.m&&!g.A.length?(rsSlots(g.dn).find(x=>x.m===g.m)?`<button class="rs-need" data-rsneed="${g.dn}|${g.m}" title="這一餐不用找餐廳，表格上改成「—」">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${g.dn}|${g.m}" title="這一餐要找餐廳，表格上顯示「待排」">這餐要排</button>`):'';
-    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
+    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.ar?`<p class="rs-area">📍 這一餐在 <b>${g.ar[1]}</b> 吃，推薦附近的店</p>`:''}${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
   h+=`<div class="rs-split${n?'':' nomap'}"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div>
     <div class="rs-leg"><span><i style="background:${RS_COL.午餐}"></i>午餐</span><span><i style="background:${RS_COL.晚餐}"></i>晚餐</span><span><i style="background:${RS_COL.早餐}"></i>早餐・點心</span></div></div>
     <div class="rs-lst"><div class="rs-grid">${body||'<p class="rs-empty">這天沒有安排在外用餐（移動日／機場）。</p>'}${typeof rsSkipH==='string'?rsSkipH:''}</div></div></div>`;
