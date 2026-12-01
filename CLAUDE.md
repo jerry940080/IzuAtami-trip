@@ -1974,6 +1974,13 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   網站上判斷主辦人的兩處（餐廳 `RSP.own`、待辦 `TD.own`）改用 `ttAdmin()`（owner 或 coowners）。細節見 trip-tools CLAUDE.md。**使用者要重貼 trip-tools 的 firestore.rules**。
 - 驗證：scratchpad `sh/t.js`（共辦人可匯入與排、河津 6 家、編輯存營業公休、公休警告、點格子排、新增店家寫入、一般成員不能排、手機膠囊／底部面板／新增、無溢出）、`co/t.js`（trip-tools 模擬：設共辦人、共辦人不能移除主辦人或改共辦人名單）、`check.js` 通過。
 
+### 2026-12-01 變更（一百五十八）：店家名單可以拖曳（只有電腦版）
+使用者選三種都要、手機不用。只有主辦人、共辦人看得到 ⋮⋮ 可以拖（`.sh-row[data-shdrag]`，HTML5 拖放）：
+- 中間清單上方多一排**用餐時段**（`shopSlotsHTML`，＝那一區 `SHOP_RG.sl` 扣掉飯店早餐與「不用排」），每格顯示已定的店或幾家候選；店家拖上去＝`shopPick`（公休、已有定好的店會先問），拖到「還沒排」＝取消排程。
+- 拖到左邊**別的地區**＝改 `sreg`（`shopReg2`）。
+- 拖到別家**前面／後面**＝調整順序，存在 restos 的 `ord`（10、20、30…，`shopReorder`）；有 `ord` 的照順序排在最前面，其他照原本的排序（公休警告、還沒排的在前）。
+- 驗證：scratchpad `sh/d.js`（拖到時段、拖到還沒排、拖到地區、拖到別家前面、重新整理後順序還在）、`sh/t.js`、`check.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

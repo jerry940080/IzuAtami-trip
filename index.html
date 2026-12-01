@@ -1645,6 +1645,12 @@ html.dk .dk-tl .tl li.rc>span:last-child{background:linear-gradient(90deg,#e3ebf
 #mapp .sh-m .sh-rg.on{background:#2a221b;color:#fff;border-color:#2a221b}#mapp .sh-m .sh-rg.on em{color:#d9cbb6}
 .sh-m .sh-mh{font-size:12.5px}.sh-m .sh-row{grid-template-columns:50px minmax(0,1fr)}.sh-m .sh-row .rs-th{width:50px;height:50px}.sh-m .sh-row .sh-t{grid-column:1/-1;justify-self:start;max-width:none}
 .shs .rsd-box{max-width:520px}.shs .sh-ph{height:130px}
+.sh-slots{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:0 0 10px;padding:8px;background:#f6eee0;border-radius:12px}.sh-slots .lab{width:100%;font-size:12px;color:#8a7d6b}
+.sh-slot{flex:1 1 120px;min-width:0;background:#fff;border:1.5px dashed #d9c9ae;border-radius:10px;padding:6px 9px;font-size:12.5px}.sh-slot b{display:block;white-space:nowrap}.sh-slot small{display:block;color:#7d6f5f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-slot.ok{border-style:solid;border-color:#56633f}.sh-slot.ok small{color:#4f5f36;font-weight:700}.sh-slot.pend{border-color:#e0b183}.sh-slot.un{flex:0 1 110px;background:#f1ece4}
+.sh-slot.drop,.sh-d .sh-rg.drop{outline:2.5px solid #c67139;background:#fdeedd}
+.sh-row[draggable=true]{cursor:grab;grid-template-columns:12px 54px minmax(0,1fr) auto}.sh-row .rs-grip{color:#b8a996;font-size:13px;letter-spacing:-2px}
+.sh-row.drg{opacity:.4}.sh-row.ins-b{box-shadow:0 -3px 0 #c67139}.sh-row.ins-a{box-shadow:0 3px 0 #c67139}
 </style>
 </head>
 <body>
@@ -3322,7 +3328,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):''};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -3643,19 +3649,52 @@ function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&'
     ${shopWarn(r)?`<div class="sh-wn">⚠ 目前排在 ${rsDayLab(r.d)}${r.m}，但這家${shopClTxt(r)}。換一天，或換一家。</div>`:''}
     ${adm?`<div class="sh-act"><button data-rsa="edit" data-id="${r.id}">編輯</button>${r.d?`<button data-rsa="fix" data-id="${r.id}">${r.st==='in'?'改回候選':'✓ 設為已定'}</button><button data-shun="${r.id}">移除排程</button>`:''}<button class="dl" data-rsa="del" data-id="${r.id}">刪除</button></div>`:''}`;}
 function shopRowHTML(r,on){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  return `<button class="sh-row${on?' on':''}${shopWarn(r)?' w':''}" data-shsel="${r.id}">${rsThumb(r)}<span class="sh-tx"><b>${esc(r.n)}</b><small>${[esc(r.c),r.p?esc(r.p):''].filter(Boolean).join('・')}</small><small>🕐 ${r.hr?esc(r.hr):'營業時間還沒填'}${shopClTxt(r)?` <em class="sh-off">${shopClTxt(r)}</em>`:''}</small></span>${shopTag(r)}</button>`;}
+  const drg=!MOB&&RSP.own&&r.doc;
+  return `<div class="sh-row${on?' on':''}${shopWarn(r)?' w':''}" role="button" tabindex="0" data-shsel="${r.id}"${drg?` draggable="true" data-shdrag="${r.id}" title="可以拖到上面的用餐時段、左邊的地區，或拖到別家前後調整順序"`:''}>${drg?'<span class="rs-grip" aria-hidden="true">⋮⋮</span>':''}${rsThumb(r)}<span class="sh-tx"><b>${esc(r.n)}</b><small>${[esc(r.c),r.p?esc(r.p):''].filter(Boolean).join('・')}</small><small>🕐 ${r.hr?esc(r.hr):'營業時間還沒填'}${shopClTxt(r)?` <em class="sh-off">${shopClTxt(r)}</em>`:''}</small></span>${shopTag(r)}</div>`;}
+/* 電腦版拖曳（主辦人、共辦人）：拖到上方的用餐時段＝排進去、拖到「還沒排」＝取消、拖到左邊地區＝改地區、拖到別家前後＝調整順序（存 ord） */
+function shopSlotsHTML(R){if(!R||!R.sl.length)return '';const O=rsOff(),esc=t=>String(t||'').replace(/[&<>"]/g,'');
+  return `<div class="sh-slots">${RSP.own&&!MOB?'<span class="lab">把店家拖到時段排進去 →</span>':''}${R.sl.filter(k=>{const [dn,m]=k.split('|');return rsCanAdd(O.filter(x=>x.d===+dn&&x.m===m))&&rsNeedVal(+dn,m)!=='off';}).map(k=>{const [dn,m]=k.split('|'),A=O.filter(x=>x.d===+dn&&x.m===m),IN=A.find(x=>x.st==='in'),C=A.filter(x=>x.st!=='in');
+    return `<div class="sh-slot${IN?' ok':C.length?' pend':''}" data-shdrop="${k}" title="${rsDayLab(+dn)}${m}"><b>${DAYS[dn-1].date}（${DAYS[dn-1].wd}）${m}</b><small>${IN?'✓ '+esc(IN.n):C.length?C.length+' 家候選':'空著'}</small></div>`;}).join('')}${RSP.own&&!MOB?'<div class="sh-slot un" data-shdrop="un"><b>還沒排</b><small>拖到這裡取消</small></div>':''}</div>`;}
+async function shopReg2(id,k){const r=rsFind(id);if(!r||!r.doc)return;const R=shopRG(k);
+  try{await rsDocReq(r.doc,'PATCH',{sreg:{stringValue:k}},['sreg'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,sr:k}:x));rsToast(`${r.n} 改到「${R?R.n:k}」`);}catch(e){rsErr(e);}}
+async function shopReorder(id,tid,after){const ids=[...document.querySelectorAll('#resto .sh-mid .sh-row[data-shsel]')].map(e=>e.dataset.shsel).filter(x=>x!==id);
+  let i=ids.indexOf(tid);if(i<0)return;ids.splice(after?i+1:i,0,id);
+  const L=ids.map(x=>rsFind(x)).filter(Boolean),ch=L.map((r,j)=>({r,o:(j+1)*10})).filter(({r,o})=>r.doc&&r.ord!==o);
+  rsLocal(A=>A.map(x=>{const c=ch.find(y=>y.r.id===x.id);return c?{...x,ord:c.o}:x;}));
+  try{await Promise.all(ch.map(({r,o})=>rsDocReq(r.doc,'PATCH',{ord:{integerValue:String(o)}},['ord'],'currentDocument.exists=true')));rsToast('已調整順序');}catch(e){rsErr(e);setTimeout(rsFetchFam,300);}}
+(function(){if(MOB)return;let id='',hint=null;
+  const clear=()=>{document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b,.sh-d .nod').forEach(x=>x.classList.remove('drop','ins-a','ins-b','nod'));document.querySelectorAll('.sh-row.drg').forEach(x=>x.classList.remove('drg'));document.documentElement.classList.remove('shdrag');if(hint)hint.hidden=true;id='';};
+  const tgt=e=>e.target.closest&&e.target.closest('.sh-d [data-shdrop],.sh-d .sh-side [data-shreg],.sh-d .sh-mid .sh-row[data-shsel]');
+  function judge(t,e){const r=rsFind(id);if(!r||!t)return null;
+    if(t.dataset.shdrop){const v=t.dataset.shdrop;if(v==='un')return r.d?{k:'un',lab:'放開 → 取消排程（店家還在名單）'}:null;const [dn,m]=v.split('|');if(r.d===+dn&&r.m===m||!rsCanAdd(rsOff().filter(x=>x.d===+dn&&x.m===m)))return null;
+      return {k:'pk',v,lab:`放開 → 排進 ${rsDayLab(+dn)}${m}${shopOff(r,+dn)?'（⚠ 那天公休）':''}`};}
+    if(t.dataset.shreg){const k=t.dataset.shreg;if(k==='un'||k===shopReg(r))return null;return {k:'rg',v:k,lab:`放開 → 改到「${shopRG(k).n}」`};}
+    if(t.dataset.shsel&&t.dataset.shsel!==id){const b=t.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;return {k:'od',v:t.dataset.shsel,after,lab:`放開 → 移到「${rsFind(t.dataset.shsel).n}」${after?'後面':'前面'}`};}
+    return null;}
+  document.addEventListener('dragstart',e=>{const it=e.target.closest&&e.target.closest('.sh-row[data-shdrag]');if(!it)return;id=it.dataset.shdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',id);}catch(x){}
+    setTimeout(()=>{it.classList.add('drg');document.documentElement.classList.add('shdrag');},0);
+    if(!hint){hint=document.getElementById('rsDH')||document.createElement('div');hint.id='rsDH';hint.hidden=true;document.body.appendChild(hint);}});
+  document.addEventListener('dragover',e=>{if(!id)return;const t=tgt(e),j=judge(t,e);
+    document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b').forEach(x=>{if(x!==t)x.classList.remove('drop','ins-a','ins-b');});
+    if(!j){if(hint)hint.hidden=true;return;}e.preventDefault();e.dataTransfer.dropEffect='move';
+    if(j.k==='od'){t.classList.toggle('ins-a',j.after);t.classList.toggle('ins-b',!j.after);}else t.classList.add('drop');
+    hint.textContent=j.lab;hint.hidden=false;hint.style.left=e.clientX+'px';hint.style.top=e.clientY+'px';});
+  document.addEventListener('drop',e=>{if(!id)return;const t=tgt(e),j=judge(t,e),i=id;clear();if(!j)return;e.preventDefault();const r=rsFind(i);
+    if(j.k==='pk'){const [dn,m]=j.v.split('|');shopPick(i,+dn,m);}else if(j.k==='un')rsAdm('mv',i,'0|'+r.m);else if(j.k==='rg')shopReg2(i,j.v);else shopReorder(i,j.v,j.after);});
+  document.addEventListener('dragend',clear);})();
 function shopView(ps,h){const L=shopList(),reg=APP.shreg||'at',flt=APP.shflt||'all';
   const cnt=k=>L.filter(r=>shopReg(r)===k).length,und=L.filter(r=>!shopReg(r));
   let A=reg==='un'?und:L.filter(r=>shopReg(r)===reg);const nw=A.filter(shopWarn).length,nn=A.filter(r=>!r.d).length;
   if(flt==='no')A=A.filter(r=>!r.d);else if(flt==='pk')A=A.filter(r=>r.d);else if(flt==='wn')A=A.filter(shopWarn);
-  A=A.slice().sort((a,b)=>(shopWarn(b)-shopWarn(a))||((a.d?1:0)-(b.d?1:0))||(a.d||0)-(b.d||0)||String(a.n).localeCompare(String(b.n)));
+  const od=r=>typeof r.ord==='number'?r.ord:1e9; // 拖曳排過順序的照順序，其他的排後面（公休警告、還沒排的在前）
+  A=A.slice().sort((a,b)=>(od(a)-od(b))||(shopWarn(b)-shopWarn(a))||((a.d?1:0)-(b.d?1:0))||(a.d||0)-(b.d||0)||String(a.n).localeCompare(String(b.n)));
   const sel=MOB?null:(A.find(r=>r.id===APP.shsel)||A[0]||null);if(sel)APP.shsel=sel.id;
   const rg=SHOP_RG.map(R=>`<button class="sh-rg${reg===R.k?' on':''}" data-shreg="${R.k}"><i style="background:${R.col}"></i><span>${R.n}<small>${R.days.map(d=>DAYS[d-1].date).join('、')}</small></span><em>${cnt(R.k)}</em></button>`).join('')+(und.length?`<button class="sh-rg${reg==='un'?' on':''}" data-shreg="un"><i style="background:#9a8b7a"></i><span>還沒分區<small>沒有位置的店</small></span><em>${und.length}</em></button>`:'');
   const fl=`<div class="sh-fl">${[['all','全部'],['no',`還沒排 ${nn}`],['pk','已排'],['wn',`⚠ 公休警告 ${nw}`]].map(([k,t])=>`<button class="${flt===k?'on':''}${k==='wn'&&nw?' w':''}" data-shflt="${k}">${t}</button>`).join('')}</div>`;
   const R=shopRG(reg),add=`<button class="sh-add" data-shadd="${reg}">＋ 新增店家</button>`;
   const lst=A.length?A.map(r=>shopRowHTML(r,sel&&r.id===sel.id)).join(''):`<p class="sh-hint">${flt==='all'?`${R?R.n:'這一區'}還沒有店家，按「＋ 新增店家」加一家。`:'沒有符合的店家。'}</p>`;
   h+=MOB?`<div class="sh-m"><div class="sh-rgs">${rg}</div><div class="sh-mh"><span>${R?`${R.n}・會經過 ${R.days.map(d=>rsDayLab(d)).join('、')}`:'還沒分區的店'}</span>${add}</div>${fl}<div class="sh-lst">${lst}</div></div>`
-    :`<div class="sh-d"><div class="sh-side">${rg}</div><div class="sh-mid"><div class="sh-mh"><span>${R?`<b>${R.n}</b>・會經過 ${R.days.map(d=>rsDayLab(d)).join('、')}`:'<b>還沒分區的店</b>'}</span>${add}</div>${fl}<div class="sh-lst">${lst}</div></div><div class="sh-det">${shopDetailHTML(sel)}</div></div>`;
+    :`<div class="sh-d"><div class="sh-side">${rg}</div><div class="sh-mid"><div class="sh-mh"><span>${R?`<b>${R.n}</b>・會經過 ${R.days.map(d=>rsDayLab(d)).join('、')}`:'<b>還沒分區的店</b>'}</span>${add}</div>${shopSlotsHTML(R)}${fl}<div class="sh-lst">${lst}</div></div><div class="sh-det">${shopDetailHTML(sel)}</div></div>`;
   ps.forEach(p=>{p.innerHTML=h;});}
 function shopSheet(id){const r=rsFind(id);if(!r)return;let el=document.getElementById('shSh');
   if(!el){el=document.createElement('div');el.id='shSh';el.className='rsd shs';el.hidden=true;document.body.appendChild(el);
@@ -3670,6 +3709,7 @@ async function shopPick(id,dn,m){const r=rsFind(id);if(!r)return;
   const IN=rsOff().find(x=>x.d===dn&&x.m===m&&x.st==='in'&&x.id!==id);
   if(IN&&!confirm(`${rsDayLab(dn)}${m}已經定了「${IN.n}」。還是要把 ${r.n} 排成候選？`))return;
   await rsAdm('mv',id,dn+'|'+m);}
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.sh-row[data-shsel]')){e.preventDefault();e.target.click();}});
 function shopClick(t){let el;
   if(el=t.closest('[data-shreg]')){APP.shreg=el.dataset.shreg;APP.shsel='';APP.shflt='all';renderResto();return true;}
   if(el=t.closest('[data-shflt]')){APP.shflt=el.dataset.shflt;renderResto();return true;}
