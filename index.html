@@ -1723,6 +1723,15 @@ html.app .shs .sh-ph{height:170px}html.app .shs .rsd-box{padding-bottom:max(env(
 .ses-ed{display:grid;gap:8px;margin-top:8px}.sse{border-radius:12px;padding:8px 10px 2px;border:1.5px solid #ecc49b;background:#fff8f0}.sse.D{border-color:#b9c0dc;background:#f6f7fc}.sse[hidden]{display:none}.sse>b{margin-bottom:4px}
 html:not(.app) .shs .rsd-box{width:min(540px,100%)}
 html.app .shg-tr{height:200px}html.app .ssg.two{grid-template-columns:1fr}
+/* 變更（一百六十二）：店家詳細卡照片改成同高度橫向一列（使用者選 C） */
+.shs .sh-in{padding-top:50px}
+.shst-w{position:relative;margin:12px -20px 0}.shst{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px;padding:0 20px;scrollbar-width:none}.shst::-webkit-scrollbar{display:none}
+.shst img{height:170px;width:auto;max-width:none;flex:none;border-radius:10px;scroll-snap-align:start;cursor:zoom-in;background:#e8dcc8;display:block}
+.shst-b{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:#fffffff0;box-shadow:0 2px 8px #0004;font:700 22px/1 var(--font-body);color:#2a2219;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.shst-b.pv{left:10px}.shst-b.nx{right:10px}.shst-b[hidden]{display:none}
+.shst-h{margin:6px 0 0;font-size:12px;color:#8a7d6b}
+.lb.xph{z-index:130}
+html.app .shst img{height:140px}
 </style>
 </head>
 <body>
@@ -3228,7 +3237,7 @@ function toggleZoom(){
   if(on){const img=sc.querySelector('img');sc.scrollLeft=(img.naturalWidth-sc.clientWidth)/2;}
   else sc.scrollTo(0,0);
 }
-function closeLb(){lb.hidden=true;lb._ph=null;lb.classList.remove('ph');lb.classList.remove('zoom');document.getElementById('lbScroll').innerHTML='';document.body.style.overflow='';}
+function closeLb(){lb.hidden=true;lb._ph=null;lb._closedAt=Date.now();lb.classList.remove('ph','xph');lb.classList.remove('zoom');document.getElementById('lbScroll').innerHTML='';document.body.style.overflow='';}
 let tx=null;
 document.addEventListener('touchstart',e=>{if(e.target.closest('#mPh')||(lb._ph&&!lb.hidden&&e.target.closest('#lb')))tx=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>40){if(lb._ph&&!lb.hidden)openPhoto(lb._ph[0],lb._ph[1]+(dx<0?1:-1));else slide(dx<0?1:-1);}},{passive:true});
@@ -3751,16 +3760,16 @@ function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&'
   const R=shopRG(shopReg(r)),G=shopGalPhs(r),adm=RSP.own&&r.doc,rvg=[{need:'要訂位',no:'不用訂',cant:'不能訂（排隊）'}[r.rk]||'',r.rv].filter(Boolean).join('・');
   const SL=shopSlotsOf(r),row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'',vid=ytId(r.v),ext=!vid&&/^https:\/\/[^\s"<>]+$/.test(r.v||''),SM=shopSsMeals(r),one=SM.length===1,ns=nearStation(rsLL(r));
   const tbd='<span class="tbd">還沒填</span>',slt=x=>`<span class="sh-t ${shopOff(r,x.d)?'wn':x.fix?'in':'pk'}">${shopOff(r,x.d)?'⚠ ':x.fix?'✓ ':''}${rsDayLab(x.d)}${x.m}${x.fix?'・已定':'・候選'}${shopOff(r,x.d)?'（那天公休）':''}</span>`;
-  const gal=G.length?`<div class="shg" data-shg><div class="shg-tr">${G.map((u,k)=>`<div class="shg-s" style="background-image:url('${esc(u)}')" role="img" aria-label="照片 ${k+1}"></div>`).join('')}</div>
-    ${G.length>1?`<button class="shg-b pv" data-shgo="-1" aria-label="上一張">‹</button><button class="shg-b nx" data-shgo="1" aria-label="下一張">›</button><span class="shg-n">1 / ${G.length}</span><div class="shg-d">${G.map((u,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}</div>`
-    :'<div class="sh-ph none"><i>🍽</i>還沒有照片</div>';
+  PHX['sh:'+r.id]={t:r.n,L:G};
+  const gal=G.length?`<div class="shst-w"><div class="shst">${G.map((u,k)=>`<img src="${esc(u)}" alt="${esc(r.n)} 照片 ${k+1}" loading="lazy" data-ph="sh:${esc(r.id)}" data-i="${k}">`).join('')}</div>${G.length>1&&!MOB?'<button class="shst-b pv" data-shst="-1" aria-label="往左" hidden>‹</button><button class="shst-b nx" data-shst="1" aria-label="往右">›</button>':''}</div>
+    <p class="shst-h">${G.length>1?`${G.length} 張・左右滑 ›　`:''}點照片放大</p>`:'';
   const card=m=>{const s=shopSs(r,m),k=SHOP_SK[m],hr=shopHrOf(r,m),pr=shopPrOf(r,m),rv=s.rv||(one?rvg:''),S2=SL.filter(x=>x.m===m);
     return `<div class="ssc ${k}"><b><span class="sst ${k}">${m}</span>${hr?esc(hr):tbd}</b><dl>${row('最後點',s.lo?esc(s.lo):'')}${row('價格',pr?esc(pr):'')}${row('吃什麼',s.mn?esc(s.mn):'')}${row('訂位',rv?esc(rv):'')}</dl>
       <div class="ssc-s">${S2.length?S2.map(slt).join(' '):`<span class="sh-t no">${m}還沒排</span>`}</div></div>`;};
   const wk=`<span class="sh-wk">${[1,2,3,4,5,6,0].map(i=>`<i class="${shopCl(r).includes(i)?'x':''}">${SHOP_WD[i]}</i>`).join('')}</span>${shopCi(r)?' <em class="sh-off">不定休</em>':''}`;
   const other=SL.filter(x=>!SM.includes(x.m));
-  return `${gal}<div class="sh-in"><h3>${esc(r.n)}</h3>
-    <div class="sh-sub">${R?`<i style="background:${R.col}"></i>${R.n}`:'還沒分區'}${r.c?'・'+esc(r.c):''}${r.g||r.q||r.card?`・<a class="sh-gl" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>
+  return `<div class="sh-in"><h3>${esc(r.n)}</h3>
+    <div class="sh-sub">${R?`<i style="background:${R.col}"></i>${R.n}`:'還沒分區'}${r.c?'・'+esc(r.c):''}${r.g||r.q||r.card?`・<a class="sh-gl" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>${gal}
     ${SM.length?`<div class="sh-h5">${SM.length>1?'兩個時段':SM[0]}</div><div class="ssg${SM.length>1?' two':''}">${SM.map(card).join('')}</div>`:''}
     <div class="sh-h5">基本資料</div>
     <dl class="sh-inf">${!one&&(r.hr||!SM.length)?row('營業',r.hr?esc(r.hr):tbd):''}${row('公休',shopClTxt(r)||shopCl(r).length||r.hr||SM.some(m=>shopSs(r,m).hr)?wk:tbd)}${SM.length?'':row('適合',shopMealsOf(r).join('・')||tbd)}${!one?row('價格',r.p?esc(r.p):''):''}${!one?row('訂位',esc(rvg)):''}
@@ -3769,10 +3778,10 @@ function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&'
     ${vid?`<div class="sh-h5">推薦影片</div><button class="sh-yt" data-shyt="${vid}|${ytStart(r.v)}" style="background-image:url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg')" aria-label="播放影片"><span>▶</span></button>`:''}
     <div class="sh-act">${adm?`<button class="p" data-rsa="edit" data-id="${r.id}">✎ 編輯</button>`:''}<a href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>${ext?`<a href="${esc(r.v)}" target="_blank" rel="noopener noreferrer">▶ 看推薦影片 ↗</a>`:''}${r.card&&CARDS[r.card]?`<button data-full="${r.card}">看介紹 ›</button>`:''}</div>
     ${adm?'':`<p class="sh-hint">${RSP.can?'只有主辦人、共辦人可以編輯。':'登入記帳的主辦人、共辦人可以編輯。'}</p>`}</div>`;}
-function shopGalBind(el){const g=el.querySelector('[data-shg]');if(!g)return;const tr=g.querySelector('.shg-tr'),n=g.querySelector('.shg-n'),ds=[...g.querySelectorAll('.shg-d i')],N=tr.children.length;
-  const cur=()=>Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth));
-  const upd=()=>{const i=cur();if(n)n.textContent=`${i+1} / ${N}`;ds.forEach((d,k)=>d.classList.toggle('on',k===i));const pv=g.querySelector('.pv'),nx=g.querySelector('.nx');if(pv)pv.disabled=i<=0;if(nx)nx.disabled=i>=N-1;};
-  tr.addEventListener('scroll',()=>{clearTimeout(tr._t);tr._t=setTimeout(upd,60);},{passive:true});g._go=d=>{const i=Math.max(0,Math.min(N-1,cur()+d));tr.scrollTo({left:i*tr.clientWidth,behavior:'smooth'});};upd();}
+var PHX={};
+function shopGalBind(el){const w=el.querySelector('.shst-w');if(!w)return;const st=w.querySelector('.shst'),pv=w.querySelector('.pv'),nx=w.querySelector('.nx');if(!pv)return;
+  const upd=()=>{pv.hidden=st.scrollLeft<=4;nx.hidden=st.scrollLeft+st.clientWidth>=st.scrollWidth-4;};
+  st.addEventListener('scroll',()=>{clearTimeout(st._t);st._t=setTimeout(upd,60);},{passive:true});[...st.querySelectorAll('img')].forEach(im=>im.addEventListener('load',upd));upd();}
 function shopRowHTML(r,gk){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const drg=!MOB&&RSP.own&&r.doc,SL=shopSlotsOf(r),st=shopWarn(r)?'<span class="sh-t wn">⚠ 公休</span>':SL.some(x=>x.fix)?'<span class="sh-t in">✓ 已定</span>':SL.length?'<span class="sh-t pk">已排</span>':'<span class="sh-t no">還沒排</span>';
   const ph=rsPhs(r)[0]||(r.card&&CARDS[r.card]?cardImg(r.card):''),SK=gk&&SHOP_SK[gk]&&shopSsMeals(r).length>1,hr=gk?shopHrOf(r,gk):r.hr,pr=gk?shopPrOf(r,gk):r.p,also=gk&&gk!=='未填'?shopMgsOf(r).filter(m=>m!==gk):[];
@@ -3823,7 +3832,7 @@ function shopSheet(id){const r=rsFind(id);if(!r)return;let el=document.getElemen
   if(!el){el=document.createElement('div');el.id='shSh';el.className='rsd shs';el.hidden=true;document.body.appendChild(el);
     el.addEventListener('click',e=>{const t=e.target;if(t===el||t.closest('[data-shx]')){shopSheetClose();return;}const f=t.closest('[data-full]');if(f){e.preventDefault();openCard(f.dataset.full);return;}if(shopClick(t)||rsClick(t))e.preventDefault();});}
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true"><button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}</div>`;shopGalBind(el);el.dataset.id=id;el.hidden=false;document.body.style.overflow='hidden';}
-document.addEventListener('keydown',e=>{const el=document.getElementById('shSh');if(!el||el.hidden||document.getElementById('rsEd')?.hidden===false)return;if(e.key==='Escape')shopSheetClose();else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const g=el.querySelector('[data-shg]');if(g&&g._go){e.preventDefault();g._go(e.key==='ArrowLeft'?-1:1);}}});
+document.addEventListener('keydown',e=>{const el=document.getElementById('shSh');if(!el||el.hidden||document.getElementById('rsEd')?.hidden===false||!lb.hidden||Date.now()-(lb._closedAt||0)<80)return;if(e.key==='Escape')shopSheetClose();});
 function shopSheetClose(){const el=document.getElementById('shSh');if(!el)return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 function shopSheetRefresh(){const el=document.getElementById('shSh');if(el&&!el.hidden){const r=rsFind(el.dataset.id);if(r){el.querySelector('.rsd-box').innerHTML=`<button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}`;shopGalBind(el);}else shopSheetClose();}}
 async function shopPick(id,dn,m,noToggle){const r=rsBase(rsFind(id));if(!r)return;
@@ -3838,7 +3847,7 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 function shopClick(t){let el;
   if(el=t.closest('[data-shjump]')){const k=el.dataset.shjump;APP.shreg=k;document.querySelectorAll('.sh-rg').forEach(b=>b.classList.toggle('on',b.dataset.shjump===k));
     const sec=el.closest('.rs').querySelector(`.sh-sec[data-shsec="${k}"]`);if(sec){sec.scrollIntoView({block:'start',behavior:'smooth'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');}return true;}
-  if(el=t.closest('[data-shgo]')){const g=el.closest('[data-shg]');if(g&&g._go)g._go(+el.dataset.shgo);return true;}
+  if(el=t.closest('[data-shst]')){const st=el.parentNode.querySelector('.shst');st.scrollBy({left:+el.dataset.shst*st.clientWidth*.8,behavior:'smooth'});return true;}
   if(el=t.closest('[data-shyt]')){const [v,st]=el.dataset.shyt.split('|');const f=document.createElement('iframe');f.className='sh-ytf';f.src=`https://www.youtube.com/embed/${v}?autoplay=1&playsinline=1${+st?'&start='+st:''}`;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='推薦影片';el.replaceWith(f);return true;}
   if(el=t.closest('[data-shsel]')){shopSheet(el.dataset.shsel);return true;}
   if(el=t.closest('[data-shpk]')){const [id,dn,m]=el.dataset.shpk.split('|');shopPick(id,+dn,m);return true;}
@@ -4343,8 +4352,8 @@ function stayDeskHTML(S,i){
 function dkvGo(k,n){const S=STAYS.find(x=>x.key===k),art=document.getElementById('st-'+k);if(!S||!art)return;const F=stayFlat(S).F;DKV[k]=(n+F.length)%F.length;
   art.outerHTML=stayDeskHTML(S,STAY_RG.findIndex(r=>r.id===S.rg));}
 // 住宿照片：點了開燈箱（不開景點字卡），左右鍵或按鈕換張
-function openPhoto(k,i){const L=[].concat(IMG[k]||[]);if(!L.length)return;i=(i+L.length)%L.length;
-  document.getElementById('lbT').textContent=NAMES[k]?NAMES[k][0]:'';document.getElementById('lbS').textContent=`${i+1} / ${L.length}`;
+function openPhoto(k,i){const X=PHX[k],L=X?X.L:[].concat(IMG[k]||[]);if(!L.length)return;i=(i+L.length)%L.length;lb.classList.toggle('xph',!!X);
+  document.getElementById('lbT').textContent=X?X.t:NAMES[k]?NAMES[k][0]:'';document.getElementById('lbS').textContent=`${i+1} / ${L.length}`;
   document.getElementById('lbScroll').innerHTML=`<img src="${L[i]}" alt=""><button class="lb-nav p" data-ph="${k}" data-i="${i-1}" aria-label="上一張">‹</button><button class="lb-nav n" data-ph="${k}" data-i="${i+1}" aria-label="下一張">›</button>`;
   lb.classList.remove('zoom');lb.classList.add('ph');document.getElementById('lbZ').textContent='放大原尺寸';lb.hidden=false;document.body.style.overflow='hidden';lb._ph=[k,i];}
 /* 手機：住宿也用景點頁的地圖機制（SPOT 的 showSpot），每個住宿一個地區色塊，點進去才在下方列出那一家 */
