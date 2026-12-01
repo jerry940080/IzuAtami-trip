@@ -2031,6 +2031,16 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   熱海・河津總覽 2 月活動、土曜夜市卡片文案。`ROUTE_GEO` 沒有 `yoichi|kinomiya|taxi`，魚市場 → 來宮那段先畫直線（下次跑 `tools/route_geo.js` 會補）。
 - 驗證：scratchpad `sh/d4k.js`（電腦 Day 4 有 19:00 來宮、地圖有標記、Day 5 沒有；手機 Day 4 晴雨、Day 5 晴雨）、`check.js` 通過。
 
+### 2026-12-01 變更（一百六十四）：2/14 晚上加「熱海サンビーチ」選項；來宮神社路線檢查
+使用者：2/14 晚上可以去熱海 Sun Beach 逛逛，列為選項；並確認剛移到 2/13 的來宮神社路徑。
+- **サンビーチ加回**（變更（十四）刪掉過，這次是使用者要求）：`beach` 的 `P`（35.0963,139.0752，舊座標，過 LAND 檢查）／`NAMES`／`GQ`／卡片從 fc6ee8f^ 撈回改寫（La Vista 走路約 5 分、每晚日落–22:00 點燈、花火大会當晚不點、`info` 洽詢熱海市公園緑地課 0557-86-6218；點燈時間由 Walkerplus／るるぶ 再確認）。
+  Day 5 晴天晚餐後一列 `選項`「熱海サンビーチ 夜間點燈散步」（`ol` La Vista ⇄ beach 步行），雨天版同一列加「（雨停再去）」；`DAYS[4]` cards 與 sub；
+  熱海・河津總覽 `IZU_CARDS` 第 6 號（17 → **18** 個，熱海市區放大圖說明的號碼跟著改：サンビーチ⑥、フルーツキング⑧、站前甜點⑨）、市區放大圖 `cfg2`、電腦版熱海欄、`SPOT_TREE` 熱海。沒有照片、影片。
+- **來宮神社路線檢查**：座標用網路資料核對過（熱海魚市場＝清水町 8-8，來宮站走約 12–15 分、熱海站約 25 分，和現在的 `yoichi` 一致；來宮神社來宮站走約 5 分）。
+  Day 4 的 來宮神社 → 飯店 用的是 `lavista|kinomiya|taxi` 的實際道路（反向）；**土曜夜市 → 來宮神社（計程車）沒有道路資料，畫成直線**。
+  這個 session 在 Default 環境，連不到 `routing.openstreetmap.de`（403），也不能切到 trip-sites；**下次在 trip-sites 跑 `node tools/route_geo.js index.html` 就會補上**（同時補 `lavista|beach|walk`）。沒有拿其他路線拼湊。
+- 驗證：scratchpad `sh/d4k.js`、`sh/bch.js`（Day 5 晴雨兩版有選項、地圖有標記、總覽 18 列、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
