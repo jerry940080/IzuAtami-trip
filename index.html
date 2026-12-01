@@ -1651,6 +1651,10 @@ html.dk .dk-tl .tl li.rc>span:last-child{background:linear-gradient(90deg,#e3ebf
 .sh-slot.drop,.sh-d .sh-rg.drop{outline:2.5px solid #c67139;background:#fdeedd}
 .sh-row[draggable=true]{cursor:grab;grid-template-columns:12px 54px minmax(0,1fr) auto}.sh-row .rs-grip{color:#b8a996;font-size:13px;letter-spacing:-2px}
 .sh-row.drg{opacity:.4}.sh-row.ins-b{box-shadow:0 -3px 0 #c67139}.sh-row.ins-a{box-shadow:0 3px 0 #c67139}
+.sh-tags{display:flex;flex-direction:column;gap:3px;align-items:flex-end}.sh-m .sh-tags{flex-direction:row;flex-wrap:wrap;grid-column:1/-1}
+.sh-sls{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-size:13px}.sh-sls span{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6efe3;border-radius:9px;padding:5px 6px 5px 10px}
+.sh-sls button{border:1px solid #c67139;background:#fff;color:#c67139;border-radius:8px;padding:3px 9px;font:700 12px var(--font-body);cursor:pointer}
+.sh-pkh b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -3320,7 +3324,17 @@ const RESTO={v:1,date:'2026/10/07',list:[
    存 localStorage izu-fsresto，離線或讀不到時沿用上次的，再不行就只顯示上面的正式版 RESTO。 */
 function rsFsList(){const v=lsGet('izu-fsresto',null);return v&&Array.isArray(v.list)?v.list:[];}
 const rsSeeded=()=>rsFsList().some(r=>r.seed); // 主辦人把名單匯入資料庫之後，網站只看資料庫，不再看下面寫死的 RESTO
-function rsFam(){const L=rsFsList();if(rsSeeded())return L;const off=new Set(RESTO.list.map(r=>rsNorm(r.n)));return L.filter(r=>!off.has(rsNorm(r.n)));}
+/* 一家店可以排進好幾個時段：第一個存在 day/meal/fix，其他的存在 xslots（"2027-02-14|晚餐|1"）。
+   讀出來時每個額外時段展開成一列（id＝店 id＋'~'＋天＋餐、base＝店 id），一週表、候選、優先都照舊一列一個時段 */
+function rsExpand(L){const o=[];L.forEach(r=>{o.push(r);(r.xs||[]).forEach(x=>o.push({...r,id:r.id+'~'+x.d+x.m,d:x.d,m:x.m,st:x.fix?'in':'c',base:r.id,xs:[]}));});return o;}
+const rsBase=r=>r&&r.base?rsFind(r.base):r;
+function shopSlotsOf(r){const b=rsBase(r);if(!b)return [];return (b.d?[{d:b.d,m:b.m,fix:b.st==='in'}]:[]).concat(b.xs||[]);}
+async function shopSetSlots(b,arr,msg){const seen=new Set();arr=arr.filter(x=>{const k=x.d+'|'+x.m;if(seen.has(k))return false;seen.add(k);return true;});
+  const f=arr[0],S=x=>({stringValue:x}),F={day:S(f?rsIso(f.d):''),meal:S(f?f.m:(b.m||'晚餐')),fix:{booleanValue:!!(f&&f.fix)},xslots:{arrayValue:{values:arr.slice(1).map(x=>S(rsIso(x.d)+'|'+x.m+'|'+(x.fix?1:0)))}}};
+  try{await rsDocReq(b.doc,'PATCH',F,Object.keys(F),'currentDocument.exists=true');
+    rsLocal(L=>L.map(x=>x.id===b.id?{...x,d:f?f.d:0,m:f?f.m:x.m,st:f&&f.fix?'in':'c',xs:arr.slice(1).map(y=>({...y}))}:x));if(msg)rsToast(msg);return true;}
+  catch(e){rsErr(e);return false;}}
+function rsFam(){const L=rsExpand(rsFsList());if(rsSeeded())return L;const off=new Set(RESTO.list.map(r=>rsNorm(r.n)));return L.filter(r=>!off.has(rsNorm(r.n)));}
 const rsOff=()=>(rsSeeded()?rsFam():RESTO.list.concat(rsFam())).filter(r=>r.m!=='點心'); // 點心已拿掉（變更（一百五十））：資料庫裡舊的點心不顯示
 function rsRegOf(ll){if(!ll)return '其他';const [la,lo]=ll;return la>=35.4?'東京':la<35.25&&lo<138.75?'靜岡':la<35.25?'熱海・河津':'其他';}
 /* restos 文件 → 名單列（網站名單、家人推薦頁、編輯面板共用） */
@@ -3328,7 +3342,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -3463,6 +3477,14 @@ async function rsDocReq(doc,method,fields,mask,pre){const tok=await ttToken();if
 function rsLocal(fn){try{const v=lsGet('izu-fsresto',null);if(v&&Array.isArray(v.list)){v.list=fn(v.list);localStorage.setItem('izu-fsresto',JSON.stringify(v));}}catch(e){}rsRefresh();}
 const rsErr=e=>rsToast(e===403?'沒有權限：要先把最新的 firestore.rules 貼到 Firebase':e===401?'要先登入記帳':'沒有存成功，確認網路正常後再試一次');
 async function rsAdm(kind,id,val){const r=rsFind(id);if(!r||!r.doc)return;
+  const b=rsBase(r),SL=shopSlotsOf(r);
+  if(kind==='edit'&&r.base)return rsEdit(r.base);
+  if(SL.length>1&&(kind==='fix'||kind==='mv'||kind==='del')){ // 排在好幾個時段的店：只動這一列的時段
+    const i=SL.findIndex(x=>x.d===r.d&&x.m===r.m);if(i<0)return;const A=SL.map(x=>({...x}));
+    if(kind==='fix'){A[i].fix=!A[i].fix;return shopSetSlots(b,A,A[i].fix?`已設為已定：${r.n}（${rsDayLab(r.d)}${r.m}）`:`已改回候選：${r.n}（${rsDayLab(r.d)}${r.m}）`);}
+    if(kind==='del'){if(!confirm(`把「${r.n}」從 ${rsDayLab(r.d)}${r.m}拿掉？（其他時段和店家都留著）`))return;A.splice(i,1);return shopSetSlots(b,A,`已從 ${rsDayLab(r.d)}${r.m}拿掉`);}
+    const [d,m]=val.split('|');if(+d)A[i]={d:+d,m,fix:A[i].fix};else A.splice(i,1);const ok=await shopSetSlots(b,A,+d?`已移到 ${DAYS[d-1].date} ${m}`:'已從這個時段拿掉');if(ok&&+d&&!MOB){APP.rday=+d;APP.rmeal=m;rsRefresh();}return;}
+  if(kind==='delall')kind='del';
   try{
     if(kind==='fix'){const nv=r.st!=='in';await rsDocReq(r.doc,'PATCH',{fix:{booleanValue:nv}},['fix'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,st:nv?'in':'c'}:x));rsToast(nv?`已設為已定：${r.n}`:`已改回候選：${r.n}`);}
     else if(kind==='mv'){const [d,m]=val.split('|');await rsDocReq(r.doc,'PATCH',{day:{stringValue:rsIso(+d)},meal:{stringValue:m}},['day','meal'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,d:+d,m}:x));if(+d&&!MOB){APP.rday=+d;APP.rmeal=m;rsRefresh();}rsToast(+d?`已移到 ${DAYS[d-1].date} ${m}`:'已改成日期未定');}
@@ -3485,7 +3507,7 @@ function rsGParse(txt){const o={},u=(txt||'').match(/https?:\/\/\S+/);if(u)o.url
 async function rsAddOpen(v){if(!RSP.can){rsToast('要先登入記帳才能推薦，帶你去登入');setTimeout(()=>{location.hash='#acct';},900);return;}
   if(/^shop:/.test(v||'')){const k=v.slice(5);rsEdit('',{d:0,m:'晚餐',sr:SHOP_RG.some(x=>x.k===k)?k:'',shop:1});return;}
   const [dn,m]=String(v||'').split('|');rsEdit('',{d:+dn||APP.rday||0,m:RS_MEALS.includes(m)?m:(APP.rmeal||'晚餐')});}
-function rsEdit(id,add){const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null,hr:'',cl:[],ci:false,rk:'',rv:'',ms:[],sr:add.sr||''}:rsFind(id);if(!r||(!add&&!r.doc))return;
+function rsEdit(id,add){if(!add){const x=rsFind(id);if(x&&x.base)id=x.base;}const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null,hr:'',cl:[],ci:false,rk:'',rv:'',ms:[],sr:add.sr||''}:rsFind(id);if(!r||(!add&&!r.doc))return;
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let el=document.getElementById('rsEd');if(!el){el=document.createElement('div');el.id='rsEd';el.className='rsd rse';el.hidden=true;document.body.appendChild(el);
     el.addEventListener('click',rsEdClick);el.addEventListener('input',()=>{RSE.dirty=1;});
@@ -3622,18 +3644,18 @@ const shopRG=k=>SHOP_RG.find(x=>x.k===k);
 function shopNoteCl(r){const t=r.note||'',o=[];(t.match(/週[一二三四五六日・、]+休/g)||[]).forEach(x=>[...x].forEach(c=>{const i=SHOP_WD.indexOf(c);if(i>=0&&c!=='休'&&!o.includes(i))o.push(i);}));return o;}
 const shopCl=r=>(r.cl&&r.cl.length)?r.cl:shopNoteCl(r),shopCi=r=>r.ci||/不定休/.test(r.note||'');
 const shopOff=(r,dn)=>{const d=DAYS[dn-1];return !!(d&&shopCl(r).some(i=>SHOP_WD[i]===d.wd.charAt(0)));}; // 那天是不是公休（2/11 假日只看星期）
-const shopWarn=r=>!!(r.d&&shopOff(r,r.d));
+const shopWarn=r=>shopSlotsOf(r).some(x=>shopOff(r,x.d));
 const shopClTxt=r=>{const c=shopCl(r);return c.length?'週'+c.slice().sort((a,b)=>a-b).map(i=>SHOP_WD[i]).join('・')+'休'+(shopCi(r)?'・不定休':''):shopCi(r)?'不定休':'';};
-function shopTag(r){if(!r.d)return '<span class="sh-t no">還沒排</span>';const lab=`${rsDayLab(r.d)}${r.m}`;
-  return shopWarn(r)?`<span class="sh-t wn">⚠ 排在 ${lab}，那天公休</span>`:`<span class="sh-t ${r.st==='in'?'in':'pk'}">${r.st==='in'?'✓ 已定':'排在'} ${lab}</span>`;}
-function shopList(){return rsOff().filter(r=>r.n&&!RS_LOCK.has(r.id));}
-function shopCell(r,dn,m,R){const A=rsOff().filter(x=>x.d===dn&&x.m===m),here=r.d===dn&&r.m===m,sl=(rsSlots(dn).some(x=>x.m===m)&&rsNeedVal(dn,m)!=='off')||rsNeedVal(dn,m)==='on';
-  if(here)return shopOff(r,dn)?{c:'x pk',t:'⚠ 公休（已排）',go:1}:{c:'pk',t:r.st==='in'?'✓ 已定':'✓ 排這裡',go:1};
+function shopTag(r){const SL=shopSlotsOf(r);if(!SL.length)return '<span class="sh-t no">還沒排</span>';
+  return `<span class="sh-tags">${SL.map(x=>{const lab=`${DAYS[x.d-1].date}（${DAYS[x.d-1].wd}）${x.m}`;return shopOff(r,x.d)?`<span class="sh-t wn">⚠ ${lab} 公休</span>`:`<span class="sh-t ${x.fix?'in':'pk'}">${x.fix?'✓ ':''}${lab}</span>`;}).join('')}</span>`;}
+function shopList(){return rsOff().filter(r=>r.n&&!r.base&&!RS_LOCK.has(r.id));}
+function shopCell(r,dn,m,R){const A=rsOff().filter(x=>x.d===dn&&x.m===m),hs=shopSlotsOf(r).find(x=>x.d===dn&&x.m===m),here=!!hs,sl=(rsSlots(dn).some(x=>x.m===m)&&rsNeedVal(dn,m)!=='off')||rsNeedVal(dn,m)==='on';
+  if(here)return shopOff(r,dn)?{c:'x pk',t:'⚠ 公休（已排）',go:1}:{c:'pk',t:hs.fix?'✓ 已定':'✓ 排這裡',go:1};
   if(R&&!R.sl.includes(dn+'|'+m))return {c:'lk',t:'不在這區'};
   if(!rsCanAdd(A))return {c:'lk',t:'飯店早餐'};
   if(!sl)return {c:'lk',t:'不用排'};
   if(shopOff(r,dn))return {c:'x',t:'公休',go:1};
-  const o=A.filter(x=>x.id!==r.id),IN=o.find(x=>x.st==='in');
+  const o=A.filter(x=>(x.base||x.id)!==r.id),IN=o.find(x=>x.st==='in');
   return {c:'ok',t:IN?'已有 '+IN.n.slice(0,6):o.length?`可排（${o.length} 家候選）`:'可排',go:1};}
 function shopMatrix(r){const R=shopRG(shopReg(r));if(!R)return '<p class="sh-hint">這家還沒分地區：按「編輯」選地區，或貼 Google 地圖連結讓它自動判斷。</p>';
   if(!R.days.length)return `<p class="sh-hint">這趟沒有排在${R.n}吃飯的時段。</p>`;
@@ -3645,9 +3667,10 @@ function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&'
   return `${ph?`<div class="sh-ph" style="background-image:url('${esc(ph)}')"></div>`:''}<h3>${esc(r.n)}</h3>
     <div class="sh-sub">${R?`<i style="background:${R.col}"></i>${R.n}`:'未分區'}・<a href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>${r.card&&CARDS[r.card]?` ・<a href="#" data-full="${r.card}">看介紹</a>`:(r.v||rsPhs(r).length>1||r.note)?` ・<a href="#" data-rsx="o:${r.id}">照片・影片</a>`:''}</div>
     <dl class="sh-inf">${row('料理',esc(r.c))}${row('價格',r.p?esc(r.p):'')}${row('營業',r.hr?esc(r.hr):'<span class="tbd">還沒填</span>')}${row('公休',shopClTxt(r)?`<span class="sh-off">${shopClTxt(r)}</span>`:(r.hr?'無公休':'<span class="tbd">還沒填</span>'))}${row('訂位',esc(rv))}${row('適合',(r.ms||[]).join('・'))}${row('評分',rsRate(r))}${row('備註',esc(r.note))}</dl>
-    <div class="sh-pkh"><b>排進行程</b><span>${R?`${R.n}這${R.days.length===1?'一':R.days.length}天，${adm?'點一格排進去':'登入的主辦人／共辦人可以排'}`:''}</span></div>${shopMatrix(r)}
-    ${shopWarn(r)?`<div class="sh-wn">⚠ 目前排在 ${rsDayLab(r.d)}${r.m}，但這家${shopClTxt(r)}。換一天，或換一家。</div>`:''}
-    ${adm?`<div class="sh-act"><button data-rsa="edit" data-id="${r.id}">編輯</button>${r.d?`<button data-rsa="fix" data-id="${r.id}">${r.st==='in'?'改回候選':'✓ 設為已定'}</button><button data-shun="${r.id}">移除排程</button>`:''}<button class="dl" data-rsa="del" data-id="${r.id}">刪除</button></div>`:''}`;}
+    <div class="sh-pkh"><b>排進行程</b><span>${R?`${R.n}這${R.days.length===1?'一':R.days.length}天，${adm?'點一格排進去，再點一次拿掉；可以排好幾個時段':'登入的主辦人／共辦人可以排'}`:''}</span></div>${shopMatrix(r)}
+    ${shopWarn(r)?`<div class="sh-wn">⚠ 排在 ${shopSlotsOf(r).filter(x=>shopOff(r,x.d)).map(x=>rsDayLab(x.d)+x.m).join('、')}，但這家${shopClTxt(r)}。換一天，或換一家。</div>`:''}
+    ${adm&&shopSlotsOf(r).length?`<div class="sh-sls">${shopSlotsOf(r).map(x=>`<span>${rsDayLab(x.d)}${x.m}<button data-shfix="${r.id}|${x.d}|${x.m}">${x.fix?'改回候選':'✓ 設為已定'}</button></span>`).join('')}</div>`:''}
+    ${adm?`<div class="sh-act"><button data-rsa="edit" data-id="${r.id}">編輯</button>${shopSlotsOf(r).length?`<button data-shun="${r.id}">取消全部排程</button>`:''}<button class="dl" data-rsa="delall" data-id="${r.id}">刪除店家</button></div>`:''}`;}
 function shopRowHTML(r,on){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const drg=!MOB&&RSP.own&&r.doc;
   return `<div class="sh-row${on?' on':''}${shopWarn(r)?' w':''}" role="button" tabindex="0" data-shsel="${r.id}"${drg?` draggable="true" data-shdrag="${r.id}" title="可以拖到上面的用餐時段、左邊的地區，或拖到別家前後調整順序"`:''}>${drg?'<span class="rs-grip" aria-hidden="true">⋮⋮</span>':''}${rsThumb(r)}<span class="sh-tx"><b>${esc(r.n)}</b><small>${[esc(r.c),r.p?esc(r.p):''].filter(Boolean).join('・')}</small><small>🕐 ${r.hr?esc(r.hr):'營業時間還沒填'}${shopClTxt(r)?` <em class="sh-off">${shopClTxt(r)}</em>`:''}</small></span>${shopTag(r)}</div>`;}
@@ -3666,8 +3689,8 @@ async function shopReorder(id,tid,after){const ids=[...document.querySelectorAll
   const clear=()=>{document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b,.sh-d .nod').forEach(x=>x.classList.remove('drop','ins-a','ins-b','nod'));document.querySelectorAll('.sh-row.drg').forEach(x=>x.classList.remove('drg'));document.documentElement.classList.remove('shdrag');if(hint)hint.hidden=true;id='';};
   const tgt=e=>e.target.closest&&e.target.closest('.sh-d [data-shdrop],.sh-d .sh-side [data-shreg],.sh-d .sh-mid .sh-row[data-shsel]');
   function judge(t,e){const r=rsFind(id);if(!r||!t)return null;
-    if(t.dataset.shdrop){const v=t.dataset.shdrop;if(v==='un')return r.d?{k:'un',lab:'放開 → 取消排程（店家還在名單）'}:null;const [dn,m]=v.split('|');if(r.d===+dn&&r.m===m||!rsCanAdd(rsOff().filter(x=>x.d===+dn&&x.m===m)))return null;
-      return {k:'pk',v,lab:`放開 → 排進 ${rsDayLab(+dn)}${m}${shopOff(r,+dn)?'（⚠ 那天公休）':''}`};}
+    if(t.dataset.shdrop){const v=t.dataset.shdrop;if(v==='un')return shopSlotsOf(r).length?{k:'un',lab:'放開 → 取消全部排程（店家還在名單）'}:null;const [dn,m]=v.split('|');if(shopSlotsOf(r).some(x=>x.d===+dn&&x.m===m)||!rsCanAdd(rsOff().filter(x=>x.d===+dn&&x.m===m)))return null;
+      return {k:'pk',v,lab:`放開 → ${shopSlotsOf(r).length?'再加排':'排進'} ${rsDayLab(+dn)}${m}${shopOff(r,+dn)?'（⚠ 那天公休）':''}`};}
     if(t.dataset.shreg){const k=t.dataset.shreg;if(k==='un'||k===shopReg(r))return null;return {k:'rg',v:k,lab:`放開 → 改到「${shopRG(k).n}」`};}
     if(t.dataset.shsel&&t.dataset.shsel!==id){const b=t.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;return {k:'od',v:t.dataset.shsel,after,lab:`放開 → 移到「${rsFind(t.dataset.shsel).n}」${after?'後面':'前面'}`};}
     return null;}
@@ -3680,7 +3703,7 @@ async function shopReorder(id,tid,after){const ids=[...document.querySelectorAll
     if(j.k==='od'){t.classList.toggle('ins-a',j.after);t.classList.toggle('ins-b',!j.after);}else t.classList.add('drop');
     hint.textContent=j.lab;hint.hidden=false;hint.style.left=e.clientX+'px';hint.style.top=e.clientY+'px';});
   document.addEventListener('drop',e=>{if(!id)return;const t=tgt(e),j=judge(t,e),i=id;clear();if(!j)return;e.preventDefault();const r=rsFind(i);
-    if(j.k==='pk'){const [dn,m]=j.v.split('|');shopPick(i,+dn,m);}else if(j.k==='un')rsAdm('mv',i,'0|'+r.m);else if(j.k==='rg')shopReg2(i,j.v);else shopReorder(i,j.v,j.after);});
+    if(j.k==='pk'){const [dn,m]=j.v.split('|');shopPick(i,+dn,m,1);}else if(j.k==='un')shopSetSlots(r,[],'已取消全部排程');else if(j.k==='rg')shopReg2(i,j.v);else shopReorder(i,j.v,j.after);});
   document.addEventListener('dragend',clear);})();
 function shopView(ps,h){const L=shopList(),reg=APP.shreg||'at',flt=APP.shflt||'all';
   const cnt=k=>L.filter(r=>shopReg(r)===k).length,und=L.filter(r=>!shopReg(r));
@@ -3702,20 +3725,22 @@ function shopSheet(id){const r=rsFind(id);if(!r)return;let el=document.getElemen
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true"><button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}</div>`;el.dataset.id=id;el.hidden=false;document.body.style.overflow='hidden';}
 function shopSheetClose(){const el=document.getElementById('shSh');if(!el)return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 function shopSheetRefresh(){const el=document.getElementById('shSh');if(el&&!el.hidden){const r=rsFind(el.dataset.id);if(r)el.querySelector('.rsd-box').innerHTML=`<button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}`;else shopSheetClose();}}
-async function shopPick(id,dn,m){const r=rsFind(id);if(!r)return;
+async function shopPick(id,dn,m,noToggle){const r=rsBase(rsFind(id));if(!r)return;
   if(!RSP.own||!r.doc){rsToast(RSP.can?'只有主辦人、共辦人可以排進行程':'要先登入記帳（主辦人或共辦人）才能排');return;}
-  if(r.d===dn&&r.m===m)return;
+  const SL=shopSlotsOf(r),i=SL.findIndex(x=>x.d===dn&&x.m===m);
+  if(i>=0){if(noToggle)return;if(!confirm(`把「${r.n}」從 ${rsDayLab(dn)}${m}拿掉？`))return;SL.splice(i,1);return shopSetSlots(r,SL,`已從 ${rsDayLab(dn)}${m}拿掉`);}
   if(shopOff(r,dn)&&!confirm(`${r.n} ${shopClTxt(r)}，${rsDayLab(dn)}那天公休。還是要排進去？`))return;
-  const IN=rsOff().find(x=>x.d===dn&&x.m===m&&x.st==='in'&&x.id!==id);
+  const IN=rsOff().find(x=>x.d===dn&&x.m===m&&x.st==='in'&&(x.base||x.id)!==r.id);
   if(IN&&!confirm(`${rsDayLab(dn)}${m}已經定了「${IN.n}」。還是要把 ${r.n} 排成候選？`))return;
-  await rsAdm('mv',id,dn+'|'+m);}
+  SL.push({d:dn,m,fix:false});return shopSetSlots(r,SL,`已排進 ${rsDayLab(dn)}${m}${SL.length>1?`（這家共 ${SL.length} 個時段）`:''}`);}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.sh-row[data-shsel]')){e.preventDefault();e.target.click();}});
 function shopClick(t){let el;
   if(el=t.closest('[data-shreg]')){APP.shreg=el.dataset.shreg;APP.shsel='';APP.shflt='all';renderResto();return true;}
   if(el=t.closest('[data-shflt]')){APP.shflt=el.dataset.shflt;renderResto();return true;}
   if(el=t.closest('[data-shsel]')){if(MOB)shopSheet(el.dataset.shsel);else{APP.shsel=el.dataset.shsel;renderResto();}return true;}
   if(el=t.closest('[data-shpk]')){const [id,dn,m]=el.dataset.shpk.split('|');shopPick(id,+dn,m);return true;}
-  if(el=t.closest('[data-shun]')){const r=rsFind(el.dataset.shun);if(r&&confirm(`把「${r.n}」從 ${rsDayLab(r.d)}${r.m}移除？（店家還留在名單裡）`))rsAdm('mv',r.id,'0|'+r.m);return true;}
+  if(el=t.closest('[data-shun]')){const r=rsFind(el.dataset.shun);if(r&&confirm(`把「${r.n}」的 ${shopSlotsOf(r).length} 個時段全部取消？（店家還留在名單裡）`))shopSetSlots(r,[],'已取消全部排程');return true;}
+  if(el=t.closest('[data-shfix]')){const [id,dn,m]=el.dataset.shfix.split('|'),r=rsFind(id),A=shopSlotsOf(r).map(x=>({...x})),x=A.find(y=>y.d===+dn&&y.m===m);if(x){x.fix=!x.fix;shopSetSlots(r,A,x.fix?`已設為已定：${rsDayLab(+dn)}${m}`:`已改回候選：${rsDayLab(+dn)}${m}`);}return true;}
   if(el=t.closest('[data-shadd]')){rsAddOpen('shop:'+el.dataset.shadd);return true;}
   return false;}
 function renderResto(){
