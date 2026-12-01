@@ -2041,6 +2041,18 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   這個 session 在 Default 環境，連不到 `routing.openstreetmap.de`（403），也不能切到 trip-sites；**下次在 trip-sites 跑 `node tools/route_geo.js index.html` 就會補上**（同時補 `lavista|beach|walk`）。沒有拿其他路線拼湊。
 - 驗證：scratchpad `sh/d4k.js`、`sh/bch.js`（Day 5 晴雨兩版有選項、地圖有標記、總覽 18 列、無錯誤）、`check.js` 通過。
 
+### 2026-12-01 變更（一百六十五）：ROUTE_GEO 重算
+- 在 trip-sites 環境跑 `node tools/route_geo.js index.html`：道路 **37 段**全部算得出來（沒有 ✗），鐵道 3 段（京成アクセス特急）照舊保留。
+- **新增**（原本是直線或借別段）：`yoichi|kinomiya|taxi`（Day 4 土曜夜市 → 來宮神社，1.1 km）、`lavista|beach|walk`（Day 5 サンビーチ選項，0.4 km）、
+  河津步行 5 段（`genboku|kinmedai`、`kinmedai|kzkinomiya`、`kzkinomiya|kzcenter`、`kzcenter|kawazu`、`kawazu|kzcenter`，用變更（一百四十七）的新座標）、
+  `toyotars|yume|car`（11.7 km）、`zoo|toyotars|car`（4.5 km）、`lavista|ekimae|bus`、`lavista|moa|taxi`／`moa|lavista|taxi`。
+  `index.html` 裡「toyotars 借 shizuoka 路線」那行退路還在，但現在 `ROUTE_GEO` 已有實際道路，不會用到。
+- **繞路檢查**（路線距離 ÷ 起訖直線）：超過 2.2 倍的有 `hibare|maruko`（5.7 倍，日晴農場在折戸灣對岸，要沿三保半島根部繞過海灣）、`maruko|miho`（2.7，同樣繞海灣）、
+  熱海站 ⇄ La Vista／站前（2.6–3.6，直線才 0.4 km，坡道與單行道）、La Vista ⇄ MOA（2.5，上山的之字路）。看過路線都是實際地形造成的，**沒加 VIA**（`tools/route_geo.js` 沒改）。
+  現在的行程沒有到峰溫泉大噴湯（`funto`）的路段，所以不會吸到河對岸。
+- **還沒解決**（不在這次範圍）：Day 5 去程踊子的鐵道段終點是 `genboku`（河津櫻步道那列的地圖位置），`railRoute` 走到河津站再直線拉到原木，地圖上是一條從站往西北的直線。
+- 驗證：`check.js` 全部通過；scratchpad `rg/d165.js`（電腦 Day 4 熱海、Day 5 河津放大截圖 `rg/d165_day4.png`、`d165_day5.png`，零錯誤）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
@@ -2081,7 +2093,7 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
    缺影片的卡片：`shizuhotel`、`yakiniku`、`roppongi`、`yokocho`、`souvenir`、`mihoshrine`、`kinmedai`、`asaichi`、`moa`、`cruise`、`fruitking`、`ekimae`
    （2026-10-05 已補：`ginza` ZKFLQpWv0Wk、`yoichi` tTb1MG5qnLc（熱海魚市場）、`prince` fReu3hI4R9I 從 4:11、`kiunkaku` 3FKCN8QfeCs、`livemax` IdDyEtAexHo 從 2:24、`kinnoji`、`ndhotel`）
    （`katsumoto`、`akiba` 使用者說去過不用放）。
-（原待辦 0「地圖路線貼實際道路」已在變更（一百四十四）完成。豐田租車 ↔ 日本平、動物園 → 豐田租車兩段暫時借靜岡站的路線，下次在 trip-sites 跑 `tools/route_geo.js` 重算。）
+（原待辦 0「地圖路線貼實際道路」已在變更（一百四十四）完成；豐田租車 ↔ 日本平、動物園 → 豐田租車兩段已在變更（一百六十五）重算成實際道路。）
 2. Day 7 居酒屋橫丁地點待定（已討論候選：野毛(最推,品川25分)、大井町東小路、上野アメ横、
    赤羽、北千住、蒲田、武藏小山；使用者喜歡大阪天滿的氛圍）。
 3. 租車訂車時要確認：**異地還車**（靜岡取、品川還）費用、品川還車營業所、LiVEMAX 停車場（有無、費用）、
