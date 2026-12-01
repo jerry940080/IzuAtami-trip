@@ -1552,6 +1552,58 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 #maMap .osm-attr{left:auto;right:6px;bottom:auto;top:72px}
 .tdc-x{display:inline-block;margin-left:6px;font-style:normal;opacity:.55;font-weight:700;padding:0 2px}.tdc-x:hover{opacity:1;color:#c0392b}
 .ch .tdc-new{border-style:dashed!important;background:transparent!important}
+
+/* ===== 變更（一百五十五）：電腦版每日頁右欄 P3 ===== */
+html.dk .dk-tl{padding:0 0 30px}
+html.dk .dk-tl>:not(.dk-hd){margin-left:22px;margin-right:22px}
+.dk-hd{position:relative}
+.dk-ban{height:178px;background:#8c491a center 40%/cover no-repeat;color:#fff;padding:16px 20px 14px;display:flex;flex-direction:column}
+.dk-ban.noimg{background:linear-gradient(135deg,#a8592a,#6f3a18)}
+.dk-btt{margin-top:auto}
+.dk-btt small{display:block;font-weight:800;letter-spacing:.06em;font-size:11.5px;opacity:.92}
+.dk-btt h2{font-size:30px;line-height:1.12;margin:2px 0 0;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.dk-btt p{font-size:12.5px;color:#f3e4d0;margin-top:3px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.dk-bch{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.dk-bp,.dk-hd .dk-rtg{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.93);color:#2a221b;border:0;box-shadow:none;white-space:nowrap;height:28px}
+.dk-bp small{font-size:10.5px;color:#8a7764;font-weight:600;margin-left:2px}
+.dk-bst{cursor:pointer;font:inherit;font-size:12.5px;font-weight:700}.dk-bst:hover{background:#fff}
+.dk-hd .dk-rtg{align-self:auto;cursor:pointer;padding:0 11px 0 4px;gap:4px}.dk-hd .dk-rtg .ic{width:21px;height:21px;background:#fbe3cc}.dk-hd .dk-rtg .ic i{font-size:12.5px}
+.dk-bch{flex-wrap:nowrap}.dk-bst{min-width:0;overflow:hidden;text-overflow:ellipsis;display:block;line-height:20px;flex:0 1 auto}.dk-hd .dk-rtg,.dk-bp[data-wxs]{flex:none}
+.dk-hd .dk-rtg.on{background:#dbe6f3;color:#244a78}
+.dk-dp{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:10px 14px;background:var(--paper,#f5ead8);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:3;box-shadow:0 2px 6px rgba(60,40,20,.06)}
+.dk-dp a{border-radius:9px;padding:5px 0 4px;background:#efe2cc;font-weight:800;font-size:13px;line-height:1.15;color:#2a221b;text-align:center;text-decoration:none}
+.dk-dp a small{display:block;font-weight:600;font-size:10px;color:#8a7764}
+.dk-dp a:hover{background:#e7d5b8}.dk-dp a.on{background:#c67139;color:#fff}.dk-dp a.on small{color:#fde3cc}
+html.rainy-ui .dk-dp a.on{background:#3f6fa8}
+html.dk .dk-tl .dk-rainnote{margin-top:12px}
+html.dk .dk-tl ul.tl{margin-top:10px}
+/* 時間軸：時間｜豎線＋色點｜名稱 */
+.tl .h .hi,.tl .t .te{display:none}
+html.dk .dk-tl .tl li{grid-template-columns:46px 22px 1fr;gap:0 8px;border-bottom:0;padding:0;align-items:start;position:relative;border-radius:10px}
+html.dk .dk-tl .tl .t{text-align:right;font-weight:700;font-size:13px;color:#4a3d31;padding:10px 0 8px}
+html.dk .dk-tl .tl .t .te{display:block;font-size:11px;font-weight:600;color:#a08c75}
+html.dk .dk-tl .tl .i{font-size:0;position:relative;align-self:stretch;min-height:38px}
+html.dk .dk-tl .tl .i::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:#dccbb0}
+html.dk .dk-tl .tl li:first-child .i::before{top:16px}html.dk .dk-tl .tl li:last-child .i::before{bottom:auto;height:16px}
+html.dk .dk-tl .tl .i::after{content:'';position:absolute;left:3px;top:13px;width:16px;height:16px;border-radius:50%;border:3px solid var(--paper,#f5ead8);background:var(--kc,#7a8a5e)}
+html.dk .dk-tl .tl li[data-k="景點"]{--kc:#6f7f4f}html.dk .dk-tl .tl li[data-k="美食"]{--kc:#c67139}html.dk .dk-tl .tl li[data-k="購物"]{--kc:#8a5a9e}
+html.dk .dk-tl .tl li[data-k="住宿"],html.dk .dk-tl .tl li[data-k="溫泉"]{--kc:#8c5a33}html.dk .dk-tl .tl li[data-k="體驗"]{--kc:#4e7d8c}
+html.dk .dk-tl .tl li[data-k="交通"]{--kc:#2b4c7e}html.dk .dk-tl .tl li[data-k="選項"]{--kc:#b9a78f}
+html.dk .dk-tl .tl li>span:last-child{padding:9px 6px 9px 0;min-width:0}
+html.dk .dk-tl .tl .h{font-weight:800;font-size:15px;line-height:1.35}
+html.dk .dk-tl .tl .h .hi{display:inline;font-style:normal;margin-right:5px}
+html.dk .dk-tl .tl li[data-k="選項"] .h{font-weight:600;color:#7b6a58}
+html.dk .dk-tl .tl li.tr>span:last-child{background:#e8eef6;border:1px solid #c9d6e7;border-radius:12px;padding:8px 11px;margin:4px 0}
+html.dk .dk-tl .tl li.tr .h{color:#2b4c7e;font-size:14px}
+html.dk .dk-tl .tl li.tr .i::before{background:repeating-linear-gradient(#2b4c7e 0 5px,transparent 5px 9px)}
+html.dk .dk-tl .tl li.move{margin:0;background:none}
+html.dk .dk-tl .tl li:hover{background:transparent}html.dk .dk-tl .tl li:hover>span:last-child .h{color:#c67139}
+html.dk .dk-tl .tl li.tr:hover .h{color:#1d3a63}
+html.dk .dk-tl .tl li.sel{background:transparent;box-shadow:none}
+html.dk .dk-tl .tl li.sel>span:last-child{background:#fff;border-radius:12px;box-shadow:0 0 0 2px #c67139;padding-left:10px;margin:3px 0}
+html.dk .dk-tl .tl li.tr.sel>span:last-child{background:#e8eef6}
+html.dk .dk-tl .tl li .xv{font-size:13px}
+html.dk .dk-tl .tl li.rc>span:last-child{background:linear-gradient(90deg,#e3ebf4,transparent 80%);border-radius:10px;padding-left:8px}
 </style>
 </head>
 <body>
@@ -2163,7 +2215,11 @@ function foldGos(S){const hide=new Set(),notes={};let pend=[];
       else if(pend.length){pend=[];}});});
   pend.forEach(x=>{const o=+x.k.split(':')[0];(notes[o]=notes[o]||[]).push('之後 '+x.txt);hide.add(x.k);}); // 一天最後一段（例如開回住宿）沒有下一站，寫在出發的那一站
   return {hide,notes,has:(i,gi)=>hide.has(i+':'+gi)};}
-function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'?rsMealOf(s.t):''});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi});});});return o;}
+/* 結束時間＝開始＋停留（變更（一百五十五）：電腦版時間軸左欄顯示「08:00 –09:10」） */
+function tlEnd(t,dur){if(!/^\d\d?:\d\d$/.test(t||'')||!dur)return '';const h=(/(\d+)\s*小時/.exec(dur)||[0,0])[1],m=(/(\d+)\s*分/.exec(dur)||[0,0])[1],x=(+t.split(':')[0])*60+(+t.split(':')[1])+h*60+(+m);
+  return (!h&&!m)?'':String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');}
+const tlTr=i=>['🚄','🚆','🚃','🚇','✈','🚡','🚌'].includes(i); // 搭車類（新幹線、踊子、地鐵、飛機、纜車、巴士）
+function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'?rsMealOf(s.t):'',k:s.k,e:tlEnd(s.t,s.dur),tr:s.k==='交通'&&!(s.go||[]).length&&tlTr(s.i)});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi,k:'交通',tr:tlTr(g.i)});});});return o;}
 /* 雨天版和晴天版比對（變更（一百四十一））：每一列標「雨天新增／改時間」，並列出晴天有、雨天取消的站 */
 function rainDiff(d){if(!d.rainStops)return null;const nm=x=>String(x.n||'').replace(/（[^）]*）/g,'').trim(),SU=d.stops.filter(s=>s.k!=='選項'&&s.k!=='提醒'),
   sn=new Map(d.stops.map(s=>[nm(s),s])),rn=new Set(d.rainStops.map(nm)),chg={};
@@ -2296,6 +2352,7 @@ function wxFor(loc,iso){const f=WX&&WX.d&&WX.d[loc]&&WX.d[loc][iso];if(f)return 
   const L=WX_LOC[loc];return {fc:0,hi:L[3],lo:L[4]};}
 function wxStamp(){if(!WX||!WX.ts)return '';const t=new Date(WX.ts);const p=n=>String(n).padStart(2,'0');return `${t.getMonth()+1}/${t.getDate()} ${p(t.getHours())}:${p(t.getMinutes())}`;}
 /* 樣式 B：標題卡右側的天氣小方塊；點一下展開降雨機率與資料來源 */
+function wxPillTxt(d){const iso=wxIso(d);let ic='';const t=(WX_DAY[d.n]||[]).map(k=>{const w=wxFor(k,iso);if(w.fc&&!ic)ic=wxIcon(w.code)[0];return `${WX_LOC[k][0]} ${w.hi}°/${w.lo}°`;}).join('・');return (ic||'🌤')+' '+t;}
 function wxTiles(d){const iso=wxIso(d);return (WX_DAY[d.n]||[]).map(k=>{const w=wxFor(k,iso),ic=w.fc?wxIcon(w.code):null;
   return `<div class="wt">${ic?`<i title="${ic[1]}">${ic[0]}</i>`:'<i class="nm">平年</i>'}<b>${w.hi}°</b><small>${WX_LOC[k][0]} ${w.lo}°</small></div>`;}).join('');}
 function wxDetail(d){const iso=wxIso(d);let fc=0;const t=(WX_DAY[d.n]||[]).map(k=>{const w=wxFor(k,iso);if(w.fc)fc=1;
@@ -2331,7 +2388,7 @@ function addWxBadges(svg,d){
       <text x="${lx+(ic?36:10)}" y="13" font-size="10.5" font-weight="600" fill="#5d5145">${L[0]} ${w.lo}°${w.fc?'':' 平年'}</text></g></g>`;});
   if(out){svg.insertAdjacentHTML('beforeend',out);if(zm)MZ.apply();layoutLabels(svg);} // 重排地名，避開徽章
 }
-function wxPaint(){document.querySelectorAll('[data-wxt]').forEach(el=>{const d=DAYS.find(x=>x.n===+el.dataset.wxt);if(d)el.innerHTML=wxTiles(d);});
+function wxPaint(){document.querySelectorAll('[data-wxs]').forEach(el=>{const d=DAYS.find(x=>x.n===+el.dataset.wxs);if(d)el.innerHTML=wxPillTxt(d);});document.querySelectorAll('[data-wxt]').forEach(el=>{const d=DAYS.find(x=>x.n===+el.dataset.wxt);if(d)el.innerHTML=wxTiles(d);});
   document.querySelectorAll('[data-wxd]').forEach(el=>{const d=DAYS.find(x=>x.n===+el.dataset.wxd);if(d)el.innerHTML=wxDetail(d);});
   const ms=document.querySelector('#maMap svg');if(ms&&typeof APP!=='undefined')addWxBadges(ms,DAYS[APP.day]);}
 function wxFetch(force){
@@ -2921,7 +2978,7 @@ function bgRow(ls){
   return '<div class="mapbg"><b>圖中鐵道</b>'+ls.map(L=>'<span class="lg"><i style="border-color:'+L.c+'"></i>'+L.n+'</span>').join('')+'</div>';
 }
 /* 時刻表一列一列的 HTML（電腦版雨備切換時重畫，變更（一百三十三）） */
-function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return `<li class="${r.move?'move':''}${hx?' hx':''}${rc?' rc':''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}</span><span class="i">${r.i}</span><span><div class="h">${r.h}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span></li>`;}).join('');}
+function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return `<li class="${r.move?'move':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${r.h}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span></li>`;}).join('');}
 const daysEl=document.getElementById('days');
 const dayBlocks=DAYS.map(d=>{
   const mcfg=dayMapCfg(d);d._mcfg=mcfg;
@@ -3781,6 +3838,7 @@ function stayCmpHTML(R){const L=rgHotels(R),sel=rgSel(R);if(R.pick)return '';
   <div class="stc-p">${pz?`<strong>${pz}</strong><small>起・每人每晚</small>`:'<small class="tbd">價格待補</small>'}</div>
   <div class="stc-m">${S.kind?`<span>${S.kind}</span>`:''}${S.rate?`<span>★ ${S.rate.replace(/（.*?）/,'')}</span>`:''}${S.walk?`<span>🚉 ${S.walk}</span>`:''}</div></button>`;}).join('')}<div class="stc-c more"><span><b>更多候選整理中</b><small>照片、評論、價格陸續補上</small></span></div></div></div>`;}
 /* ===== 行程裡的住宿小卡（變更（七十八））：代表照片＋基本資訊，點了跳到住宿頁的那一區 ===== */
+const DAY_HERO={}; // 每日頁標題照片：指定某天用哪張卡片的照片（沒指定就取當天第一個有照片、不是住宿的景點）
 const DAY_RG={1:'shinagawa',2:'shizuoka',3:'shizuoka',4:'atami',5:'atami',6:'shinagawa',7:'shinagawa'};
 function stayRgOfCard(k){const S=STAYS.find(x=>x.key===k);return S?S.rg:null;}
 function stayName(rg){const R=rgOf(rg);if(!R)return '';const S=rgSel(R);return R.pick?NAMES[S.key][0]:`${R.area}（挑選中）`;}
@@ -4919,11 +4977,21 @@ function deskInit(){
   }
   /* ===== 每日頁 R1（變更（七十七））：地圖在左鋪滿、時間軸靠右一欄；看行程時左側目錄自動收起，滑鼠移到最左邊才浮現 ===== */
   const DZ={},DKW={};
+  /* 每日頁右欄標題（變更（一百五十五），使用者選 P3）：代表照片橫幅（大字標題＋晴雨／天氣／今晚住膠囊）＋下方 D1–D8 膠囊直接換天 */
+  const STAYK=new Set(STAYS.map(x=>x.key));
+  function dayHero(d){const ks=[...(d.stops||[]).map(s=>s.card),...(d.cards||[])].filter(Boolean),im=k=>{const L=[].concat(IMG[k]||[]),S=STAYS.find(x=>x.key===k);return L[S&&S.hero||0]||L[0];};
+    const k=DAY_HERO[d.n]||ks.find(k=>!STAYK.has(k)&&im(k))||ks.find(k=>im(k));return k?im(k):'';}
+  function dkHead(d,old){const h=document.createElement('div');h.className='dk-hd';const hero=dayHero(d),rg=DAY_RG[d.n];
+    h.innerHTML=`<div class="dk-ban${hero?'':' noimg'}"${hero?` style="background-image:linear-gradient(180deg,rgba(30,20,12,.12),rgba(30,20,12,.82)),url('${hero}')"`:''}>
+      <div class="dk-btt"><small>DAY ${d.n}・${d.date}（${d.wd}）</small><h2>${d.title}</h2><p title="${d.sub.replace(/<[^>]+>/g,'').replace(/"/g,'&quot;')}">${d.sub}</p></div>
+      <div class="dk-bch"><span class="dk-rslot"></span><span class="dk-bp" data-wxs="${d.n}" title="2 月平年值（約）；出發前 16 天內自動換成即時預報">${wxPillTxt(d)}</span>${rg?`<button type="button" class="dk-bp dk-bst" data-stj="${rg}" title="今晚住 ${stayName(rg)}">🛏 今晚 ${stayName(rg)} ›</button>`:''}</div></div>
+      <nav class="dk-dp" aria-label="換天">${DAYS.map(x=>`<a href="#day${x.n}"${x.n===d.n?' class="on" aria-current="page"':''}>D${x.n}<small>${x.date}</small></a>`).join('')}</nav>`;
+    const rb=old.querySelector('[data-dkrain]');if(rb)h.querySelector('.dk-rslot').replaceWith(rb);return h;}
   DAYS.forEach(d=>{const sec=document.getElementById('day'+d.n);if(!sec)return;const wrap=sec.querySelector('.wrap'),head=sec.querySelector('.day-head'),body=sec.querySelector('.day-body'),tlw=body.children[1],cards=sec.querySelector('.cards'),pn=sec.querySelector('.dk-pn');
     const legend=sec.querySelector('.mapfoot');const lg=legend?[...legend.querySelectorAll('.lg')].map(e=>e.outerHTML).join(''):'';
     const lay=document.createElement('div');lay.className='dk-dayl';
     lay.innerHTML=`<div class="dk-map" data-day="${d.n}"><div class="dk-msvg"></div><div class="dk-leg">${lg}</div><div class="mm-zoom"><button data-mz="in" aria-label="放大">${ico('plus',18)}</button><button data-mz="out" aria-label="縮小"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-mz="reset" aria-label="還原" class="rs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div><div class="dk-fcard" hidden></div></div><aside class="dk-tl"></aside>`;
-    const col=lay.querySelector('.dk-tl');col.append(head,tlw);if(pn)col.append(pn);
+    const col=lay.querySelector('.dk-tl');col.append(dkHead(d,head),tlw);head.remove();if(pn)pn.remove();
     body.remove();if(cards)cards.classList.add('dk-old');wrap.prepend(lay);});
   function dkMapBuild(n){const d=DAYS[n-1],box=document.querySelector(`.dk-map[data-day="${n}"]`);if(!box)return;const Wd=box.clientWidth,Hd=box.clientHeight;if(!Wd||!Hd)return;
     const cfg=dayMapCfg(d,actStops(d));d._mcfg=cfg;const sv=box.querySelector('.dk-msvg');sv.innerHTML=buildMap(cfg,{W:Wd,H:Hd,aria:'第'+n+'天路線圖',pad:60});
