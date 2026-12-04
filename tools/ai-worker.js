@@ -12,7 +12,7 @@
 //
 // 這支程式直接用 fetch 呼叫 Claude API（沒有用官方 SDK），因為 Cloudflare 後台直接貼程式碼的方式不能安裝套件。
 
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-sonnet-5-5'; // 2026-12-04 從 Opus 5.5 改成 Sonnet 5.5（價格一半）
 const FS = 'https://firestore.googleapis.com/v1/projects/trip-tools-21847/databases/(default)/documents/trips/';
 const FB_KEY = 'AIzaSyBL1D01Tdjqd1_gjJtXFaJdEo0GsLgz-7M'; // 記帳工具的 Firebase 網頁金鑰（本來就公開在網站上）
 const TRIPS = new Set(['IzuAtami-trip']);
@@ -80,8 +80,8 @@ async function lookup(env, q) {
   const user = `店名或線索：${q.q || '（沒填）'}\nGoogle 地圖連結：${q.url || '（沒有）'}\n大概在：${q.area || '（不確定）'}\n旅行日期：2027 年 2 月（${q.when || '日期未定'}）`;
   const base = {
     model: MODEL, max_tokens: 16000, system: sys, fallbacks: 'default',
-    output_config: { effort: 'medium' },
-    tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 6 }, { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 4 }, SUBMIT],
+    output_config: { effort: 'low' },
+    tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 3 }, { type: 'web_fetch_20260209', name: 'web_fetch', max_uses: 2 }, SUBMIT],
     tool_choice: { type: 'auto' },
   };
   const messages = [{ role: 'user', content: user }];

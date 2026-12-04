@@ -2094,6 +2094,7 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **使用者要做**：Claude Console 建 API 金鑰（Max 方案每月附 API 額度，要先申請）並設每月花費上限 → Cloudflare 建 Worker 貼 `tools/ai-worker.js`、
   設 Secret、（建議）建 KV 綁成 `AIQ` → 把 Worker 網址填進 Firestore `trips/IzuAtami-trip` 的 `aiurl`（字串）。
 - **按鈕沒出現時**（2026-12-04）：面板最上面一律有一行，沒網址時寫原因（沒登入／主辦人還沒填 `aiurl`／網址格式不對）；`aiurl` 會去掉前後空白與引號、沒寫 `https://` 自動補；打開面板時若還沒讀到網址會重讀一次（登入後不用重新整理）。
+- **省錢設定**（2026-12-04，第一次實測一次約 US$0.51）：模型改 `claude-sonnet-5-5`（`fallbacks: "default"` 照留）、`effort: low`、搜尋最多 3 次、抓網頁最多 2 次，預估每次約 $0.15–0.25。改了 `tools/ai-worker.js` 要重新貼進 Cloudflare 才生效。
 - 驗證：scratchpad `ai/t.mjs`（Worker 17 項：pause_turn 續傳、提醒、fallbacks、非成員 403、來源不符 403、每人上限 429、refusal、空查詢、CORS 預檢）、
   `ai/site.js`（電腦＋手機各 11 項：按鈕、送出內容、只填空白、跳脫、壞連結、次數、429 訊息；沒設網址就沒按鈕）、`check.js` 通過。**實際 Claude 回應沒測**（這個環境沒有金鑰）。
 
