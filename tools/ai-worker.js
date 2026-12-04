@@ -1,21 +1,30 @@
-// 「用 Claude 查店家資料」的後端（Cloudflare Workers，貼進 Cloudflare 後台就能用，不需要安裝任何東西）。
-// 行程網站把店名／Google 地圖連結送過來，這裡確認對方是記帳工具裡這趟行程的成員，再呼叫 Claude API
-// （開網路搜尋）查營業時間、公休、價位、訂位、Tabelog 分數等，整理成表單欄位回傳。
+// 「查店家資料」的後端（Cloudflare Workers，貼進 Cloudflare 後台就能用，不需要安裝任何東西）。
+// 行程網站把店名／Google 地圖連結送過來，這裡確認對方是記帳工具裡這趟行程的成員，然後：
+//   1. 先用 Google Places API 查「事實」：店名、地址、座標、營業時間、公休、Google 評分、照片（準確）
+//   2. 再叫 Claude API（開網路搜尋）補 Google 沒有的：Tabelog 分數、最後點餐、招牌菜、怎麼訂位、中文介紹
+// 沒設 Google 金鑰、或這個月 Google 額度用完，就只用 Claude（準確度差一些）。
 //
 // Cloudflare 後台要設定的（Settings → Variables and Secrets）：
-//   ANTHROPIC_API_KEY  （類型選 Secret）Claude Console 建的 API 金鑰。不要寫進這個檔案、不要貼在對話裡。
-//   ALLOW_ORIGIN       （選填）預設 https://jerry940080.github.io
-//   DAILY_USER         （選填）每個人每天最多查幾次，預設 15
-//   DAILY_ALL          （選填）全部人加起來每天最多幾次，預設 60
-// 要讓上面兩個次數上限生效，還要建一個 KV 命名空間並綁定成 AIQ（Settings → Bindings → KV namespace）。
-// 沒綁 AIQ 就不限次數，只靠 Claude Console 的每月花費上限擋。
+//   ANTHROPIC_API_KEY   （類型選 Secret）Claude Console 建的 API 金鑰。不要寫進這個檔案、不要貼在對話裡。
+//   GOOGLE_PLACES_KEY   （類型選 Secret）Google Cloud 建的 API 金鑰（只開 Places API (New)）。
+//   ALLOW_ORIGIN        （選填）預設 https://jerry940080.github.io
+//   DAILY_USER          （選填）每個人每天最多查幾次，預設 15
+//   DAILY_ALL           （選填）全部人加起來每天最多幾次，預設 60
+//   MONTHLY_GOOGLE      （選填）Google 每個計價項目每月最多打幾次，預設 500（免費額度最少的是每月 1,000 次）
+// 一定要建一個 KV 命名空間並綁定成 AIQ（Settings → Bindings → KV namespace）：
+//   沒綁 AIQ 就不限 Claude 的次數，而且為了不超出 Google 免費額度，**沒綁 AIQ 就完全不呼叫 Google**。
 //
-// 這支程式直接用 fetch 呼叫 Claude API（沒有用官方 SDK），因為 Cloudflare 後台直接貼程式碼的方式不能安裝套件。
+// 這支程式直接用 fetch 呼叫 API（沒有用官方 SDK），因為 Cloudflare 後台直接貼程式碼的方式不能安裝套件。
 
 const MODEL = 'claude-sonnet-5-5'; // 2026-12-04 從 Opus 5.5 改成 Sonnet 5.5（價格一半）
 const FS = 'https://firestore.googleapis.com/v1/projects/trip-tools-21847/databases/(default)/documents/trips/';
 const FB_KEY = 'AIzaSyBL1D01Tdjqd1_gjJtXFaJdEo0GsLgz-7M'; // 記帳工具的 Firebase 網頁金鑰（本來就公開在網站上）
 const TRIPS = new Set(['IzuAtami-trip']);
+const GP = 'https://places.googleapis.com/v1/';
+// Place Details 要的欄位：有 rating／regularOpeningHours 這類欄位，整次就照最高級（Enterprise）計價
+const G_FIELDS = 'id,displayName,formattedAddress,location,rating,userRatingCount,regularOpeningHours,priceLevel,priceRange,'
+  + 'primaryTypeDisplayName,googleMapsUri,businessStatus,reservable,servesBreakfast,servesLunch,servesDinner,photos';
+const G_PHOTOS = 2; // 每家最多抓幾張照片（每張算一次 Place Photos）
 
 const SESS = {
   type: 'object', additionalProperties: false,
@@ -59,7 +68,136 @@ const SUBMIT = {
 };
 
 const json = (o, s, h) => new Response(JSON.stringify(o), { status: s || 200, headers: { 'Content-Type': 'application/json; charset=utf-8', ...h } });
-const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 日本日期
+const jst = () => new Date(Date.now() + 9 * 3600e3).toISOString();
+const today = () => jst().slice(0, 10); // 日本日期
+const month = () => jst().slice(0, 7);
+
+/* ---------- Google Places ---------- */
+
+// 每個計價項目各自一個月計數（ts＝文字搜尋、pd＝店家詳細資料、ph＝照片）。打之前先 +1，超過上限就不打。
+async function gTake(env, sku) {
+  if (!env.AIQ) return false;
+  const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = +env.MONTHLY_GOOGLE || 500;
+  if (n >= L) return false;
+  await env.AIQ.put(k, String(n + 1), { expirationTtl: 40 * 86400 });
+  return true;
+}
+async function gLeft(env) {
+  if (!env.AIQ) return null;
+  const L = +env.MONTHLY_GOOGLE || 500, n = +(await env.AIQ.get(`g:${month()}:pd`)) || 0;
+  return { used: n, max: L };
+}
+
+// 短網址展開、從 Google 地圖網址讀店名與座標
+async function gParseUrl(url) {
+  if (!/^https:\/\//.test(url || '')) return {};
+  let u = url;
+  for (let i = 0; i < 5 && /goo\.gl|g\.co\//.test(u); i++) {
+    const r = await fetch(u, { redirect: 'manual' }).catch(() => null);
+    const loc = r && r.headers.get('Location');
+    if (!loc) break;
+    u = new URL(loc, u).href;
+  }
+  try { const x = new URL(u); if (/consent\.google/.test(x.host) && x.searchParams.get('continue')) u = x.searchParams.get('continue'); } catch (e) { }
+  let name = '', lat = null, lng = null;
+  const m = u.match(/\/maps\/place\/([^/?#]+)/);
+  if (m) { try { name = decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (e) { name = m[1]; } }
+  let c = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || u.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+  if (!c) { try { const q = new URL(u).searchParams.get('q') || ''; c = q.match(/^(-?\d+\.\d+),\s*(-?\d+\.\d+)$/); if (!c && q && !name) name = q; } catch (e) { } }
+  if (c) { lat = +c[1]; lng = +c[2]; }
+  if (/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(name)) name = '';
+  return { name, lat, lng };
+}
+
+const hm = o => String(o.hour || 0).padStart(2, '0') + ':' + String(o.minute || 0).padStart(2, '0');
+const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
+// regularOpeningHours.periods → 公休星期、午晚營業時間
+function gHours(oh) {
+  const out = { closed: [], hours: '', lunch: '', dinner: '', note: '', meals: [] };
+  const P = (oh && oh.periods) || [];
+  if (!P.length) return out;
+  if (P.length === 1 && !P[0].close) { out.hours = '24 小時'; out.meals = ['早餐', '午餐', '晚餐']; return out; }
+  const day = [[], [], [], [], [], [], []];
+  for (const p of P) { if (!p.open || p.open.day == null) continue; day[p.open.day].push([hm(p.open), p.close ? hm(p.close) : '24:00']); }
+  day.forEach(a => a.sort((x, y) => mins(x[0]) - mins(y[0])));
+  out.closed = day.map((a, i) => a.length ? -1 : i).filter(i => i >= 0);
+  const cnt = {};
+  day.forEach(a => { if (a.length) { const k = a.map(s => s.join('–')).join('|'); cnt[k] = (cnt[k] || 0) + 1; } });
+  const keys = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  if (!keys.length) return out;
+  const segs = keys[0].split('|').map(s => s.split('–'));
+  for (const [a, b] of segs) {
+    const s = mins(a), e = b <= a ? mins(b) + 1440 : mins(b), txt = a + '–' + b;
+    if (segs.length === 1 && s < 15 * 60 && e >= 17 * 60) { out.hours = txt; if (s < 10 * 60) out.meals.push('早餐'); out.meals.push('午餐', '晚餐'); }
+    else if (s < 15 * 60) { out.lunch = out.lunch ? out.lunch + '、' + txt : txt; if (s < 10 * 60 && !out.meals.includes('早餐')) out.meals.push('早餐'); if (!out.meals.includes('午餐')) out.meals.push('午餐'); }
+    else { out.dinner = out.dinner ? out.dinner + '、' + txt : txt; if (!out.meals.includes('晚餐')) out.meals.push('晚餐'); }
+  }
+  if (keys.length > 1 && oh.weekdayDescriptions) out.note = '每天時間不一樣：' + oh.weekdayDescriptions.join('；');
+  return out;
+}
+const PRICE_LV = { PRICE_LEVEL_FREE: '免費', PRICE_LEVEL_INEXPENSIVE: '¥（便宜）', PRICE_LEVEL_MODERATE: '¥¥（中等）', PRICE_LEVEL_EXPENSIVE: '¥¥¥（偏貴）', PRICE_LEVEL_VERY_EXPENSIVE: '¥¥¥¥（很貴）' };
+function gPrice(pl) {
+  const pr = pl.priceRange, n = x => x && x.units != null ? Number(x.units).toLocaleString('en-US') : '';
+  if (pr && pr.startPrice) { const a = n(pr.startPrice), b = n(pr.endPrice); return '¥' + a + (b ? '–' + b : ' 以上'); }
+  return PRICE_LV[pl.priceLevel] || '';
+}
+function b64(buf) {
+  const u = new Uint8Array(buf); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function google(env, q) {
+  const key = env.GOOGLE_PLACES_KEY;
+  if (!key) return { skip: '沒有設定 Google 金鑰' };
+  if (!env.AIQ) return { skip: '沒有綁 KV（AIQ），為了不超出 Google 免費額度，先不查 Google' };
+  const pu = await gParseUrl(q.url);
+  const text = [pu.name || q.q, pu.name ? '' : q.area].filter(Boolean).join(' ');
+  if (!text) return { skip: '沒有店名可以查 Google' };
+  const H = { 'X-Goog-Api-Key': key, 'Content-Type': 'application/json' };
+  if (!await gTake(env, 'ts')) return { skip: '這個月 Google 額度用完了' };
+  const body = { textQuery: text, languageCode: 'ja', regionCode: 'JP', pageSize: 1 };
+  if (pu.lat != null) body.locationBias = { circle: { center: { latitude: pu.lat, longitude: pu.lng }, radius: 300 } };
+  const ts = await fetch(GP + 'places:searchText', { method: 'POST', headers: { ...H, 'X-Goog-FieldMask': 'places.id' }, body: JSON.stringify(body) });
+  const tj = await ts.json().catch(() => ({}));
+  if (!ts.ok) return { skip: 'Google 查詢失敗：' + ((tj.error && tj.error.message) || ts.status) };
+  const id = tj.places && tj.places[0] && tj.places[0].id;
+  if (!id) return { skip: 'Google 地圖上找不到這家店' };
+  if (!await gTake(env, 'pd')) return { skip: '這個月 Google 額度用完了' };
+  const pd = await fetch(GP + 'places/' + encodeURIComponent(id) + '?languageCode=ja&regionCode=JP', { headers: { ...H, 'X-Goog-FieldMask': G_FIELDS } });
+  const p = await pd.json().catch(() => ({}));
+  if (!pd.ok) return { skip: 'Google 查詢失敗：' + ((p.error && p.error.message) || pd.status) };
+  const h = gHours(p.regularOpeningHours);
+  const meals = [];
+  if (p.servesBreakfast) meals.push('早餐');
+  if (p.servesLunch) meals.push('午餐');
+  if (p.servesDinner) meals.push('晚餐');
+  const photos = [], photoBy = [];
+  for (const ph of (p.photos || []).slice(0, G_PHOTOS)) {
+    if (!await gTake(env, 'ph')) break;
+    const r = await fetch(GP + ph.name + '/media?maxWidthPx=560&maxHeightPx=560&key=' + encodeURIComponent(key)).catch(() => null);
+    if (!r || !r.ok) continue;
+    const ty = (r.headers.get('Content-Type') || '').split(';')[0];
+    if (!/^image\/(jpeg|png|webp)$/.test(ty)) continue;
+    const buf = await r.arrayBuffer();
+    if (buf.byteLength > 150 * 1024) continue;
+    photos.push('data:' + ty + ';base64,' + b64(buf));
+    (ph.authorAttributions || []).forEach(a => a.displayName && photoBy.push(a.displayName));
+  }
+  return {
+    found: true, id, closedForGood: p.businessStatus === 'CLOSED_PERMANENTLY',
+    name: (p.displayName && p.displayName.text) || '', address: p.formattedAddress || '',
+    lat: p.location ? p.location.latitude : null, lng: p.location ? p.location.longitude : null,
+    rating: typeof p.rating === 'number' ? p.rating : null, ratingCount: p.userRatingCount || 0,
+    type: (p.primaryTypeDisplayName && p.primaryTypeDisplayName.text) || '',
+    price: gPrice(p), mapsUrl: p.googleMapsUri || '', reservable: p.reservable,
+    hasHours: !!(p.regularOpeningHours && (p.regularOpeningHours.periods || []).length),
+    closed: h.closed, hours: h.hours, lunch: h.lunch, dinner: h.dinner, hoursNote: h.note,
+    meals: meals.length ? meals : h.meals, photos, photoBy: [...new Set(photoBy)],
+  };
+}
+
+/* ---------- Claude ---------- */
 
 async function claude(env, body) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -72,12 +210,19 @@ async function claude(env, body) {
   return j;
 }
 
-async function lookup(env, q) {
-  const sys = '你幫一群台灣旅客整理日本餐廳資料，給行程網站的「新增店家」表單用。用 web_search／web_fetch 查這家店的最新資訊'
+async function lookup(env, q, g) {
+  let sys = '你幫一群台灣旅客整理日本餐廳資料，給行程網站的「新增店家」表單用。用 web_search／web_fetch 查這家店的最新資訊'
     + '（Tabelog、Google 地圖、官網、Hot Pepper、Retty 都可以），然後一定要呼叫 submit_shop 回傳。'
     + '營業時間、公休要以最新、最可信的來源為準；來源互相矛盾或太舊就寫在 caveats。查不到的欄位留空，不要猜。'
     + '午晚營業時間不同的店，分別填 lunch、dinner；只有一段就填 hours。文字用繁體中文，店名與地址保留日文。';
-  const user = `店名或線索：${q.q || '（沒填）'}\nGoogle 地圖連結：${q.url || '（沒有）'}\n大概在：${q.area || '（不確定）'}\n旅行日期：2027 年 2 月（${q.when || '日期未定'}）`;
+  let user = `店名或線索：${q.q || '（沒填）'}\nGoogle 地圖連結：${q.url || '（沒有）'}\n大概在：${q.area || '（不確定）'}\n旅行日期：2027 年 2 月（${q.when || '日期未定'}）`;
+  if (g && g.found) {
+    sys += '使用者已經從 Google 地圖拿到這家店的店名、地址、座標、營業時間、公休、Google 評分，以那份資料為準，不要再查這些。'
+      + '你只要補：Tabelog 分數（tabelog）、最後點餐（lunch/dinner.last_order）、招牌菜（menu）、每人價位（price）、要不要訂與怎麼訂（reservation_kind、reservation_how）、'
+      + '繁體中文的料理類型（cuisine）與介紹（intro）、有沒有不定休（closed_irregular）。確認你查到的是同一家店（地址要對得上）。';
+    user += `\n\nGoogle 地圖資料：店名 ${g.name}／地址 ${g.address}／類型 ${g.type || '—'}／營業 ${g.hours || [g.lunch && '午 ' + g.lunch, g.dinner && '晚 ' + g.dinner].filter(Boolean).join('、') || '—'}`
+      + `／公休 ${g.closed.length ? g.closed.map(i => '日一二三四五六'[i]).join('、') : '無固定公休'}／Google ${g.rating ?? '—'}（${g.ratingCount} 則）`;
+  }
   const base = {
     model: MODEL, max_tokens: 16000, system: sys, fallbacks: 'default',
     output_config: { effort: 'low' },
@@ -101,6 +246,39 @@ async function lookup(env, q) {
   throw { status: 502, msg: 'Claude 沒有回傳結果，請再試一次' };
 }
 
+// Google 的事實蓋過 Claude 查到的同一欄
+const EMPTY_SESS = { hours: '', last_order: '', price: '', menu: '', reservation: '' };
+function merge(c, g) {
+  const s = c ? { ...c, lunch: { ...EMPTY_SESS, ...c.lunch }, dinner: { ...EMPTY_SESS, ...c.dinner } }
+    : { found: true, name: '', cuisine: '', address: '', lat: null, lng: null, meals: [], hours: '', closed: [], closed_irregular: false,
+      lunch: { ...EMPTY_SESS }, dinner: { ...EMPTY_SESS }, reservation_kind: '', reservation_how: '', price: '', google_rating: null, tabelog: null,
+      intro: '', caveats: '', sources: [] };
+  if (!g || !g.found) return s;
+  s.found = true;
+  if (g.name) s.name = g.name;
+  if (g.address) s.address = g.address;
+  if (g.lat != null) { s.lat = g.lat; s.lng = g.lng; }
+  if (g.rating != null) s.google_rating = g.rating;
+  if (g.hasHours) {
+    s.closed = g.closed; s.hours = g.hours;
+    s.lunch.hours = g.lunch; s.dinner.hours = g.dinner;
+  }
+  if (g.meals.length) s.meals = g.meals;
+  if (!s.price && g.price) s.price = g.price;
+  if (!s.cuisine && g.type) s.cuisine = g.type;
+  const cav = [];
+  if (g.closedForGood) cav.push('Google 地圖顯示這家店已經歇業');
+  if (!g.hasHours) cav.push('Google 地圖上沒有營業時間');
+  if (g.hoursNote) cav.push(g.hoursNote);
+  if (s.caveats) cav.push(s.caveats);
+  s.caveats = cav.join('。');
+  if (g.mapsUrl) s.sources = [g.mapsUrl, ...(s.sources || [])].slice(0, 5);
+  s.google_maps_url = g.mapsUrl;
+  s.photos = g.photos;
+  s.photo_by = g.photoBy;
+  return s;
+}
+
 async function bump(env, uid) {
   if (!env.AIQ) return null;
   const d = today(), ku = `u:${d}:${uid}`, ka = `a:${d}`;
@@ -119,9 +297,9 @@ export default {
     const allow = (env.ALLOW_ORIGIN || 'https://jerry940080.github.io').split(',').map(s => s.trim());
     const cors = allow.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
-    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「用 Claude 查店家資料」的後端，正常運作中' }, 200, cors);
+    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ }, 200, cors);
     if (!cors['Access-Control-Allow-Origin']) return json({ error: '不允許的來源' }, 403);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: '後端還沒設定 ANTHROPIC_API_KEY' }, 500, cors);
+    if (!env.ANTHROPIC_API_KEY && !env.GOOGLE_PLACES_KEY) return json({ error: '後端還沒設定金鑰' }, 500, cors);
     try {
       const tok = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
       const q = await req.json().catch(() => ({}));
@@ -136,8 +314,16 @@ export default {
       const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60) };
       if (!qq.q && !qq.url) throw { status: 400, msg: '要有店名或 Google 地圖連結' };
       const quota = await bump(env, uid);
-      const out = await lookup(env, qq);
-      return json({ ok: true, ...out, quota }, 200, cors);
+      let g = null;
+      try { g = await google(env, qq); } catch (e) { g = { skip: 'Google 查詢失敗' }; }
+      let c = null, cErr = '', usage = null, model = '';
+      if (env.ANTHROPIC_API_KEY) {
+        try { const out = await lookup(env, qq, g); c = out.shop; usage = out.usage; model = out.model; }
+        catch (e) { if (!(g && g.found)) throw e; cErr = e.msg || 'Claude 沒有回應'; }
+      }
+      if (!c && !(g && g.found)) throw { status: 502, msg: (g && g.skip) || '查不到這家店' };
+      const shop = merge(c, g);
+      return json({ ok: true, shop, usage, model, quota, google: g && g.found ? true : false, googleSkip: g && g.skip || '', claudeErr: cErr, gquota: await gLeft(env) }, 200, cors);
     } catch (e) {
       return json({ error: e.msg || String(e.message || e) }, e.status || 500, cors);
     }

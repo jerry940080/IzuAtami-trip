@@ -2098,6 +2098,23 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 驗證：scratchpad `ai/t.mjs`（Worker 17 項：pause_turn 續傳、提醒、fallbacks、非成員 403、來源不符 403、每人上限 429、refusal、空查詢、CORS 預檢）、
   `ai/site.js`（電腦＋手機各 11 項：按鈕、送出內容、只填空白、跳脫、壞連結、次數、429 訊息；沒設網址就沒按鈕）、`check.js` 通過。**實際 Claude 回應沒測**（這個環境沒有金鑰）。
 
+### 2026-12-04 變更（一百七十）：查店家資料改成「Google Places 查事實＋Claude 補其餘」
+使用者反映省錢設定後 Claude 查的資料很多填錯，選擇接 Google 官方 Places API，**每月上限 500 次**（不想超出免費額度）。
+- **Worker**（`tools/ai-worker.js`）：先 Google、再 Claude。
+  1. `maps.app.goo.gl` 短網址先展開（`redirect:'manual'` 追 Location），從網址讀店名與座標（`!3d…!4d…` 或 `@lat,lng`）。
+  2. Text Search (New) 只要 `places.id`（`pageSize:1`、有座標就 300 m `locationBias`）→ Place Details (New)（日文，欄位見 `G_FIELDS`：含評分、營業時間，所以照最高級計價）→ Place Photos 最多 2 張（長邊 560、>150 KB 丟掉、轉 data URL）。
+  3. `gHours`：`regularOpeningHours.periods` 取最多天相同的時段；一段跨午晚＝`hours`，15:00 前開始＝午餐、之後＝晚餐；沒營業的星期＝公休；每天不同時把 `weekdayDescriptions` 寫進注意事項。
+  4. Claude（仍是 Sonnet 5.5、effort low、搜尋 3／抓網頁 2）收到 Google 的店名、地址、營業時間，只補 Tabelog、L.O.、招牌菜、價位、訂位、中文料理類型與介紹、不定休。
+  5. `merge`：Google 的店名、地址、座標、營業時間、公休、Google 評分、餐別蓋過 Claude；Claude 失敗但 Google 有查到也照樣回傳（`claudeErr`）。
+- **上限**：KV `AIQ` 裡每個計價項目各一個月計數 `g:YYYY-MM:ts／pd／ph`（日本月份、TTL 40 天），**打之前先 +1，到 `MONTHLY_GOOGLE`（預設 500）就不打**；**沒綁 AIQ 就完全不呼叫 Google**。原本的每人每天／全部每天限制照舊。
+  KV 是最終一致，好幾個人同一秒查可能多算或少算一兩次，對 500 次的上限沒影響。Google 每月免費額度：最高級（Place Details 含評分、營業時間）約 1,000 次，照片另計（數字以官方價目表為準）。
+- **網站**（`rsAi`）：多填 Google 地圖連結（新增時）、照片（編輯面板還沒有照片才放，只收 `data:image/(webp|jpeg|png);base64,`）；結果框說明哪些欄位來自 Google、哪些來自 Claude、Google 本月用量、照片作者（Google 規定要標）。按鈕改名「🔍 自動查資料」。
+- **使用者要做**：Google Cloud 建專案、綁帳單、開 **Places API (New)**、建 API 金鑰並**限制只能用 Places API (New)**、設預算提醒；Cloudflare Worker 新增 Secret `GOOGLE_PLACES_KEY`、重新貼 `tools/ai-worker.js`。用瀏覽器打開 Worker 網址會顯示 `google:true`、`kv:true`。
+- Google 的使用條款不太允許長期存放他們的店家內容（地點 ID 可以）。這是私人家族行程，風險低，但存進記帳工具的營業時間、照片其實是從 Google 拿的。
+- 驗證：scratchpad `ai/g.mjs`（Worker 35 項：短網址展開與店名、只要 id 的文字搜尋、午晚拆段與公休、Google 蓋 Claude、照片 2 張與作者、三個計數、到上限不打 Google、沒 KV 不打、Claude 失敗仍回 Google、只有 Google 金鑰、全天／24 小時／每天不同、沒營業時間保留 Claude）、`ai/t2.mjs`（舊的 17 項改指向新檔）、
+  `ai/site2.js`（電腦＋手機：照片、連結、來源說明、額度）、`ai/site.js`、`check.js` 通過。**真的 Google、Claude 回應都沒測**（這個環境沒有金鑰）。
+  （先前 `ai/t.mjs` 測的是舊的複本 `w.mjs`，變更（一百六十九）的省錢設定其實沒被測到；這次改成直接拿 `tools/ai-worker.js` 複製出來測。）
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
