@@ -2079,6 +2079,23 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 同步：每日交通 Day 2／5／6、`DAYS[5].sub`、`RS_AREA['6|午餐']`、`RESTO` 的 `lv-bf1` 備註、待辦種子 `sx1`／`sx3`／`odo` 與 `BOOK_DT` 車次表。
   **已匯入資料庫的待辦（smart EX 2/11、2/15、踊子）要使用者在網站上改**。2/13 こだま仍是 14:25 前後（變更（一百六十七））。
 
+### 2026-12-04 變更（一百六十九）：新增店家可以「用 Claude 查資料」
+使用者嫌新增店家要自己找營業時間、評分。先做 Claude 這半邊（Google Places API 之後再決定）。
+- **後端** `tools/ai-worker.js`（Cloudflare Workers，貼進後台就能用，不用安裝套件，所以直接 `fetch` 呼叫 Claude API）：
+  收 `{trip,q,url,area,when}`＋記帳工具的登入憑證 → 用那個憑證讀 `trips/IzuAtami-trip`（Firestore 規則只讓成員讀）確認是成員 →
+  呼叫 `claude-opus-5-5`（`effort: medium`、`fallbacks: "default"`＋`server-side-fallback-2026-07-01`、`web_search_20260209` 6 次＋`web_fetch_20260209` 4 次、
+  自訂工具 `submit_shop`（`strict`，`tool_choice: auto`，這個模型不能強制呼叫工具））→ 處理 `pause_turn`（原樣送回）、沒呼叫工具時提醒一次、`refusal` 回 422。
+  只允許 `ALLOW_ORIGIN`（預設 `https://jerry940080.github.io`）。綁了 KV `AIQ` 才會限制次數：每人每天 `DAILY_USER`（預設 15）、全部每天 `DAILY_ALL`（預設 60），超過回 429。
+  **API 金鑰只放在 Cloudflare 的 Secret `ANTHROPIC_API_KEY`，不在 repo**。
+- **網站**：`rsPriLoad` 讀行程文件時多讀 `aiurl`（Worker 網址，`RSP.ai`）；有設才在新增／編輯餐廳面板最上面出現「🔍 用 Claude 查資料」。
+  `rsAi()` 送店名、Google 地圖連結、地區（`SHOP_RG` 或 `RS_AREA`）、日期餐別；回來**只填空白的欄位**（料理、營業時間、午晚五欄、公休、不定休、訂位、評分、介紹、位置），
+  填過的加黃底 `.aif`，結果框列出填了哪些、原本有填沒改的、注意事項、來源連結（只收 `https://`）、今天剩幾次。全部文字跳脫。
+- 順手修：`.rse .gp` 的 `display` 蓋過 `hidden`，新增面板一直有一顆空的綠色小膠囊，加 `.rse .gp[hidden]{display:none}`。
+- **使用者要做**：Claude Console 建 API 金鑰（Max 方案每月附 API 額度，要先申請）並設每月花費上限 → Cloudflare 建 Worker 貼 `tools/ai-worker.js`、
+  設 Secret、（建議）建 KV 綁成 `AIQ` → 把 Worker 網址填進 Firestore `trips/IzuAtami-trip` 的 `aiurl`（字串）。
+- 驗證：scratchpad `ai/t.mjs`（Worker 17 項：pause_turn 續傳、提醒、fallbacks、非成員 403、來源不符 403、每人上限 429、refusal、空查詢、CORS 預檢）、
+  `ai/site.js`（電腦＋手機各 11 項：按鈕、送出內容、只填空白、跳脫、壞連結、次數、429 訊息；沒設網址就沒按鈕）、`check.js` 通過。**實際 Claude 回應沒測**（這個環境沒有金鑰）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
