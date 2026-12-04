@@ -10,7 +10,8 @@
 //   ALLOW_ORIGIN        （選填）預設 https://jerry940080.github.io
 //   DAILY_USER          （選填）每個人每天最多查幾次，預設 15
 //   DAILY_ALL           （選填）全部人加起來每天最多幾次，預設 60
-//   MONTHLY_GOOGLE      （選填）Google 每個計價項目每月最多打幾次，預設 500（免費額度最少的是每月 1,000 次）
+//   MONTHLY_GOOGLE      （選填）Google 文字搜尋、店家詳細資料每月最多各打幾次，預設 500（免費額度最少的是每月 1,000 次）
+//   MONTHLY_PHOTOS      （選填）Google 照片每月最多抓幾張，預設 900（照片每月免費約 1,000 張，以官方價目表為準）
 // 一定要建一個 KV 命名空間並綁定成 AIQ（Settings → Bindings → KV namespace）：
 //   沒綁 AIQ 就不限 Claude 的次數，而且為了不超出 Google 免費額度，**沒綁 AIQ 就完全不呼叫 Google**。
 //
@@ -24,7 +25,9 @@ const GP = 'https://places.googleapis.com/v1/';
 // Place Details 要的欄位：有 rating／regularOpeningHours 這類欄位，整次就照最高級（Enterprise）計價
 const G_FIELDS = 'id,displayName,formattedAddress,location,rating,userRatingCount,regularOpeningHours,priceLevel,priceRange,'
   + 'primaryTypeDisplayName,googleMapsUri,businessStatus,reservable,servesBreakfast,servesLunch,servesDinner,photos';
-const G_PHOTOS = 2; // 每家最多抓幾張照片（每張算一次 Place Photos）
+const G_CAND = 10;  // 每家最多抓幾張候選照片（每張算一次 Place Photos；Google 一家最多給 10 張）
+// 候選照片由 Claude 看過分類後，挑成這個組合（照這個順序，第一張是封面）
+const PICK = [['food', 4], ['storefront', 1], ['interior', 1]];
 
 const SESS = {
   type: 'object', additionalProperties: false,
@@ -77,15 +80,16 @@ const month = () => jst().slice(0, 7);
 // 每個計價項目各自一個月計數（ts＝文字搜尋、pd＝店家詳細資料、ph＝照片）。打之前先 +1，超過上限就不打。
 async function gTake(env, sku) {
   if (!env.AIQ) return false;
-  const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = +env.MONTHLY_GOOGLE || 500;
+  const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = sku === 'ph' ? (+env.MONTHLY_PHOTOS || 900) : (+env.MONTHLY_GOOGLE || 500);
   if (n >= L) return false;
   await env.AIQ.put(k, String(n + 1), { expirationTtl: 40 * 86400 });
   return true;
 }
 async function gLeft(env) {
   if (!env.AIQ) return null;
-  const L = +env.MONTHLY_GOOGLE || 500, n = +(await env.AIQ.get(`g:${month()}:pd`)) || 0;
-  return { used: n, max: L };
+  const L = +env.MONTHLY_GOOGLE || 500, LP = +env.MONTHLY_PHOTOS || 900;
+  const [n, np] = await Promise.all([env.AIQ.get(`g:${month()}:pd`), env.AIQ.get(`g:${month()}:ph`)]).then(a => a.map(x => +x || 0));
+  return { used: n, max: L, photos: np, photosMax: LP };
 }
 
 // 短網址展開、從 Google 地圖網址讀店名與座標
@@ -173,16 +177,15 @@ async function google(env, q) {
   if (p.servesLunch) meals.push('午餐');
   if (p.servesDinner) meals.push('晚餐');
   const photos = [], photoBy = [];
-  for (const ph of (p.photos || []).slice(0, G_PHOTOS)) {
+  for (const ph of q.photos ? (p.photos || []).slice(0, G_CAND) : []) {
     if (!await gTake(env, 'ph')) break;
-    const r = await fetch(GP + ph.name + '/media?maxWidthPx=560&maxHeightPx=560&key=' + encodeURIComponent(key)).catch(() => null);
+    const r = await fetch(GP + ph.name + '/media?maxWidthPx=480&maxHeightPx=480&key=' + encodeURIComponent(key)).catch(() => null);
     if (!r || !r.ok) continue;
     const ty = (r.headers.get('Content-Type') || '').split(';')[0];
     if (!/^image\/(jpeg|png|webp)$/.test(ty)) continue;
     const buf = await r.arrayBuffer();
     if (buf.byteLength > 150 * 1024) continue;
-    photos.push('data:' + ty + ';base64,' + b64(buf));
-    (ph.authorAttributions || []).forEach(a => a.displayName && photoBy.push(a.displayName));
+    photos.push({ ty, d: b64(buf), by: (ph.authorAttributions || []).map(a => a.displayName).filter(Boolean) });
   }
   return {
     found: true, id, closedForGood: p.businessStatus === 'CLOSED_PERMANENTLY',
@@ -193,7 +196,7 @@ async function google(env, q) {
     price: gPrice(p), mapsUrl: p.googleMapsUri || '', reservable: p.reservable,
     hasHours: !!(p.regularOpeningHours && (p.regularOpeningHours.periods || []).length),
     closed: h.closed, hours: h.hours, lunch: h.lunch, dinner: h.dinner, hoursNote: h.note,
-    meals: meals.length ? meals : h.meals, photos, photoBy: [...new Set(photoBy)],
+    meals: meals.length ? meals : h.meals, photos, photoBy,
   };
 }
 
@@ -246,6 +249,54 @@ async function lookup(env, q, g) {
   throw { status: 502, msg: 'Claude 沒有回傳結果，請再試一次' };
 }
 
+// 讓 Claude 看候選照片、分類，再挑成 PICK 的組合
+const KINDS = ['food', 'storefront', 'interior', 'menu', 'other'];
+const SORT = {
+  name: 'sort_photos', strict: true,
+  description: '回傳每張照片的分類。',
+  input_schema: {
+    type: 'object', additionalProperties: false, required: ['photos'],
+    properties: { photos: { type: 'array', items: {
+      type: 'object', additionalProperties: false, required: ['i', 'kind', 'dish', 'signature', 'good'],
+      properties: {
+        i: { type: 'integer', description: '第幾張（從 0 開始）' },
+        kind: { type: 'string', enum: KINDS, description: 'food＝料理特寫、storefront＝從外面看的店門口／招牌、interior＝店內座位與環境、menu＝菜單、other＝其他（人像、模糊、和店無關）' },
+        dish: { type: 'string', description: 'food 才填：是什麼料理（繁體中文短詞），用來避免挑到同一道菜；其他留空' },
+        signature: { type: 'boolean', description: 'food 才可能是 true：這張拍的是這家店的招牌菜（參考店名、店家類型與提供的招牌菜）' },
+        good: { type: 'boolean', description: '照片清楚、主體明確、適合放在介紹裡' },
+      } } } },
+  },
+};
+async function sortPhotos(env, photos, name, hint) {
+  const content = [{ type: 'text', text: `這是日本餐廳「${name || ''}」在 Google 地圖上的 ${photos.length} 張照片，依序是第 0 到第 ${photos.length - 1} 張。`
+    + (hint ? `這家店的資料：${hint}。` : '') + '請逐張分類，並標出哪幾張是這家店的招牌菜，然後呼叫 sort_photos。' }];
+  photos.forEach((p, i) => content.push({ type: 'text', text: `第 ${i} 張：` }, { type: 'image', source: { type: 'base64', media_type: p.ty, data: p.d } }));
+  const res = await claude(env, { model: MODEL, max_tokens: 4000, fallbacks: 'default', output_config: { effort: 'low' }, tools: [SORT], tool_choice: { type: 'auto' }, messages: [{ role: 'user', content }] });
+  const call = (res.content || []).find(b => b.type === 'tool_use' && b.name === 'sort_photos');
+  return { list: call ? call.input.photos : null, usage: res.usage };
+}
+function pickPhotos(photos, list) {
+  const n = PICK.reduce((a, x) => a + x[1], 0);
+  const info = photos.map((p, i) => ({ i, kind: 'other', dish: '', sig: false, good: true }));
+  (list || []).forEach(x => { if (Number.isInteger(x.i) && info[x.i] && KINDS.includes(x.kind)) info[x.i] = { i: x.i, kind: x.kind, dish: String(x.dish || '').trim(), sig: x.kind === 'food' && x.signature === true, good: x.good !== false }; });
+  if (!list) return { idx: photos.map((p, i) => i).slice(0, n), kinds: null };
+  const used = new Set(), out = [], cnt = {};
+  for (const [kind, want] of PICK) {
+    const dishes = new Set();
+    // 招牌菜排最前面（第一張就是封面），再來是清楚的照片
+    const cands = info.filter(x => x.kind === kind).sort((a, b) => (b.sig && b.good) - (a.sig && a.good) || (b.good - a.good) || (b.sig - a.sig) || (a.i - b.i));
+    // 料理先挑不同的菜，不夠再挑重複的
+    for (const pass of [0, 1]) for (const x of cands) {
+      if ((cnt[kind] || 0) >= want || used.has(x.i)) continue;
+      if (kind === 'food' && pass === 0 && x.dish && dishes.has(x.dish)) continue;
+      used.add(x.i); dishes.add(x.dish); out.push(x.i); cnt[kind] = (cnt[kind] || 0) + 1;
+    }
+  }
+  // 某一類沒有照片：用剩下清楚的料理照補，再不夠就不補（不放菜單、無關的照片）
+  for (const x of info) { if (out.length >= n) break; if (!used.has(x.i) && x.kind === 'food' && x.good) { used.add(x.i); out.push(x.i); cnt.food = (cnt.food || 0) + 1; } }
+  return { idx: out, kinds: cnt };
+}
+
 // Google 的事實蓋過 Claude 查到的同一欄
 const EMPTY_SESS = { hours: '', last_order: '', price: '', menu: '', reservation: '' };
 function merge(c, g) {
@@ -274,8 +325,9 @@ function merge(c, g) {
   s.caveats = cav.join('。');
   if (g.mapsUrl) s.sources = [g.mapsUrl, ...(s.sources || [])].slice(0, 5);
   s.google_maps_url = g.mapsUrl;
-  s.photos = g.photos;
-  s.photo_by = g.photoBy;
+  s.photos = g.photos || [];
+  s.photo_by = g.photoBy || [];
+  s.photo_kinds = g.photoKinds || null;
   return s;
 }
 
@@ -311,15 +363,26 @@ export default {
       let uid = 'x';
       try { uid = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || 'x'; } catch (e) { }
       const clip = (s, n) => String(s || '').slice(0, n);
-      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60) };
+      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false };
       if (!qq.q && !qq.url) throw { status: 400, msg: '要有店名或 Google 地圖連結' };
       const quota = await bump(env, uid);
       let g = null;
       try { g = await google(env, qq); } catch (e) { g = { skip: 'Google 查詢失敗' }; }
       let c = null, cErr = '', usage = null, model = '';
-      if (env.ANTHROPIC_API_KEY) {
-        try { const out = await lookup(env, qq, g); c = out.shop; usage = out.usage; model = out.model; }
-        catch (e) { if (!(g && g.found)) throw e; cErr = e.msg || 'Claude 沒有回應'; }
+      const cand = g && g.found ? g.photos : [];
+      const lk = env.ANTHROPIC_API_KEY ? await lookup(env, qq, g).then(v => ({ v }), e => ({ e })) : null;
+      // 照片分類放在查店家資料之後，才能把查到的招牌菜告訴 Claude（封面要用招牌菜）
+      const sh = lk && lk.v ? lk.v.shop : null;
+      const hint = [g && g.type && '類型 ' + g.type, sh && sh.cuisine && '料理 ' + sh.cuisine, sh && [sh.lunch && sh.lunch.menu, sh.dinner && sh.dinner.menu].filter(Boolean).join('、') && '招牌菜 ' + [sh.lunch.menu, sh.dinner.menu].filter(Boolean).join('、')].filter(Boolean).join('／');
+      const so = env.ANTHROPIC_API_KEY && cand.length > 1 ? await sortPhotos(env, cand, g.name, hint).catch(() => null) : null;
+      if (lk && lk.v) { c = lk.v.shop; usage = lk.v.usage; model = lk.v.model; }
+      else if (lk && lk.e) { if (!(g && g.found)) throw lk.e; cErr = lk.e.msg || 'Claude 沒有回應'; }
+      if (cand.length) {
+        const pk = pickPhotos(cand, so && so.list);
+        g.photos = pk.idx.map(i => 'data:' + cand[i].ty + ';base64,' + cand[i].d);
+        g.photoBy = [...new Set(pk.idx.flatMap(i => cand[i].by))];
+        g.photoKinds = pk.kinds;
+        if (usage && so && so.usage) { usage.input_tokens += so.usage.input_tokens || 0; usage.output_tokens += so.usage.output_tokens || 0; }
       }
       if (!c && !(g && g.found)) throw { status: 502, msg: (g && g.skip) || '查不到這家店' };
       const shop = merge(c, g);

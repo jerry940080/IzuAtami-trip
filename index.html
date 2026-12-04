@@ -846,7 +846,7 @@ html.rsdrag .rs-wk td{cursor:copy}html.rsdrag .rs-wk td.x{border-style:dashed}.r
 /* 編輯面板（電腦右側滑出、手機底部） */
 .rse{background:rgba(28,22,16,.28);justify-content:flex-end;padding:0}.rse .rsd-box{width:min(460px,100%);height:100%;max-height:100%;border-radius:22px 0 0 22px;padding:20px 22px;animation:rseIn .22s ease}@keyframes rseIn{from{transform:translateX(40px);opacity:0}}
 html.app .rse .rsd-box{height:auto;max-height:92%;border-radius:22px 22px 0 0;animation:none}
-.rse .aib{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}.rse .aib button{flex:none;font:700 13px var(--font-body);border:0;border-radius:99px;padding:8px 14px;background:#5b4a8b;color:#fff;cursor:pointer}.rse .aib button:disabled{opacity:.6;cursor:wait}.rse .aib small{color:var(--color-neutral-500,#8a7d6b);font-size:11.5px;line-height:1.4}.rse .aip{display:block}.rse .gp[hidden]{display:none}html.app .rse .aib{flex-wrap:wrap}.rse .aip a{color:#5b4a8b;font-weight:700;margin-right:4px}.rse .aib.off small{color:#8a7a66}.rse .aif{background:#fff8dc!important;border-color:#e2bf55!important}.rse .ch button.aif:not(.on){background:var(--color-surface,#f1e6d4)!important}
+.rse .aid{margin-top:4px}.rse .aid summary{cursor:pointer;font-size:12.5px;color:#6b5d4f}.rse .aid[open] summary{margin-bottom:4px}.rse .aib{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}.rse .aib button{flex:none;font:700 13px var(--font-body);border:0;border-radius:99px;padding:8px 14px;background:#5b4a8b;color:#fff;cursor:pointer}.rse .aib button:disabled{opacity:.6;cursor:wait}.rse .aib small{color:var(--color-neutral-500,#8a7d6b);font-size:11.5px;line-height:1.4}.rse .aip{display:block}.rse .gp[hidden]{display:none}html.app .rse .aib{flex-wrap:wrap}.rse .aip a{color:#5b4a8b;font-weight:700;margin-right:4px}.rse .aib.off small{color:#8a7a66}.rse .aif{background:#fff8dc!important;border-color:#e2bf55!important}.rse .ch button.aif:not(.on){background:var(--color-surface,#f1e6d4)!important}
 .rse h3{margin:0 40px 12px 0}.rse label{display:block;font:700 12px var(--font-body);color:var(--color-neutral-600,#6b5d4f);margin:0 0 4px}.rse .f{margin-bottom:11px}.rse .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rse input,.rse textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--rule,#e2d3bb);border-radius:10px;padding:8px 10px;background:#fffdf9;color:inherit}.rse textarea{min-height:64px;resize:vertical}
 .rse .ch{display:flex;flex-wrap:wrap;gap:5px}.rse .ch button{font:700 12.5px var(--font-body);border:0;border-radius:99px;padding:5px 11px;background:var(--color-surface,#f1e6d4);color:inherit;cursor:pointer}.rse .ch button.on{background:#c67139;color:#fff}.rse .ch+.ch{margin-top:6px}
@@ -3647,10 +3647,11 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
 async function rsAi(el,b){const q=el.querySelector('#rseN').value.trim(),gi=el.querySelector('#rseG'),url=gi?gi.value.trim():'',box=el.querySelector('#rseAi');
   const e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(!q&&!url)return rsToast('先填店名或貼 Google 地圖連結');
+  const wantPh=!RSE.phs.length||confirm(`這家已經有 ${RSE.phs.length} 張照片。要順便從 Google 地圖重抓照片（料理 4、店面 1、店內 1）取代嗎？\n按「取消」＝照片不動，只查其他資料。`);
   const R=shopRG(RSE.sr||shopRegLL(RSE.ll)),ar=RSE.d?rsArea(RSE.d,RSE.m):null,area=R?R.n:ar?ar[1]:'';
   b.disabled=true;const bt=b.textContent;b.textContent='查詢中…（約 20–60 秒）';box.hidden=false;box.className='gp aip';box.innerHTML='正在查 Google 地圖與網路上的資料，可以先填別的欄位';
   try{const tok=await ttToken();if(!tok)throw{m:'要先登入記帳'};
-    const res=await fetch(RSP.ai,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({trip:TT.trip,q,url,area,when:RSE.d?rsDayLab(RSE.d)+(RSE.m||''):''})});
+    const res=await fetch(RSP.ai,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({trip:TT.trip,q,url,area,when:RSE.d?rsDayLab(RSE.d)+(RSE.m||''):'',photos:wantPh})});
     const j=await res.json().catch(()=>({}));if(!res.ok||!j.shop)throw{m:j.error||'查詢失敗（'+res.status+'）'};
     const S=j.shop,filled=[],kept=[];
     const put=(k,v,lab)=>{const i=el.querySelector('#rse'+k);v=v==null?'':String(v).trim();if(!i||!v)return;if(i.value.trim()){if(i.value.trim()!==v)kept.push(lab);return;}i.value=v;i.classList.add('aif');filled.push(lab);};
@@ -3668,18 +3669,24 @@ async function rsAi(el,b){const q=el.querySelector('#rseN').value.trim(),gi=el.q
     if(!RSE.ll&&typeof S.lat==='number'&&typeof S.lng==='number'&&Math.abs(S.lat-36)<10&&Math.abs(S.lng-138)<10){RSE.ll=[+S.lat.toFixed(5),+S.lng.toFixed(5)];filled.push('位置');rsEdSr();}
     if(S.google_maps_url&&/^https:\/\//.test(S.google_maps_url))put('G',S.google_maps_url,'Google 地圖連結');
     const gph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000);
-    if(gph.length&&!RSE.phs.length){RSE.phs=gph.slice(0,6);rsEdPh();filled.push('照片');}
+    if(gph.length&&wantPh){RSE.phs=await Promise.all(gph.slice(0,6).map(u=>rsShrink(u)));rsEdPh();filled.push('照片');}
+    const pk=S.photo_kinds,phTxt=filled.includes('照片')?`照片 ${RSE.phs.length} 張`+(pk?'（'+[['food','料理'],['storefront','店面'],['interior','店內']].filter(x=>pk[x[0]]).map(x=>x[1]+' '+pk[x[0]]).join('、')+'）':''):'';
     RSE.dirty=1;const src=(S.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,5);
     box.className='gp aip'+(S.found?'':' w');
-    box.innerHTML=(S.found?`<b>✓ 查完了</b>，填了 ${filled.length} 欄${filled.length?'：'+e(filled.join('、')):''}`:'<b>⚠ 不確定有沒有找對店</b>，請自己核對')
-      +(j.google?'<br>📍 店名、地址、營業時間、公休、Google 評分來自 Google 地圖；Tabelog、最後點餐、介紹來自 Claude 網路搜尋':j.googleSkip?`<br>Google 地圖這次沒查（${e(j.googleSkip)}），全部是 Claude 網路搜尋，準確度差一些`:'')
+    box.innerHTML=(S.found?`<b>✓ 查完了</b>，填了 ${filled.length} 欄${phTxt?'・'+e(phTxt):''}，黃色的是新填的`:'<b>⚠ 不確定有沒有找對店</b>，請自己核對')
+      +'<details class="aid"><summary>看查詢細節</summary>'+(filled.length?'填了：'+e(filled.join('、')):'')+(j.google?'<br>📍 店名、地址、營業時間、公休、Google 評分來自 Google 地圖；Tabelog、最後點餐、介紹來自 Claude 網路搜尋':j.googleSkip?`<br>Google 地圖這次沒查（${e(j.googleSkip)}），全部是 Claude 網路搜尋，準確度差一些`:'')
       +(j.claudeErr?`<br>Claude 這次沒回應（${e(j.claudeErr)}），只有 Google 地圖的資料`:'')
       +((S.photo_by||[]).length&&filled.includes('照片')?`<br><small>照片：Google 地圖（${e(S.photo_by.slice(0,3).join('、'))}）</small>`:'')
       +(kept.length?`<br>原本有填的沒改：${e(kept.join('、'))}`:'')+(S.caveats?`<br>⚠ ${e(S.caveats)}`:'')
       +(src.length?`<br>來源：${src.map((u,i)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${i+1}</a>`).join(' ')}`:'')
-      +`<br><small>網路上查到的資料可能過時，存之前看一下黃色的欄位${j.quota?`・你今天還能查 ${Math.max(0,j.quota.userMax-j.quota.user)} 次`:''}${j.gquota?`・Google 本月 ${j.gquota.used}/${j.gquota.max}`:''}</small>`;}
+      +`<br><small>網路上查到的資料可能過時，存之前看一下黃色的欄位${j.quota?`・你今天還能查 ${Math.max(0,j.quota.userMax-j.quota.user)} 次`:''}${j.gquota?`・Google 本月 ${j.gquota.used}/${j.gquota.max}`+(j.gquota.photosMax?`、照片 ${j.gquota.photos}/${j.gquota.photosMax} 張`:''):''}</small></details>`;}
   catch(err){box.className='gp aip w';box.innerHTML='查不到：'+e(err&&err.m||'網路錯誤，請稍後再試');}
   b.disabled=false;b.textContent=bt;}
+// Google 照片重新壓成 WebP（長邊 640 以內、每張約 100 KB 以內），6 張加起來才不會超過 Firestore 一份文件 1 MB 的上限
+async function rsShrink(u){try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
+  const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  let q=.8,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
+  while(d.length>100*1024*4/3&&q>.35){q-=.1;d=cv.toDataURL(ty,q);}return d.length<u.length?d:u;}catch(e){return u;}}
 function rsEdSr(){const p=document.getElementById('rseSrH');if(!p)return;const k=RSE.sr||shopRegLL(RSE.ll),R=shopRG(k);p.textContent=RSE.sr?'':R?`看位置是「${R.n}」`:'沒有位置：貼 Google 地圖完整連結會自動判斷，或直接選一區';}
 function rsEdArea(){const p=document.getElementById('rseAr');if(!p)return;const ar=RSE.d?rsArea(RSE.d,RSE.m):null;p.hidden=!ar;p.innerHTML=ar?`📍 ${rsDayLab(RSE.d)}${RSE.m}大約在 <b>${ar[1]}</b>，推薦這一帶的店`:'';}
 function rsEdPh(){const b=document.getElementById('rsePh');if(!b)return;

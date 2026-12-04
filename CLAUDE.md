@@ -2115,6 +2115,16 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   `ai/site2.js`（電腦＋手機：照片、連結、來源說明、額度）、`ai/site.js`、`check.js` 通過。**真的 Google、Claude 回應都沒測**（這個環境沒有金鑰）。
   （先前 `ai/t.mjs` 測的是舊的複本 `w.mjs`，變更（一百六十九）的省錢設定其實沒被測到；這次改成直接拿 `tools/ai-worker.js` 複製出來測。）
 
+### 2026-12-04 變更（一百七十一）：查詢結果收成一行、照片改成「料理 4・店面 1・店內 1」
+使用者：查完的結果框太長，點開面板看到一堆東西；照片一次兩張太少，而且想指定內容。
+- **結果框**：只剩一行「✓ 查完了，填了 N 欄・照片 6 張（料理 4、店面 1、店內 1），黃色的是新填的」，其餘（填了哪些、資料來源、照片作者、沒改的欄位、注意事項、來源連結、額度）收進 `<details class="aid">`「看查詢細節」。
+- **照片**（`tools/ai-worker.js`）：Place Details 給的照片最多抓 10 張候選（`G_CAND`，長邊 480），交給 Claude 看圖分類（`sortPhotos`，自訂工具 `sort_photos`：food／storefront／interior／menu／other＋菜名＋清不清楚），
+  `pickPhotos` 照 `PICK`＝料理 4（先挑不同的菜）→ 店面 1 → 店內 1 排好；**封面（第一張）是招牌菜**：分類放在查店家資料之後，把店家類型、料理、查到的招牌菜（`lunch/dinner.menu`）告訴 Claude，它標 `signature` 的照片排第一（使用者要求）；某一類沒有就用剩下清楚的料理照補，不放菜單和無關的照片。分類失敗就照 Google 的順序取前 6 張。
+  照片另外一個每月上限 **`MONTHLY_PHOTOS`（預設 900 張）**，和文字搜尋、店家詳細資料的 500 次分開算。每查一家最多用 10 張，所以照片大約夠查 90 家／月。分類多花約 3,000 個輸入 token（約 US$0.006）。
+- **網站**（`rsAi`）：那家店已經有照片時先問要不要重抓（取消＝照片不動，送 `photos:false`，Worker 就不抓照片）；抓回來的照片用 `rsShrink` 重新壓成 WebP（長邊 640、每張 100 KB 以內），6 張加起來不會超過 Firestore 一份文件 1 MB。
+- **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare；Google Cloud 配額的 GetPhotoMediaRequest per day 從 60 改成 **300**（一天 30 家 × 10 張）。
+- 驗證：scratchpad `ai/p.mjs`（Worker 14 項：10 張候選、480px、招牌菜當封面、分類時帶招牌菜提示、挑出 4 道不同的菜＋店面＋店內、作者只列挑中的、photos:false 不抓、分類失敗取前 6、照片上限 900）、`ai/g.mjs`、`ai/t2.mjs`、`ai/ph.js`（網站：不問直接抓、壓成 WebP、一行摘要與收起的細節、有照片先問、取消不抓、確定取代）、`ai/site.js`、`ai/site2.js`、`check.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
