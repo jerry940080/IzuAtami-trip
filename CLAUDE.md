@@ -2093,6 +2093,7 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 順手修：`.rse .gp` 的 `display` 蓋過 `hidden`，新增面板一直有一顆空的綠色小膠囊，加 `.rse .gp[hidden]{display:none}`。
 - **使用者要做**：Claude Console 建 API 金鑰（Max 方案每月附 API 額度，要先申請）並設每月花費上限 → Cloudflare 建 Worker 貼 `tools/ai-worker.js`、
   設 Secret、（建議）建 KV 綁成 `AIQ` → 把 Worker 網址填進 Firestore `trips/IzuAtami-trip` 的 `aiurl`（字串）。
+- **按鈕沒出現時**（2026-12-04）：面板最上面一律有一行，沒網址時寫原因（沒登入／主辦人還沒填 `aiurl`／網址格式不對）；`aiurl` 會去掉前後空白與引號、沒寫 `https://` 自動補；打開面板時若還沒讀到網址會重讀一次（登入後不用重新整理）。
 - 驗證：scratchpad `ai/t.mjs`（Worker 17 項：pause_turn 續傳、提醒、fallbacks、非成員 403、來源不符 403、每人上限 429、refusal、空查詢、CORS 預檢）、
   `ai/site.js`（電腦＋手機各 11 項：按鈕、送出內容、只填空白、跳脫、壞連結、次數、429 訊息；沒設網址就沒按鈕）、`check.js` 通過。**實際 Claude 回應沒測**（這個環境沒有金鑰）。
 

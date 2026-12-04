@@ -846,7 +846,7 @@ html.rsdrag .rs-wk td{cursor:copy}html.rsdrag .rs-wk td.x{border-style:dashed}.r
 /* 編輯面板（電腦右側滑出、手機底部） */
 .rse{background:rgba(28,22,16,.28);justify-content:flex-end;padding:0}.rse .rsd-box{width:min(460px,100%);height:100%;max-height:100%;border-radius:22px 0 0 22px;padding:20px 22px;animation:rseIn .22s ease}@keyframes rseIn{from{transform:translateX(40px);opacity:0}}
 html.app .rse .rsd-box{height:auto;max-height:92%;border-radius:22px 22px 0 0;animation:none}
-.rse .aib{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}.rse .aib button{flex:none;font:700 13px var(--font-body);border:0;border-radius:99px;padding:8px 14px;background:#5b4a8b;color:#fff;cursor:pointer}.rse .aib button:disabled{opacity:.6;cursor:wait}.rse .aib small{color:var(--color-neutral-500,#8a7d6b);font-size:11.5px;line-height:1.4}.rse .aip{display:block}.rse .gp[hidden]{display:none}html.app .rse .aib{flex-wrap:wrap}.rse .aip a{color:#5b4a8b;font-weight:700;margin-right:4px}.rse .aif{background:#fff8dc!important;border-color:#e2bf55!important}.rse .ch button.aif:not(.on){background:var(--color-surface,#f1e6d4)!important}
+.rse .aib{display:flex;align-items:center;gap:10px;margin:-2px 0 10px}.rse .aib button{flex:none;font:700 13px var(--font-body);border:0;border-radius:99px;padding:8px 14px;background:#5b4a8b;color:#fff;cursor:pointer}.rse .aib button:disabled{opacity:.6;cursor:wait}.rse .aib small{color:var(--color-neutral-500,#8a7d6b);font-size:11.5px;line-height:1.4}.rse .aip{display:block}.rse .gp[hidden]{display:none}html.app .rse .aib{flex-wrap:wrap}.rse .aip a{color:#5b4a8b;font-weight:700;margin-right:4px}.rse .aib.off small{color:#8a7a66}.rse .aif{background:#fff8dc!important;border-color:#e2bf55!important}.rse .ch button.aif:not(.on){background:var(--color-surface,#f1e6d4)!important}
 .rse h3{margin:0 40px 12px 0}.rse label{display:block;font:700 12px var(--font-body);color:var(--color-neutral-600,#6b5d4f);margin:0 0 4px}.rse .f{margin-bottom:11px}.rse .r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rse input,.rse textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;border:1px solid var(--rule,#e2d3bb);border-radius:10px;padding:8px 10px;background:#fffdf9;color:inherit}.rse textarea{min-height:64px;resize:vertical}
 .rse .ch{display:flex;flex-wrap:wrap;gap:5px}.rse .ch button{font:700 12.5px var(--font-body);border:0;border-radius:99px;padding:5px 11px;background:var(--color-surface,#f1e6d4);color:inherit;cursor:pointer}.rse .ch button.on{background:#c67139;color:#fff}.rse .ch+.ch{margin-top:6px}
@@ -3460,8 +3460,12 @@ async function rsPriLoad(){if(RSP.st==='loading')return;RSP.st='loading';
     const res=await fetch(TT.db+'trips/'+TT.trip+'?key='+TT.key+'&mask.fieldPaths=rpri&mask.fieldPaths=owner&mask.fieldPaths=coowners&mask.fieldPaths=aiurl',{headers:{Authorization:'Bearer '+tok}});if(!res.ok)throw 0;
     const j=await res.json(),f=(((j.fields||{}).rpri||{}).mapValue||{}).fields||{},map={};for(const k in f)if(f[k].stringValue)map[k]=f[k].stringValue;
     let uid='';try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(e){}
-    RSP.map=map;RSP.can=true;RSP.uid=uid;{const a=(((j.fields||{}).aiurl||{}).stringValue)||'';RSP.ai=/^https:\/\/[^\s"<>]+$/.test(a)?a:'';}RSP.own=ttAdmin(j,uid);RSP.st='ok';lsSet('izu-rpri',map);}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';}
+    RSP.map=map;RSP.can=true;RSP.uid=uid;{const a=(((j.fields||{}).aiurl||{}).stringValue)||'';RSP.ai=rsAiUrl(a);RSP.aiRaw=a;}RSP.own=ttAdmin(j,uid);RSP.st='ok';lsSet('izu-rpri',map);}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';}
   RSP.t=Date.now();rsRefresh();}
+function rsAiUrl(a){a=String(a||'').trim().replace(/^["'\s]+|["'\s]+$/g,'');if(a&&!/^https?:\/\//i.test(a))a='https://'+a;return /^https:\/\/[^\s"<>]+$/.test(a)?a:'';}
+function rsAiBox(){if(RSP.ai)return `<div class="aib"><button type="button" data-rseai>🔍 用 Claude 查資料</button><small>先填店名（或貼 Google 地圖連結），按一下自動查營業時間、公休、價位、訂位、Tabelog…，約 30–90 秒，只會填空白的欄位</small></div><div class="gp aip" id="rseAi" hidden></div>`;
+  const why=RSP.st==='loading'?'讀取登入狀態中…':RSP.st!=='ok'?'登入記帳後才能用「🔍 用 Claude 查資料」':RSP.aiRaw?'「aiurl」的網址格式不對（要是 https:// 開頭的 Worker 網址）':'主辦人還沒在 Firebase 的行程文件填「aiurl」（Worker 網址），所以還不能用 Claude 查資料';
+  return `<div class="aib off"><small>🔍 ${why}</small></div>`;}
 async function rsPriSet(dn,m,id){const k=rsKey(dn,m),was=RSP.map[k],nv=was===id?'':id;
   if(nv)RSP.map[k]=nv;else delete RSP.map[k];rsRefresh();
   try{const tok=await ttToken();if(!tok)throw 0;
@@ -3601,7 +3605,7 @@ function rsGParse(txt){const o={},u=(txt||'').match(/https?:\/\/\S+/);if(u)o.url
 async function rsAddOpen(v){if(!RSP.can){rsToast('要先登入記帳才能推薦，帶你去登入');setTimeout(()=>{location.hash='#acct';},900);return;}
   if(/^shop:/.test(v||'')){const [k,mm]=v.slice(5).split('|');rsEdit('',{d:0,m:RS_MEALS.includes(mm)?mm:'晚餐',sr:SHOP_RG.some(x=>x.k===k)?k:'',shop:1,ms:RS_MEALS.includes(mm)?[mm]:[]});return;}
   const [dn,m]=String(v||'').split('|');rsEdit('',{d:+dn||APP.rday||0,m:RS_MEALS.includes(m)?m:(APP.rmeal||'晚餐')});}
-function rsEdit(id,add){if(!add){const x=rsFind(id);if(x&&x.base)id=x.base;}const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null,hr:'',cl:[],ci:false,rk:'',rv:'',ms:(add.ms||[]).slice(),sr:add.sr||''}:rsFind(id);if(!r||(!add&&!r.doc))return;
+function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{const w=document.getElementById('rseAiW');if(w)w.innerHTML=rsAiBox();});}if(!add){const x=rsFind(id);if(x&&x.base)id=x.base;}const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null,hr:'',cl:[],ci:false,rk:'',rv:'',ms:(add.ms||[]).slice(),sr:add.sr||''}:rsFind(id);if(!r||(!add&&!r.doc))return;
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let el=document.getElementById('rsEd');if(!el){el=document.createElement('div');el.id='rsEd';el.className='rsd rse';el.hidden=true;document.body.appendChild(el);
     el.addEventListener('click',rsEdClick);el.addEventListener('input',()=>{RSE.dirty=1;});
@@ -3611,7 +3615,7 @@ function rsEdit(id,add){if(!add){const x=rsFind(id);if(x&&x.base)id=x.base;}cons
   const inp=(k,lab,v,ph)=>`<div class="f"><label for="rse${k}">${lab}</label><input id="rse${k}" value="${esc(v)}"${ph?` placeholder="${ph}"`:''}></div>`;
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${add?'推薦一家餐廳':'編輯 '+esc(r.n)}"><button class="rsd-x" data-rsex aria-label="關閉">×</button>
     <h3>${add?(add.shop?'新增店家':r.d?`推薦一家到 ${rsDayLab(r.d)}${r.m}`:'推薦一家餐廳'):'編輯：'+esc(r.n)}</h3>
-    ${RSP.ai?`<div class="aib"><button type="button" data-rseai>🔍 用 Claude 查資料</button><small>先填店名（或貼 Google 地圖連結），按一下自動查營業時間、公休、價位、訂位、Tabelog…，約 30–90 秒，只會填空白的欄位</small></div><div class="gp aip" id="rseAi" hidden></div>`:''}
+    <div id="rseAiW">${rsAiBox()}</div>
     ${add?`<p class="rs-area" id="rseAr"></p>${inp('G','Google 地圖連結',r.g,'在 Google 地圖按「分享」→ 複製連結，貼在這裡')}<div class="gp" id="rseGp" hidden></div>`:''}
     <div class="r2">${inp('N','店名',r.n)}${inp('C','料理',r.c,'例：海鮮丼・金目鯛')}</div>
     <div class="f"><label>地區</label><div class="ch" data-g="sr">${SHOP_RG.map(x=>`<button data-v="${x.k}" class="${r.sr===x.k?'on':''}">${x.n}</button>`).join('')}<button data-v="" class="${r.sr?'':'on'}">自動（看位置）</button></div><small class="rse-h" id="rseSrH"></small></div>
