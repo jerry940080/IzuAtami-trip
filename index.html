@@ -2016,7 +2016,7 @@ function gUrl(k){
 }
 
 const CARDS={
- compass:{name:'COMPASS STAY 高輪',jp:'COMPASS STAY 高輪 201',kind:'住宿',short:'高輪台站步行 6 分的 2LDK 公寓',
+ compass:{name:'COMPASS STAY 高輪',jp:'COMPASS STAY 高輪',kind:'住宿',short:'高輪台站步行 6 分的 2LDK 公寓',
   text:'品川這三晚（2/10、2/15–16）住的整間公寓：2026 年 9 月才開幕，2LDK 59㎡，兩間臥室中間的拉門打開就能併成一間，客廳有大餐桌和廚房，有洗衣機和浴室烘乾機。在港區高輪 3 丁目，都營淺草線<b>高輪台站走路約 6 分</b>，走到 JR 品川站約 15 分（上坡），帶大行李建議搭計程車。無人管理、自助入住；<b>15:00 入住（13:00 起可先放行李）、10:00 退房不能晚退</b>。沒有電梯、住宿期間不打掃。',
   info:[['地址','東京都港區高輪 3 丁目（高輪台站附近）。完整地址：登入記帳後在「住宿」頁看'],['交通','都營淺草線高輪台站步行約 6 分；JR 品川站步行約 15 分或計程車約 5 分'],['入住','15:00 後（13:00 起可先放行李）'],['退房','10:00 前（不能晚退）'],['注意','沒有電梯、沒有停車位；入住前要登記所有人的資料']],
   chips:['2LDK 59㎡','高輪台站 6 分','15:00 入住／10:00 退房','洗衣機＋烘乾','不附早餐']},
@@ -2051,7 +2051,7 @@ const CARDS={
   chips:['2/11–13 兩晚','16:00 入住','10:00 退房','車庫 1 台免費（要先說）','步行靜岡站 13 分','不附早餐・有廚房'],
   info:[['地址','靜岡市駿河區馬渕（靜岡站南邊）。完整地址：登入記帳後在「住宿」頁看'],['入住','2/11（四）16:00 起；提早入住要先問'],['退房','2/13（六）10:00 前'],['交通','JR 靜岡站步行約 13 分；靜岡機場巴士到靜岡站'],
    ['停車','車庫 1 台免費，<b>要事先聯絡房東</b>'],['房間','3F 西式：雙人床 ×3／3F 和室：雙人床 ×1＋日式床墊 ×2／客廳沙發床'],['衛浴','浴室 1、廁所 1（2F）、洗手台 1'],
-   ['設備','Wi-Fi、廚房（瓦斯爐、電鍋、微波爐、烤箱、冰箱、鍋具餐具）、洗衣機、吹風機、熨斗、電視（Netflix／YouTube 要用自己的帳號）'],['注意','入住前上傳護照影本；期間不打掃不換毛巾；禁止寵物'],['登記','旅館業法・静保環第1310210号']]},
+   ['設備','Wi-Fi、廚房（瓦斯爐、電鍋、微波爐、烤箱、冰箱、鍋具餐具）、洗衣機、吹風機、熨斗、電視（Netflix／YouTube 要用自己的帳號）'],['注意','入住前上傳護照影本；期間不打掃不換毛巾；禁止寵物']]},
  zoo:{url:'https://www.nhdzoo.jp/',name:'日本平動物園',jp:'静岡市立日本平動物園',kind:'景點',video:[{u:'https://www.youtube.com/watch?v=0Sut_T4PbWs',l:''}],short:'小熊貓的家，猛獸館與空中步道',wiki:['静岡市立日本平動物園'],
   text:'靜岡市營動物園，最有名的就是小熊貓（レッサーパンダ）——這裡的繁殖成績是日本數一數二，戶外運動場加上室內展示，冬天正是牠們最活潑的季節。園內還有猛獸館 299、可以從上方俯瞰的空中步道與夜行性動物館，慢慢逛約 2 小時。我們排在 <b>2/13（六）早上一開園就到</b> —— 週六親子人潮通常 10:30 之後才湧進來，先衝小熊貓就對了。這天開車，行李放車上，從 Airbnb 約 25 分，園區有收費停車場；逛完回靜岡站前還車。',
   info:[['地址','靜岡市駿河區池田 1767-6'],['電話','054-262-3251'],['交通','<b>開車：靜岡站前約 25 分（收費停車場）</b>；巴士：JR靜岡站約 25–30 分、JR草薙站約 10 分＋步行 5 分'],['開放','9:00–16:30（入園至 16:00）・週一休園（遇假日順延）'],['門票','大人 ¥620']],
@@ -3495,7 +3495,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':g('byName')||'',g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':rsMemName(g('by')),g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -3510,7 +3510,14 @@ setTimeout(rsFetchFam,1200);setInterval(rsFetchFam,10*60*1000);
 /* 候選裡的「優先」：每一天每一餐可以挑一家優先考慮（存在記帳工具的行程文件 rpri 欄位，{d5l:候選 id}，成員都能改）。
    登入記帳的成員才讀得到、才能改；讀到後存一份在 localStorage izu-rpri，離線或沒登入時沿用上次的。 */
 const RS_MK={早餐:'b',午餐:'l',點心:'s',晚餐:'d'},rsKey=(dn,m)=>'d'+dn+(RS_MK[m]||'x');
-const RSP={map:lsGet('izu-rpri',{})||{},can:false,own:false,st:'idle',t:0};
+const RSP={map:lsGet('izu-rpri',{})||{},mem:lsGet('izu-mem',{})||{},can:false,own:false,st:'idle',t:0};
+/* 推薦人名字：只從成員名單（登入的成員才讀得到）用 uid 對照，不存在公開的餐廳資料裡 */
+function rsMemName(u){return (u&&RSP.mem&&RSP.mem[u])||'';}
+/* 舊資料清理：主辦人／共辦人登入時，把餐廳資料裡留著的 byName 欄位刪掉（一個頁面只跑一次） */
+async function rsScrub(tok){if(rsScrub.done)return;rsScrub.done=1;
+  try{const r=await fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}]}})});if(!r.ok)return;
+    for(const x of await r.json()){const d=x.document;if(!d||!d.fields||!('byName' in d.fields))continue;
+      await fetch('https://firestore.googleapis.com/v1/'+d.name+'?key='+TT.key+'&updateMask.fieldPaths=byName',{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:{}})}).catch(()=>{});}}catch(e){}}
 const rsCands=(dn,m)=>rsOff().filter(r=>r.d===dn&&r.m===m&&r.st!=='in');
 const rsPriOf=(dn,m)=>{const id=RSP.map[rsKey(dn,m)];return id?rsCands(dn,m).find(r=>r.id===id)||null:null;};
 const rsIsPri=r=>!!(r.d&&r.st!=='in'&&RSP.map[rsKey(r.d,r.m)]===r.id);
@@ -3519,7 +3526,11 @@ async function rsPriLoad(){if(RSP.st==='loading')return;RSP.st='loading';
     const res=await fetch(TT.db+'trips/'+TT.trip+'?key='+TT.key+'&mask.fieldPaths=rpri&mask.fieldPaths=owner&mask.fieldPaths=coowners&mask.fieldPaths=aiurl',{headers:{Authorization:'Bearer '+tok}});if(!res.ok)throw 0;
     const j=await res.json(),f=(((j.fields||{}).rpri||{}).mapValue||{}).fields||{},map={};for(const k in f)if(f[k].stringValue)map[k]=f[k].stringValue;
     let uid='';try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(e){}
-    RSP.map=map;RSP.can=true;RSP.uid=uid;{const a=(((j.fields||{}).aiurl||{}).stringValue)||'';RSP.ai=rsAiUrl(a);RSP.aiRaw=a;}RSP.own=ttAdmin(j,uid);RSP.st='ok';lsSet('izu-rpri',map);}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';}
+    RSP.map=map;RSP.can=true;RSP.uid=uid;{const a=(((j.fields||{}).aiurl||{}).stringValue)||'';RSP.ai=rsAiUrl(a);RSP.aiRaw=a;}RSP.own=ttAdmin(j,uid);RSP.st='ok';lsSet('izu-rpri',map);
+    try{const mr=await fetch(TT.db+'trips/'+TT.trip+'/members?key='+TT.key+'&pageSize=100&mask.fieldPaths=name',{headers:{Authorization:'Bearer '+tok}});
+      if(mr.ok){const mj=await mr.json(),mem={};for(const d of mj.documents||[]){const n=(((d.fields||{}).name||{}).stringValue)||'';if(n)mem[d.name.split('/').pop()]=n;}
+        const ch=JSON.stringify(mem)!==JSON.stringify(RSP.mem);RSP.mem=mem;lsSet('izu-mem',mem);if(ch){rsFetchFam();if(RSFP.st==='ok')rsFamLoad();}}}catch(e){}
+    if(RSP.own)rsScrub(tok);}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';if(Object.keys(RSP.mem).length){RSP.mem={};lsSet('izu-mem',{});rsFetchFam();}}
   RSP.t=Date.now();rsRefresh();}
 function rsAiUrl(a){a=String(a||'').trim().replace(/^["'\s]+|["'\s]+$/g,'');if(a&&!/^https?:\/\//i.test(a))a='https://'+a;return /^https:\/\/[^\s"<>]+$/.test(a)?a:'';}
 function rsAiBox(s1){if(RSP.ai)return `<div class="aib${s1?' big':''}"><button type="button" data-rseai>🔍 自動查資料</button><small>${s1?'從 Google 地圖抓營業時間、公休、評分、6 張照片（招牌菜當封面），再上網補 Tabelog、招牌菜、價位，約 20–60 秒':'從 Google 地圖和網路補資料，只會填空白的欄位'}</small></div><div class="gp aip" id="rseAi" hidden></div>`;
@@ -3732,10 +3743,10 @@ function rsEsSum(el){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp
   set('sch',RSE.d?`<p><b>${rsDayLab(RSE.d)}${esc(RSE.m||'')}</b>${v('Tm')?' '+esc(v('Tm')):''}</p>`:'<p>還沒排（日期未定）</p>');
   el.querySelectorAll('.ec').forEach(s=>s.classList.toggle('aif-s',!!s.querySelector('.aif')));}
 /* 新增一家店（POST restos）：編輯面板與店家名單的原地新增共用。主辦人／共辦人直接上表，其他成員待收錄 */
-async function rsPostNew(F,ll){const tok=await ttToken();if(!tok)throw 401;const S=x=>({stringValue:x});let uid='',nm='';
-  try{const J=JSON.parse(decodeURIComponent(escape(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));uid=J.user_id||'';nm=J.name||'';}catch(x){}
-  try{const mr=await fetch(TT.db+'trips/'+TT.trip+'/members/'+uid+'?key='+TT.key+'&mask.fieldPaths=name',{headers:{Authorization:'Bearer '+tok}});if(mr.ok){const mj=await mr.json();nm=(((mj.fields||{}).name||{}).stringValue)||nm;}}catch(x){}
-  const own=RSP.own,now=Date.now();Object.assign(F,{by:S(uid),byName:S(nm||'家人'),status:S(own?'in':'pending'),at:{integerValue:String(now)}});if(own)F.decidedAt={integerValue:String(now)};if(ll)F.ll={arrayValue:{values:ll.map(z=>({doubleValue:z}))}};
+async function rsPostNew(F,ll){const tok=await ttToken();if(!tok)throw 401;const S=x=>({stringValue:x});let uid='';
+  try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(x){}
+  /* 推薦人名字不存進餐廳資料（已收錄的店不登入也讀得到），顯示時用成員名單（RSP.mem）對照 uid */
+  const own=RSP.own,now=Date.now();Object.assign(F,{by:S(uid),status:S(own?'in':'pending'),at:{integerValue:String(now)}});if(own)F.decidedAt={integerValue:String(now)};if(ll)F.ll={arrayValue:{values:ll.map(z=>({doubleValue:z}))}};
   const res=await fetch(TT.db+'trips/'+TT.trip+'/restos?key='+TT.key,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({fields:F})});if(!res.ok)throw res.status;return own;}
 /* 呼叫查店家資料的 Worker，回傳 {shop,quota,gquota,…} */
 async function rsAiReq(o){const tok=await ttToken();if(!tok)throw{m:'要先登入記帳'};
@@ -3871,7 +3882,7 @@ async function rsImport(btn){if(!confirm(`把目前 ${RESTO.list.length} 家餐�
   let ok=0,fail=0,err=0;const tok=await ttToken();let uid='';try{uid=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user_id||'';}catch(e){}
   for(const [i,r] of RESTO.list.entries()){btn.textContent=`匯入中 ${i+1}/${RESTO.list.length}…`;const ll=rsLL(r);
     const F={name:{stringValue:r.n},day:{stringValue:rsIso(r.d)},meal:{stringValue:r.m},reg:{stringValue:r.reg||''},cuisine:{stringValue:r.c||''},note:{stringValue:r.note||''},status:{stringValue:'in'},fix:{booleanValue:r.st==='in'},seed:{booleanValue:true},
-      card:{stringValue:r.card||''},q:{stringValue:r.q||''},by:{stringValue:uid},byName:{stringValue:'主辦人'},at:{integerValue:String(Date.now()+i)},
+      card:{stringValue:r.card||''},q:{stringValue:r.q||''},by:{stringValue:uid},at:{integerValue:String(Date.now()+i)},
       photos:{arrayValue:{values:(r.phs||[]).map(u=>({stringValue:'/IzuAtami-trip/'+u}))}}};
     if(ll)F.ll={arrayValue:{values:ll.map(v=>({doubleValue:v}))}};
     try{await rsDocReq(r.id,'PATCH',F,null,'currentDocument.exists=false');ok++;}catch(e){if(e===400||e===409)ok++;else{fail++;err=err||e;}}}
