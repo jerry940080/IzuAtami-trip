@@ -1741,6 +1741,35 @@ html.app .shs .sh-ph{height:170px}html.app .shs .rsd-box{padding-bottom:max(env(
 .sh-m .sh-addc{min-height:48px}
 .shs .sh-ph{width:100%;display:block;flex:none}.shs .sh-ph.none{display:flex}
 #mapp .sh-m .sh-addc{min-height:48px}
+/* 變更（一百七十八）：手機編輯面板 C「設定清單」：每一區是一行，點了從下面跳出小面板，關掉就自動存 */
+html.app .rse.mc .rsd-box{padding:14px 14px 18px}
+.rse .mc-n{display:block;font:600 11.5px var(--font-body);color:#4f5f36;margin-top:2px}
+html.app .rse.mc .eh-img{height:150px}html.app .rse.mc .eh-ov{top:70px}
+html.app .rse.mc .ec:not(.ehero){position:relative;padding:11px 34px 11px 13px;margin-top:8px;cursor:pointer}
+html.app .rse.mc .ec:not(.ehero)::after{content:'›';position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:22px;color:#c4b49c}
+html.app .rse.mc .ec .ec-e{display:none}html.app .rse.mc .ev{font-size:13px}html.app .rse.mc .ev .ev-t{-webkit-line-clamp:2}
+html.app .rse.mc .ev-e{color:#b33a2c;font-weight:700}
+html.app .rse.mc .bt .sv{display:none}html.app .rse.mc.s1 .bt .sv,html.app .rse.mc:not(.auto) .bt .sv{display:inline-block}
+html.app .rse.mc.subo .rsd-box::after{content:'';position:fixed;inset:0;background:#0006;z-index:3}
+html.app .rse.mc .ec.open{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;border:0;border-radius:20px 20px 0 0;max-height:82%;overflow:auto;cursor:default;
+  padding:20px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -8px 24px #0004;background:#fffaf3;animation:mcUp .2s ease}
+@keyframes mcUp{from{transform:translateY(40px);opacity:.6}}
+html.app .rse.mc .ec.open::after{display:none}
+html.app .rse.mc .ec.open::before{content:'';position:absolute;left:50%;top:7px;width:40px;height:5px;border-radius:3px;background:#d8cbb6;transform:translateX(-50%)}
+html.app .rse.mc .ec.open .ec-h b{font-size:17px}
+html.app .rse.mc .ec.open .ec-e{display:block;background:#2a221b;color:#fff;border-radius:12px;padding:8px 16px;font-size:14px}
+html.app .rse.mc .ec.ehero.open{padding:20px 0 0}html.app .rse.mc .ec.ehero.open .eh-img,html.app .rse.mc .ec.ehero.open .eh-ov{display:none}
+html.app .rse.mc .ec.ehero.open .eh-e{position:static;display:block;margin:0 14px 0 auto;background:#2a221b;color:#fff}
+html.app .rse.mc .ec.open .hrt,html.app .rse.mc .ec.open .hrt tbody{display:block}html.app .rse.mc .ec.open .hrt tr:first-child{display:none}
+html.app .rse.mc .ec.open .hrt tr{display:grid;grid-template-columns:62px 1fr;gap:5px 8px;align-items:center;border:1.5px solid #ecc49b;background:#fff8f0;border-radius:12px;padding:8px 10px;margin-bottom:8px}
+html.app .rse.mc .ec.open .hrt tr:last-child{border-color:#b9c0dc;background:#f6f7fc}
+html.app .rse.mc .ec.open .hrt td{display:contents}html.app .rse.mc .ec.open .hrt td:first-child{display:block;grid-column:1/-1}
+html.app .rse.mc .ec.open .hrt td:nth-child(5){display:contents}
+html.app .rse.mc .ec.open .hrt td:not(:first-child)::before{font:700 12px var(--font-body);color:#8a7d6b}
+html.app .rse.mc .ec.open .hrt td:nth-child(2)::before{content:'時間'}html.app .rse.mc .ec.open .hrt td:nth-child(3)::before{content:'最後點餐'}
+html.app .rse.mc .ec.open .hrt td:nth-child(4)::before{content:'每人'}html.app .rse.mc .ec.open .hrt td:nth-child(5)::before{content:'吃什麼'}
+html.app .rse.mc .ec.open .hrt input{font-size:15px;padding:9px 10px}
+html.app .rse.mc .ec.open input,html.app .rse.mc .ec.open textarea{font-size:15px}
 /* 變更（一百七十七）：手機店家詳細卡 C＋A 照片列 */
 .shm{padding-top:50px}.shm-st{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.shm-st::-webkit-scrollbar{display:none}
 .shm-p{flex:none;height:150px;border-radius:12px;overflow:hidden;position:relative;scroll-snap-align:start;background:#e8d6b8;cursor:zoom-in}.shm-p img{height:100%;width:auto;display:block;max-width:none}
@@ -3777,9 +3806,9 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
       <input type="hidden" id="rseRvL" value="${esc(ss0[0].rv)}"><input type="hidden" id="rseRvD" value="${esc(ss0[1].rv)}">
       <div class="f"><label>適合哪一餐（可複選）</label><div class="ch" data-g="ms">${RS_MEALS.map(m=>`<button data-v="${m}" class="${(r.ms||[]).includes(m)?'on':''}">${m}</button>`).join('')}</div></div>
       <div class="f"><label>公休日（可複選）</label><div class="ch" data-g="cl">${[...'一二三四五六日'].map(c=>{const i=SHOP_WD.indexOf(c);return `<button data-v="${i}" class="${RSE.cl.includes(i)?'on':''}">週${c}</button>`;}).join('')}<button data-v="ci" class="${RSE.ci?'on':''}">不定休</button></div></div>`;
-  el.className='rsd rse c'+(add?' s1':'');
+  el.className='rsd rse c'+(add?' s1':'')+(MOB?' mc':'')+(MOB&&!add?' auto':'');
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${add?'新增店家':'編輯 '+esc(r.n)}"><button class="rsd-x" data-rsex aria-label="關閉">×</button>
-    <h3 class="rse-t">${add?(add.shop?'新增店家':r.d?`推薦一家到 ${rsDayLab(r.d)}${r.m}`:'推薦一家餐廳'):'編輯店家'}</h3>
+    <h3 class="rse-t">${add?(add.shop?'新增店家':r.d?`推薦一家到 ${rsDayLab(r.d)}${r.m}`:'推薦一家餐廳'):'編輯店家'}${MOB&&!add?'<small class="mc-n">點一項修改・改完自動存</small>':''}</h3>
     ${add?`<div class="st1">${ctx?`<p class="st1-c">${esc(ctx)}（從哪一格按的就先帶好）</p>`:''}${gw}<div class="gp" id="rseGp" hidden></div>${aiw}<button type="button" class="st1-m" data-rsemanual>沒有連結？手動填寫 ›</button></div>`:''}
     <div class="edc">${add?'':aiw}
     <div class="ec ehero" data-es="base"><div class="eh-img" id="rseHero"></div><div class="eh-ov"><b id="rseHn"></b><small id="rseHs"></small></div><button type="button" class="eh-e" data-eso="base">✎ 店名・料理・地區</button>
@@ -3807,7 +3836,8 @@ function rsEdStep2(el,manual){if(!el.classList.contains('s1'))return;el.classLis
   const n=el.querySelector('#rseN').value.trim(),h=el.querySelector('.rse-t');if(h&&n)h.textContent='新增：'+n;
   if(manual){const b=el.querySelector('[data-es="base"]');if(b)rsEsOpen(el,'base',true);}rsEsSum(el);}
 function rsEsOpen(el,k,on){const s=el.querySelector(`.ec[data-es="${k}"]`);if(!s)return;on=on==null?!s.classList.contains('open'):on;s.classList.toggle('open',on);
-  const b=s.querySelector(`[data-eso="${k}"]`);if(b)b.textContent=on?'完成 ✓':k==='base'?'✎ 店名・料理・地區':'✎ 修改';if(!on)rsEsSum(el);}
+  const b=s.querySelector(`[data-eso="${k}"]`);if(b)b.textContent=on?'完成 ✓':k==='base'?'✎ 店名・料理・地區':'✎ 修改';if(!on)rsEsSum(el);
+  if(el.classList.contains('mc')){if(on)el.querySelectorAll('.ec.open').forEach(x=>{if(x!==s)rsEsOpen(el,x.dataset.es,false);});el.classList.toggle('subo',!!el.querySelector('.ec.open'));if(!on)rsEdAuto(el);}}
 /* 每一區沒打開時顯示的摘要（直接讀欄位的值） */
 function rsEsSum(el){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),v=k=>{const i=el.querySelector('#rse'+k);return i?i.value.trim():'';};
   const emp=k=>`<button type="button" class="ev-e" data-eso="${k}">還沒填・按這裡修改</button>`,set=(k,h)=>{const x=el.querySelector(`[data-esv="${k}"]`);if(x)x.innerHTML=h||emp(k);};
@@ -3890,9 +3920,12 @@ async function rsEdFiles(inp){const fs=[...inp.files].slice(0,6-RSE.phs.length);
     const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
     let q=.8,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
     while(d.length>150*1024*4/3&&q>.35){q-=.1;d=cv.toDataURL(ty,q);}RSE.phs.push(d);RSE.dirty=1;}catch(e){rsToast('這張照片讀不出來');}}
-  rsEdPh();}
-function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hidden)return;if(!force&&RSE.dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
+  rsEdPh();rsEdAuto(document.getElementById('rsEd'));}
+function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hidden)return;if(!force&&RSE.dirty&&el.classList.contains('auto')){rsEdAuto(el).then(ok=>{if(ok)rsEdClose(1);});return;}if(!force&&RSE.dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
+  if(el.classList.contains('mc')&&!t.closest('[data-rsex]')){const op=el.querySelector('.ec.open');
+    if(op&&!t.closest('.ec.open'))return rsEsOpen(el,op.dataset.es,false);
+    const ec=!op&&t.closest('.ec');if(ec&&!t.closest('.ee')&&!t.closest('[data-eso]')&&!el.classList.contains('s1'))return rsEsOpen(el,ec.dataset.es,true);}
   if(t===el||t.closest('[data-rsex]'))return rsEdClose();
   if(b=t.closest('.ch button')){const g=b.parentNode.dataset.g,v=b.dataset.v;RSE.dirty=1;
     if(g==='cl'){if(v==='ci')RSE.ci=!RSE.ci;else{const i=+v;RSE.cl=RSE.cl.includes(i)?RSE.cl.filter(x=>x!==i):RSE.cl.concat(i);}b.classList.toggle('on');return;}
@@ -3903,25 +3936,30 @@ async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
   if(b=t.closest('[data-eso]'))return rsEsOpen(el,b.dataset.eso);
   if(t.closest('[data-rsemanual]'))return rsEdStep2(el,true);
   if(b=t.closest('[data-sp]')){RSE.sp=b.dataset.sp==='1';RSE.dirty=1;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));el.querySelector('.hr1').hidden=RSE.sp;el.querySelector('.hrt').hidden=!RSE.sp;return;}
-  if(b=t.closest('[data-rsecv]')){const i=+b.dataset.rsecv;if(i>0){RSE.phs.unshift(RSE.phs.splice(i,1)[0]);RSE.dirty=1;rsEdPh();}return;}
+  if(b=t.closest('[data-rsecv]')){const i=+b.dataset.rsecv;if(i>0){RSE.phs.unshift(RSE.phs.splice(i,1)[0]);RSE.dirty=1;rsEdPh();rsEdAuto(el);}return;}
   if(t.closest('[data-rsetm]')){el.querySelector('#rseTm').value='';RSE.dirty=1;return;}
-  if(b=t.closest('[data-rsep]')){RSE.phs.splice(+b.dataset.rsep,1);RSE.dirty=1;rsEdPh();return;}
+  if(b=t.closest('[data-rsep]')){RSE.phs.splice(+b.dataset.rsep,1);RSE.dirty=1;rsEdPh();rsEdAuto(el);return;}
   if(t.closest('[data-rsef]')){await rsAdm('fix',RSE.id);const r=rsFind(RSE.id);if(r)t.closest('[data-rsef]').textContent=r.st==='in'?'改回候選':'✓ 設為已定';return;}
   if(t.closest('[data-rsedel]')){const id=RSE.id;await rsAdm('del',id);if(!rsFind(id))rsEdClose(1);return;}
-  if(b=t.closest('[data-rses]')){const r=RSE.add?{}:rsFind(RSE.id);if(!r)return rsEdClose(1);
+  if(b=t.closest('[data-rses]'))return rsEdSave(el,b);}
+/* 儲存（手機編輯面板關掉一項的小面板時會自動呼叫，auto＝存完不關面板） */
+async function rsEdSave(el,b,auto){{const r=RSE.add?{}:rsFind(RSE.id);if(!r)return rsEdClose(1);
     const v=k=>el.querySelector('#rse'+k).value.trim(),n=v('N'),url=x=>!x||/^https:\/\/[^\s"<>]+$/.test(x);
     if(!n){rsEsOpen(el,'base',true);return rsToast('店名不能空白');}const tmv=v('Tm');if(tmv&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(tmv))return rsToast('時間要是 24 小時制，例如 18:30');if(!url(v('V'))||!url(v('G')))return rsToast('連結要用 https:// 開頭的網址');
     const sc=(k,mx,dp)=>{const x=v(k).replace('，','.');if(!x)return null;const z=+x;return isFinite(z)&&z>=0&&z<=mx?Math.round(z*10**dp)/10**dp:NaN;},gr=sc('Gr',5,1),tb=sc('Tb',5,2);
     if(Number.isNaN(gr)||Number.isNaN(tb))return rsToast('評分要是 0 到 5 的數字');const NUM=z=>z==null?{nullValue:null}:{doubleValue:z};
     const S=x=>({stringValue:x}),sreg=RSE.sr||shopRegLL(RSE.ll||(r&&rsLL(r)))||'',F={hours:S(v('Hr')),closed:{arrayValue:{values:RSE.cl.slice().sort((a,b)=>a-b).map(i=>({integerValue:String(i)}))}},cirr:{booleanValue:!!RSE.ci},rsvk:S(RSE.rk),rsv:S(el.querySelector('#rseRv').value.trim()),meals:{arrayValue:{values:RSE.ms.map(S)}},sreg:S(sreg),name:S(n),cuisine:S(v('C')),price:S(v('P')),video:S(v('V')),url:S(v('G')),note:S(el.querySelector('#rseT').value.trim()),day:S(rsIso(RSE.d)),meal:S(RSE.m),time:S(tmv),grating:NUM(gr),tabelog:NUM(tb),photos:{arrayValue:{values:RSE.phs.map(S)}}};const ss={};for(const k of ['L','D']){ss[k]=RSE.sp?{hr:v('Hr'+k),lo:v('Lo'+k),p:v('P'+k),mn:v('Mn'+k),rv:v('Rv'+k)}:{hr:'',lo:'',p:'',mn:'',rv:v('Rv'+k)};Object.assign(F,{['hours'+k]:S(ss[k].hr),['lo'+k]:S(ss[k].lo),['price'+k]:S(ss[k].p),['menu'+k]:S(ss[k].mn),['rsv'+k]:S(ss[k].rv)});}
-    b.disabled=true;b.textContent=RSE.add?'送出中…':'儲存中…';
+    if(!auto){b.disabled=true;b.textContent=RSE.add?'送出中…':'儲存中…';}
     if(RSE.add){try{const own=await rsPostNew(F,RSE.ll);
         rsEdClose(1);rsToast(own?`已加進名單：${n}`:`已送出：${n}，等主辦人收錄`);if(own&&RSE.d&&!MOB){APP.rday=RSE.d;APP.rmeal=RSE.m;}rsFetchFam();rsFamLoad();setTimeout(rsFetchFam,800);}
       catch(err){b.disabled=false;b.textContent=RSP.own?'加進名單':'送出推薦';rsErr(err);}return;}
     try{await rsDocReq(r.doc,'PATCH',F,Object.keys(F),'currentDocument.exists=true');
       const d=RSE.d,m=RSE.m,up=x=>x.id===r.id?{...x,hr:v('Hr'),cl:RSE.cl.slice().sort((a,b)=>a-b),ci:!!RSE.ci,rk:RSE.rk,rv:el.querySelector('#rseRv').value.trim(),ms:RSE.ms.slice(),sr:sreg,n,c:v('C'),p:v('P'),v:v('V'),g:v('G'),gr,tb,note:F.note.stringValue,tm:tmv,d,m,phs:RSE.phs.slice(),ss}:x;rsLocal(L=>L.map(up));if(typeof RSFP==='object')RSFP.list=RSFP.list.map(up);
+      if(auto){RSE.dirty=0;rsRefresh();rsToast('✓ 已存');setTimeout(rsFetchFam,600);return true;}
       if(d&&!MOB){APP.rday=d;APP.rmeal=m;}rsEdClose(1);rsRefresh();rsToast(`已儲存：${n}`);setTimeout(rsFetchFam,600);rsFamLoad();}
-    catch(err){b.disabled=false;b.textContent='儲存';rsErr(err);}}}
+    catch(err){if(!auto){b.disabled=false;b.textContent='儲存';}rsErr(err);}}}
+/* 手機編輯面板（變更 178）：改完一項就自動存 */
+function rsEdAuto(el){if(!el||!el.classList.contains('auto')||RSE.add||!RSE.dirty)return Promise.resolve();return rsEdSave(el,{},true);}
 /* 電腦版：主辦人把名單上的店拖到一週表的任一格（HTML5 拖放） */
 (function(){if(MOB)return;let id='',hint=null;const lab=td=>{const [d,m]=td.dataset.rscell.split('|');return `放開 → 移到 ${DAYS[d-1].date}（${DAYS[d-1].wd}）${m}`;};
   const clear=()=>{document.querySelectorAll('.rs-wk td.drop,.rs-wk td.nod').forEach(x=>x.classList.remove('drop','nod'));document.querySelectorAll('.rs-it.drg').forEach(x=>x.classList.remove('drg'));document.documentElement.classList.remove('rsdrag');if(hint)hint.hidden=true;id='';};
