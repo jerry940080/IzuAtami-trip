@@ -1741,6 +1741,28 @@ html.app .shs .sh-ph{height:170px}html.app .shs .rsd-box{padding-bottom:max(env(
 .sh-m .sh-addc{min-height:48px}
 .shs .sh-ph{width:100%;display:block;flex:none}.shs .sh-ph.none{display:flex}
 #mapp .sh-m .sh-addc{min-height:48px}
+/* 變更（一百八十）：電腦版店家名單 B「店家 × 時段表」 */
+.smx-d{display:block}
+.smx-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}.smx-top .sh-rgs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.smx-top .sh-rg{border-radius:99px;padding:6px 13px;gap:6px;font:700 13.5px var(--font-body)}.smx-top .sh-rg>i{width:9px;height:9px;border-radius:50%}
+.smx-top .sh-rg.on{background:#2b4c7e;border-color:#2b4c7e;color:#fff}.smx-top .sh-rg.on em{color:#dfe6f2}.smx-top .sh-rg.few em{color:#b03a2e}.smx-top .sh-rg.on.few em{color:#ffd0c8}
+.smx-top .sh-add{margin:0}
+.smx-w{overflow-x:auto;border-radius:14px;border:1px solid #e8dcc6;background:#fffaf3}
+.smx{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+.smx th{background:#f1e6d4;padding:9px 8px 8px;text-align:center;vertical-align:top;position:relative;min-width:118px;font-weight:800;font-size:12.5px;border-bottom:1px solid #e8dcc6}
+.smx th span{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}.smx th small{display:block;font-weight:600;color:#7a6d5c;font-size:11.5px;margin-top:3px;max-width:150px;margin-inline:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.smx-m{font-style:normal;color:#fff;border-radius:6px;padding:0 5px;font-size:11px}.smx th.L .smx-m{background:#d9822b}.smx th.D .smx-m{background:#3f4f8a}.smx th.B .smx-m{background:#7a8a5e}
+.smx-add{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:1px dashed #d6a77a;background:#fff;color:#c67139;font:800 14px/1 var(--font-body);cursor:pointer;opacity:0;transition:opacity .15s}.smx th:hover .smx-add{opacity:1}
+.smx th.smx-n{text-align:left;min-width:250px}.smx th.smx-n small{margin:2px 0 0;text-align:left}
+.smx td{border-top:1px solid #efe4d2;padding:6px 8px;text-align:center}.smx tbody tr:first-child td{border-top:0}
+.smx td.smx-n{text-align:left;cursor:pointer}.smx td.smx-n>div{display:flex;align-items:center;gap:10px}.smx tbody tr:hover td{background:#fbf4e8}
+.smx-th{width:46px;height:46px;border-radius:10px;background:#e6d8c2 center/cover;flex:none;display:grid;place-items:center}.smx-t{min-width:0}.smx-t b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}.smx-t small{display:block;color:#7a6d5c;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.smx-c{display:inline-block;min-width:78px;border-radius:9px;padding:5px 8px;font:800 12.5px var(--font-body);border:1.5px solid transparent;background:none}
+button.smx-c{cursor:pointer}button.smx-c:hover{border-color:#c67139}
+.smx-c.c{background:#e7ecdc;color:#4f5f36}.smx-c.p{background:#d9822b;color:#fff}.smx-c.f{background:#4f5f36;color:#fff}.smx-c.o{background:#fbe3df;color:#b03a2e}.smx-c.w{background:#b03a2e;color:#fff}.smx-c.u{background:#f1e6d4;color:#8a7d6b}.smx-c.n{color:#c9b89c}
+.smx tfoot td{background:#f3ead9;font-weight:800;color:#5a5146;border-top:1px solid #e8dcc6}.smx tfoot td.few{color:#b03a2e}
+.smx tr.drg td{opacity:.4}.smx tr.ins-b td{box-shadow:inset 0 3px 0 #c67139}.smx tr.ins-a td{box-shadow:inset 0 -3px 0 #c67139}
+.smx-h{margin:10px 2px 0}
 /* 變更（一百七十九）：手機家人推薦 B「一次審一家」 */
 html.app .rsfm{padding:2px 16px 26px}
 .rsfm .fm-hd{display:flex;align-items:center;margin:6px 2px 0;font-size:14px}.rsfm .fm-hd b{font-weight:800}
@@ -4198,20 +4220,20 @@ function shopTileHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'
     <div class="g2b"><b>${esc(r.n)}</b><small>${esc(r.c)||'&nbsp;'}</small><div class="g2d">${ms.map(m=>`<i class="md ${RS_MK2[m]}">${m.charAt(0)}</i>`).join('')}${cl?`<i class="w">${esc(cl)}</i>`:''}</div></div></div>`;}
 async function shopReg2(id,k){const r=rsFind(id);if(!r||!r.doc)return;const R=shopRG(k);
   try{await rsDocReq(r.doc,'PATCH',{sreg:{stringValue:k}},['sreg'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>x.id===id?{...x,sr:k}:x));rsToast(`${r.n} 改到「${R?R.n:k}」`);}catch(e){rsErr(e);}}
-async function shopReorder(id,tid,after){const sec=document.querySelector(`#resto .sh-card[data-shsel="${CSS.escape(tid)}"]`);if(!sec)return;
-  const ids=[...new Set([...sec.closest('.sh-sec').querySelectorAll('.sh-card[data-shsel]')].map(e=>e.dataset.shsel))].filter(x=>x!==id);
+async function shopReorder(id,tid,after){const sec=document.querySelector(`#resto .sh-card[data-shsel="${CSS.escape(tid)}"],#resto tr[data-shsel="${CSS.escape(tid)}"]`);if(!sec)return;
+  const ids=[...new Set([...sec.closest('.sh-sec').querySelectorAll('.sh-card[data-shsel],tr[data-shsel]')].map(e=>e.dataset.shsel))].filter(x=>x!==id);
   let i=ids.indexOf(tid);if(i<0)return;ids.splice(after?i+1:i,0,id);
   const L=ids.map(x=>rsFind(x)).filter(Boolean),ch=L.map((r,j)=>({r,o:(j+1)*10})).filter(({r,o})=>r.doc&&r.ord!==o);
   rsLocal(A=>A.map(x=>{const c=ch.find(y=>y.r.id===x.id);return c?{...x,ord:c.o}:x;}));
   try{await Promise.all(ch.map(({r,o})=>rsDocReq(r.doc,'PATCH',{ord:{integerValue:String(o)}},['ord'],'currentDocument.exists=true')));rsToast('已調整順序');}catch(e){rsErr(e);setTimeout(rsFetchFam,300);}}
 (function(){if(MOB)return;let id='',hint=null;
-  const clear=()=>{document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b').forEach(x=>x.classList.remove('drop','ins-a','ins-b'));document.querySelectorAll('.sh-card.drg').forEach(x=>x.classList.remove('drg'));if(hint)hint.hidden=true;id='';};
-  const tgt=e=>e.target.closest&&e.target.closest('.sh-d .sh-side [data-shjump],.sh-d .sh-card[data-shsel]');
+  const clear=()=>{document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b').forEach(x=>x.classList.remove('drop','ins-a','ins-b'));document.querySelectorAll('.sh-card.drg,tr.drg').forEach(x=>x.classList.remove('drg'));if(hint)hint.hidden=true;id='';};
+  const tgt=e=>e.target.closest&&e.target.closest('.sh-d .sh-side [data-shjump],.sh-d .smx-top [data-shjump],.sh-d .sh-card[data-shsel],.sh-d tr[data-shsel]');
   function judge(t,e){const r=rsFind(id);if(!r||!t)return null;
     if(t.dataset.shjump){const k=t.dataset.shjump;if(k==='un'||k===shopReg(r))return null;return {k:'rg',v:k,lab:`放開 → 改到「${shopRG(k).n}」`};}
     if(t.dataset.shsel&&t.dataset.shsel!==id){const b=t.getBoundingClientRect(),after=e.clientY>b.top+b.height/2;return {k:'od',v:t.dataset.shsel,after,lab:`放開 → 移到「${rsFind(t.dataset.shsel).n}」${after?'後面':'前面'}`};}
     return null;}
-  document.addEventListener('dragstart',e=>{const it=e.target.closest&&e.target.closest('.sh-card[data-shdrag]');if(!it)return;id=it.dataset.shdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',id);}catch(x){}
+  document.addEventListener('dragstart',e=>{const it=e.target.closest&&e.target.closest('.sh-card[data-shdrag],tr[data-shdrag]');if(!it)return;id=it.dataset.shdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',id);}catch(x){}
     setTimeout(()=>it.classList.add('drg'),0);if(!hint){hint=document.getElementById('rsDH')||document.createElement('div');hint.id='rsDH';hint.hidden=true;document.body.appendChild(hint);}});
   document.addEventListener('dragover',e=>{if(!id)return;const t=tgt(e),j=judge(t,e);
     document.querySelectorAll('.sh-d .drop,.sh-d .ins-a,.sh-d .ins-b').forEach(x=>{if(x!==t)x.classList.remove('drop','ins-a','ins-b');});
@@ -4237,6 +4259,29 @@ function shopView(ps,h){const L=shopList(),esc=t=>String(t||'').replace(/[&<>"]/
     const body=R?`<div class="shg2-h"><b>${R.n}</b><small>${A.length} 家${R.sl.length?'・在這裡吃：'+slTxt(R):R.k==='un'?'・按「編輯」選地區':''}</small></div>
       <div class="shg2">${A.map(shopTileHTML).join('')}${SHD.top?shdHTML('top'):''}${SHD[dk]?shdHTML(dk):`<button class="shg2-add" data-shadd="${R.k==='un'?'':R.k}|"><b>＋</b><span>新增店家</span><small>貼 Google 地圖連結</small></button>`}</div>`:'<p class="rs-empty">還沒有店家</p>';
     h+=`<div class="sh-m2"><div class="sh-mt2"><div class="sh-rgs">${chips}</div></div>${body}${busy?'':`<button class="shg2-fab" data-shadd="${R&&R.k!=='un'?R.k:''}|" aria-label="新增店家">＋</button>`}</div>`;
+    ps.forEach(p=>{p.innerHTML=h;});return;}
+  /* 電腦版（變更 180）：B「店家 × 時段表」——一次看一區；一列一家店、一欄一個要吃的時段，格子＝可選／已排／✓ 已定／公休／—，最下面每個時段共幾家可選 */
+  {const dc=cur||(regs.find(R=>R.sl.length&&inR(R).length)||regs.find(R=>R.sl.length)||regs[0]||{}).k||'';APP.shreg=dc;const R=regs.find(x=>x.k===dc);
+    const tabs=regs.map(x=>{const n=inR(x).length;return `<button class="sh-rg${dc===x.k?' on':''}${n<2&&x.k!=='un'?' few':''}" data-shjump="${x.k}"><i style="background:${x.col}"></i><span>${x.n}</span><em>${n}</em></button>`;}).join('');
+    const A=R?srt(inR(R)):[],own=RSP.own;
+    const SL=R?R.sl.map(k=>{const [d,m]=k.split('|');return {d:+d,m};}).filter(({d,m})=>{const X=rsOff().filter(x=>x.d===d&&x.m===m);if(!rsCanAdd(X))return false;const nv=rsNeedVal(d,m);return nv==='on'||(nv!=='off'&&rsSlots(d).some(x=>x.m===m));}):[];
+    const cell=(r,c)=>{const hs=shopSlotsOf(r).find(x=>x.d===c.d&&x.m===c.m),off=shopOff(r,c.d),ms=shopMgsOf(r);
+      if(hs)return off?['w','⚠ 公休（已排）',0]:hs.fix?['f','✓ 已定',1]:['p','已排',1];
+      if(ms.includes('未填'))return off?['o','公休',0]:['u','？',0];
+      if(!ms.includes(c.m))return ['n','—',0];
+      return off?['o','公休',0]:['c','可選',1];};
+    const drafts=Object.keys(SHD).filter(k=>k==='top'||(R&&k.indexOf(R.k+'|')===0)).map(shdHTML).join('');
+    let body='';
+    if(!R)body='<p class="rs-empty">還沒有店家</p>';
+    else if(!SL.length)body=`<p class="sh-hint">${R.k==='un'?'沒有位置也沒選地區的店，點店名按「編輯」選地區。':`這趟沒有排在${R.n}吃飯的時段。`}</p><div class="sh-grid">${A.map(r=>shopRowHTML(r)).join('')}</div>`;
+    else{const tot=SL.map(c=>A.filter(r=>{const x=cell(r,c);return x[2];}).length),dec=SL.map(c=>{const X=rsOff().find(x=>x.d===c.d&&x.m===c.m&&x.st==='in');return X?X.n:'';});
+      const esc2=t=>String(t||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+      body=`<section class="sh-sec smx-w" data-shsec="${R.k}"><table class="smx"><thead><tr><th class="smx-n">${R.n}的店<small>${A.length} 家</small></th>${SL.map((c,i)=>`<th class="${RS_MK2[c.m]}"><span><i class="smx-m">${c.m.charAt(0)}</i>${DAYS[c.d-1].date}（${DAYS[c.d-1].wd}）${c.m}</span><small>${dec[i]?'✓ '+esc2(dec[i]):'還沒定'}</small><button class="smx-add" data-shadd="${R.k}|${c.m}" title="加一家${c.m}到${R.n}">＋</button></th>`).join('')}</tr></thead>
+        <tbody>${A.map(r=>{const ph=rsPhs(r)[0]||(r.card&&CARDS[r.card]?cardImg(r.card):'');return `<tr data-shsel="${r.id}"${own&&r.doc?` draggable="true" data-shdrag="${r.id}" title="可以拖到上面別的地區，或拖到別家前後調整順序"`:''}><td class="smx-n"><div>${ph?`<span class="smx-th" style="background-image:url('${esc2(ph)}')"></span>`:'<span class="smx-th none">🍽</span>'}<span class="smx-t"><b>${esc2(r.n)}</b><small>${[esc2(r.c),esc2(r.p)].filter(Boolean).join(' · ')||'&nbsp;'}${shopClTxt(r)?` <em class="sh-off">${shopClTxt(r)}</em>`:''}</small></span></div></td>${SL.map(c=>{const [k,t]=cell(r,c),lab=`${r.n}・${rsDayLab(c.d)}${c.m}`;
+          return `<td>${own&&r.doc?`<button class="smx-c ${k}" data-shpk="${r.id}|${c.d}|${c.m}" title="${esc2(lab)}：${k==='f'||k==='p'||k==='w'?'再點一下拿掉':'點一下排進這個時段'}">${t}</button>`:`<span class="smx-c ${k}" title="${esc2(lab)}">${t}</span>`}</td>`;}).join('')}</tr>`;}).join('')||`<tr><td class="smx-n" colspan="${SL.length+1}">這一區還沒有店家</td></tr>`}</tbody>
+        <tfoot><tr><td class="smx-n">這個時段可選</td>${tot.map(n=>`<td class="${n<2?'few':''}">${n} 家${n<2?'・偏少':''}</td>`).join('')}</tr></tfoot></table></section>
+        <p class="sh-hint smx-h">「可選」＝適合那一餐、那天不是公休；「？」＝還沒填適合哪一餐；「—」＝那一餐不開。${own?'點格子＝排進那個時段，再點一下拿掉；點店名看詳細。':'點店名看詳細；排進行程由主辦人點格子。'}</p>`;}
+    h+=`<div class="sh-d smx-d"><div class="smx-top"><div class="sh-rgs">${tabs}</div><button class="sh-add" data-shadd="${R&&R.k!=='un'?R.k:''}|">＋ 新增店家</button></div>${drafts?`<div class="sh-grid shd-top">${drafts}</div>`:''}${body}</div>`;
     ps.forEach(p=>{p.innerHTML=h;});return;}
   const add=`<button class="sh-add" data-shadd="${cur||''}|">＋ 新增店家</button>`;
   const topc=SHD.top?`<div class="sh-grid shd-top">${shdHTML('top')}</div>`:'';
@@ -4330,7 +4375,8 @@ async function shopPick(id,dn,m,noToggle){const r=rsBase(rsFind(id));if(!r)retur
   SL.push({d:dn,m,fix:false});return shopSetSlots(r,SL,`已排進 ${rsDayLab(dn)}${m}${SL.length>1?`（這家共 ${SL.length} 個時段）`:''}`);}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.sh-card[data-shsel]')){e.preventDefault();e.target.click();}});
 function shopClick(t){let el;
-  if(el=t.closest('[data-shjump]')){const k=el.dataset.shjump;APP.shreg=k;if(MOB){renderResto();const b=document.querySelector('#maInfo .sh-rg.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'});const g=document.querySelector('#maInfo .shg2-h');if(g)g.scrollIntoView({block:'nearest'});return true;}document.querySelectorAll('.sh-rg').forEach(b=>b.classList.toggle('on',b.dataset.shjump===k));
+  if(el=t.closest('.smx [data-shpk]')){const [id,dn,m]=el.dataset.shpk.split('|');shopPick(id,+dn,m);return true;}
+  if(el=t.closest('[data-shjump]')){const k=el.dataset.shjump;APP.shreg=k;if(MOB||document.querySelector('#resto .smx-d')){if(!MOB){renderResto();return true;}renderResto();const b=document.querySelector('#maInfo .sh-rg.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'});const g=document.querySelector('#maInfo .shg2-h');if(g)g.scrollIntoView({block:'nearest'});return true;}document.querySelectorAll('.sh-rg').forEach(b=>b.classList.toggle('on',b.dataset.shjump===k));
     const sec=el.closest('.rs').querySelector(`.sh-sec[data-shsec="${k}"]`);if(sec){sec.scrollIntoView({block:'start',behavior:'smooth'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');}return true;}
   if(el=t.closest('[data-shvid]')){const v=el.closest('.rsd-box').querySelector('.sh-yt');if(v){v.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>v.click(),450);}return true;}
   if(el=t.closest('[data-shshare]')){const r=rsFind(el.dataset.shshare);if(r){const d={title:r.n,text:[r.n,r.c].filter(Boolean).join('・'),url:r.g||rsGmap(r)};if(navigator.share)navigator.share(d).catch(()=>{});else{try{navigator.clipboard.writeText(d.text+' '+d.url);rsToast('已複製店名與地圖連結');}catch(_){}}}return true;}
