@@ -1741,6 +1741,21 @@ html.app .shs .sh-ph{height:170px}html.app .shs .rsd-box{padding-bottom:max(env(
 .sh-m .sh-addc{min-height:48px}
 .shs .sh-ph{width:100%;display:block;flex:none}.shs .sh-ph.none{display:flex}
 #mapp .sh-m .sh-addc{min-height:48px}
+/* 變更（一百七十七）：手機店家詳細卡 C＋A 照片列 */
+.shm{padding-top:50px}.shm-st{display:flex;gap:6px;overflow-x:auto;padding:0 16px;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none}.shm-st::-webkit-scrollbar{display:none}
+.shm-p{flex:none;height:150px;border-radius:12px;overflow:hidden;position:relative;scroll-snap-align:start;background:#e8d6b8;cursor:zoom-in}.shm-p img{height:100%;width:auto;display:block;max-width:none}
+.shm-p .sc{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:0;background:#0008;color:#fff;font-size:13px;padding:0}.shm-p .cvb{position:absolute;left:6px;top:6px;background:#c67139;color:#fff;font-size:10.5px;font-weight:800;border-radius:8px;padding:1px 7px}
+.shm-h{margin:5px 16px 0;font-size:11.5px;color:#9a8b7a}.shm-i{padding:10px 16px 0}.shm-i h3{margin:0;font-size:22px}
+.shm-qs{display:flex;justify-content:space-around;margin:12px -6px 2px}
+#mapp~.rsd .shm-q,.shm-q{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;color:#5a5146;font:600 11.5px var(--font-body);text-decoration:none;min-width:56px;cursor:pointer;padding:0}
+.shm-q i{font-style:normal;width:46px;height:46px;border-radius:50%;background:#f0e5d3;display:grid;place-items:center;font-size:19px}.shm-q.p i{background:#c67139;color:#fff}
+.shm-cs{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}.shm-cs.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.shm-c{border-radius:14px;padding:10px 11px;font-size:12.5px;line-height:1.45;background:#fff;border:1.5px solid #eadfcb;min-width:0}.shm-c.L{background:#fff4e8;border-color:#ecc49b}.shm-c.D{background:#f1f3fb;border-color:#b9c0dc}
+.shm-c .shm-lb{display:flex;align-items:center;gap:6px;font-weight:800}.shm-c b.h{display:block;font-size:17px;margin:5px 0 1px;overflow-wrap:anywhere}.shm-c small{display:block;color:#7a6e60;font-size:11.5px}.shm-c .pr{font-weight:600}.shm-c .mn{margin-top:3px}
+.shm-c .sl{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}.shm-c .sl .sh-t{font-size:11px}
+.shm-r{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1e7d8;font-size:13.5px}.shm-r>i{font-style:normal;width:22px;text-align:center;flex:none}.shm-r>div{min-width:0;overflow-wrap:anywhere}.shm-r small{display:block;color:#8a7d6b;font-size:12px;margin-top:3px}
+#mapp~.rsd .shm-l,.shm-l{border:0;background:none;padding:0;color:#c67139;font:800 12.5px var(--font-body);cursor:pointer;margin-top:3px}
+.shm-n{font-size:13.5px;line-height:1.65;margin:0;color:#3d342b}
 /* 變更（一百七十六）：手機店家名單 B 照片格子 */
 .sh-m2{padding:0 12px 90px;position:relative}.sh-mt2{position:sticky;top:0;z-index:3;background:var(--color-bg,#f5ead8);padding:4px 0 8px}
 .sh-m2 .sh-rgs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0}.sh-m2 .sh-rgs::-webkit-scrollbar{display:none}
@@ -4004,7 +4019,40 @@ function shopGalPhs(r){const a=rsPhs(r);return a.length?a:r.card?[].concat(IMG[r
 function shopMealsOf(r){if((r.ms||[]).length)return r.ms;const s=[...new Set(shopSlotsOf(r).map(x=>x.m))];return s.length?s:[];}
 function shopMgOf(r){const M=shopMealsOf(r);if(M.includes('午餐')&&M.includes('晚餐'))return '午晚';return M[0]||'未填';}
 var SHG={};
-function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));if(!r)return '';
+/* 手機店家詳細卡（變更 177）：C 地圖 App 式＋A 的照片列。照片同高一列、圓形快捷鈕、午晚兩張小卡並排、其他資訊一行一個圖示 */
+function shopTel(r){const T=[r.rv,r.note,...['午餐','晚餐'].map(m=>shopSs(r,m).rv)].join(' ').match(/0\d{1,4}-\d{1,4}-\d{3,4}/);return T?T[0]:'';}
+function shopDetailM(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const R=shopRG(shopReg(r)),G=shopGalPhs(r),own=rsPhs(r).length>0,adm=RSP.own&&r.doc,SL=shopSlotsOf(r),SM=shopSsMeals(r),ns=nearStation(rsLL(r)),vid=ytId(r.v),ext=!vid&&/^https:\/\/[^\s"<>]+$/.test(r.v||''),tel=shopTel(r);
+  PHX['sh:'+r.id]={t:r.n,L:G};
+  const slt=x=>`<span class="sh-t ${shopOff(r,x.d)?'wn':x.fix?'in':'pk'}">${shopOff(r,x.d)?'⚠ ':x.fix?'✓ ':''}${rsDayLab(x.d)}${x.m}${x.fix?'・已定':'・候選'}${shopOff(r,x.d)?'（那天公休）':''}</span>`;
+  const st=G.length?`<div class="shm-st">${G.map((u,k)=>`<div class="shm-p${k?'':' c'}" data-ph="sh:${esc(r.id)}" data-i="${k}" role="button" aria-label="放大第 ${k+1} 張"><img src="${esc(u)}" alt="" loading="lazy">${adm&&own&&k?`<button class="sc" data-shcv="${k}" aria-label="設為封面">★</button>`:''}${adm&&own&&!k&&G.length>1?'<span class="cvb">封面</span>':''}</div>`).join('')}</div>
+    <p class="shm-h">${G.length} 張${G.length>1?'・左右滑':''}・點照片放大${adm&&own&&G.length>1?'・★ 設為封面':''}</p>`:'';
+  const cl=shopClTxt(r),rate=[r.gr!=null&&isFinite(r.gr)?`<span>⭐ Google ${r.gr}</span>`:'',r.tb!=null&&isFinite(r.tb)?`<span>Tabelog ${r.tb}</span>`:''].join('');
+  const pills=rate+(cl?`<span class="r">${esc(cl)}</span>`:'')+(shopCi(r)&&!/不定/.test(cl)?'<span class="r">不定休</span>':'');
+  const qb=(ic,t,at,p)=>`<${at.startsWith('href')?'a':'button'} class="shm-q${p?' p':''}" ${at}><i>${ic}</i>${t}</${at.startsWith('href')?'a':'button'}>`;
+  const Q=[qb('📍','導航',`href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer"`,1),tel?qb('📞','電話',`href="tel:${tel.replace(/-/g,'')}"`):'',
+    vid?qb('▶','影片','data-shvid'):ext?qb('▶','影片',`href="${esc(r.v)}" target="_blank" rel="noopener noreferrer"`):'',adm?qb('✎','編輯',`data-rsa="edit" data-id="${r.id}"`):'',qb('↗','分享',`data-shshare="${esc(r.id)}"`)].filter(Boolean).join('');
+  const card=m=>{const s=shopSs(r,m),k=SHOP_SK[m],hr=shopHrOf(r,m),pr=shopPrOf(r,m),S2=SL.filter(x=>x.m===m);
+    return `<div class="shm-c ${k}"><div class="shm-lb"><b class="sst ${k}">${m.charAt(0)}</b>${m}</div><b class="h">${hr?esc(hr):'時間還沒填'}</b>${s.lo?`<small>${esc(/L\.?O/i.test(s.lo)?s.lo:'L.O. '+s.lo)}</small>`:''}${pr?`<div class="pr">${esc(pr)}</div>`:''}${s.mn?`<small class="mn">${esc(s.mn)}</small>`:''}
+      ${S2.length?`<div class="sl">${S2.map(slt).join('')}</div>`:''}</div>`;};
+  const one=!SM.length?`<div class="shm-c A one"><div class="shm-lb"><b class="sst A">營</b>營業</div><b class="h">${r.hr?esc(r.hr):'時間還沒填'}</b>${r.p?`<div class="pr">${esc(r.p)}</div>`:''}</div>`:'';
+  const wk=(r.hr||SM.some(m=>shopSs(r,m).hr)||shopCl(r).length)?`<span class="sh-wk">${[...SHOP_WD].map((d,i)=>`<i class="${shopCl(r).includes(i)?'x':''}">${d}</i>`).join('')}</span>`:'';
+  const rvg=[{need:'要訂位',no:'不用訂',cant:'不能訂（排隊）'}[r.rk]||'',r.rv].filter(Boolean).join('・')||['午餐','晚餐'].map(m=>shopSs(r,m).rv?m.charAt(0)+'：'+shopSs(r,m).rv:'').filter(Boolean).join('／');
+  const ln=(ic,a,b)=>`<div class="shm-r"><i>${ic}</i><div>${a}${b?`<small>${b}</small>`:''}</div></div>`;
+  const sch=SL.length?SL.map(slt).join(' '):'還沒排進行程';
+  const schHint=adm?`<button class="shm-l" data-shsch="${esc(r.id)}">${SL.length?'改日期、餐別 ›':'選哪一天、哪一餐吃 ›'}</button>`:SL.length?'':'主辦人排好後會出現在「依日期」';
+  return `<div class="shm">${st}<div class="shm-i"><h3>${esc(r.n)}</h3><div class="sh-sub">${R?`<i style="background:${R.col}"></i>${R.n}`:'還沒分區'}${r.c?'・'+esc(r.c):''}</div>
+    ${pills?`<div class="sh2-p">${pills}</div>`:''}<div class="shm-qs">${Q}</div>
+    <div class="sh-h5">${SM.length>1?'午餐・晚餐':'營業'}</div><div class="shm-cs${SM.length>1?' two':''}">${SM.map(card).join('')}${one}</div>
+    ${ln('📅',cl||(wk?'沒有固定公休':'公休還沒填'),wk)}
+    ${rvg?ln('📞',esc(rvg),tel&&!rvg.includes(tel)?esc(tel):''):ln('📞','訂位還沒填','')}
+    ${ns?ln('🚉',ns.txt,''):''}
+    ${ln('🗓',sch,schHint)}
+    ${r.by&&r.fam?ln('🙋','推薦人：'+esc(r.by),''):''}
+    ${r.note?`<div class="sh-h5">介紹</div><p class="shm-n">${esc(r.note)}</p>`:''}
+    ${vid?`<div class="sh-h5">推薦影片</div><button class="sh-yt" data-shyt="${vid}|${ytStart(r.v)}" style="background-image:url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg')" aria-label="播放影片"><span>▶</span></button>`:''}
+    ${r.card&&CARDS[r.card]?`<div class="sh-act"><button data-full="${r.card}">看景點介紹 ›</button></div>`:''}</div></div>`;}
+function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));if(!r)return '';if(MOB)return shopDetailM(r);
   const R=shopRG(shopReg(r)),G=shopGalPhs(r),own=rsPhs(r).length>0,adm=RSP.own&&r.doc,rvg=[{need:'要訂位',no:'不用訂',cant:'不能訂（排隊）'}[r.rk]||'',r.rv].filter(Boolean).join('・');
   const SL=shopSlotsOf(r),row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'',vid=ytId(r.v),ext=!vid&&/^https:\/\/[^\s"<>]+$/.test(r.v||''),SM=shopSsMeals(r),ns=nearStation(rsLL(r));
   const slt=x=>`<span class="sh-t ${shopOff(r,x.d)?'wn':x.fix?'in':'pk'}">${shopOff(r,x.d)?'⚠ ':x.fix?'✓ ':''}${rsDayLab(x.d)}${x.m}${x.fix?'・已定':'・候選'}${shopOff(r,x.d)?'（那天公休）':''}</span>`;
@@ -4191,6 +4239,9 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 function shopClick(t){let el;
   if(el=t.closest('[data-shjump]')){const k=el.dataset.shjump;APP.shreg=k;if(MOB){renderResto();const b=document.querySelector('#maInfo .sh-rg.on');if(b)b.scrollIntoView({inline:'center',block:'nearest'});const g=document.querySelector('#maInfo .shg2-h');if(g)g.scrollIntoView({block:'nearest'});return true;}document.querySelectorAll('.sh-rg').forEach(b=>b.classList.toggle('on',b.dataset.shjump===k));
     const sec=el.closest('.rs').querySelector(`.sh-sec[data-shsec="${k}"]`);if(sec){sec.scrollIntoView({block:'start',behavior:'smooth'});sec.classList.remove('flash');void sec.offsetWidth;sec.classList.add('flash');}return true;}
+  if(el=t.closest('[data-shvid]')){const v=el.closest('.rsd-box').querySelector('.sh-yt');if(v){v.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>v.click(),450);}return true;}
+  if(el=t.closest('[data-shshare]')){const r=rsFind(el.dataset.shshare);if(r){const d={title:r.n,text:[r.n,r.c].filter(Boolean).join('・'),url:r.g||rsGmap(r)};if(navigator.share)navigator.share(d).catch(()=>{});else{try{navigator.clipboard.writeText(d.text+' '+d.url);rsToast('已複製店名與地圖連結');}catch(_){}}}return true;}
+  if(el=t.closest('[data-shsch]')){const id=el.dataset.shsch;shopSheetClose();rsEdit(id);const ed=document.getElementById('rsEd');if(ed){rsEsOpen(ed,'sch',true);const c=ed.querySelector('.ec[data-es="sch"]');if(c)setTimeout(()=>c.scrollIntoView({block:'start',behavior:'smooth'}),250);}return true;}
   if(el=t.closest('[data-shst]')){const st=el.parentNode.querySelector('.shst');st.scrollBy({left:+el.dataset.shst*st.clientWidth*.8,behavior:'smooth'});return true;}
   if(el=t.closest('[data-shyt]')){const [v,st]=el.dataset.shyt.split('|');const f=document.createElement('iframe');f.className='sh-ytf';f.src=`https://www.youtube.com/embed/${v}?autoplay=1&playsinline=1${+st?'&start='+st:''}`;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.title='推薦影片';el.replaceWith(f);return true;}
   if(el=t.closest('[data-shsel]')){shopSheet(el.dataset.shsel);return true;}
