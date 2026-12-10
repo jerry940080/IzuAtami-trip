@@ -2284,6 +2284,13 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **踩雷**：第一版 class 用 `rain`，撞到舊的 `.rain{margin-top:16px}`，整層往下掉 16px；改成 `rf-rain／rf-sun`。手機白名單規則（`html.app body>*:not(...)`）也加了 `#rfx`（雖然掛在 `<html>` 下其實不受影響）。
 - 驗證：scratchpad `rfx/t.js`（電腦 Day 3、手機行程頁：420ms 時過場在且已換成雨備、1.6 秒後過場消失、再按回晴天、無錯誤；錄影 `rfx/rain_d.gif`、`rain_m.gif`）、`check.js` 通過。
 
+### 2026-12-10 變更（一百八十七）：晴雨過場改柔和、漸進式進出
+使用者嫌（一百八十六）色調太突出，要柔和一點、跟原畫面漸進進出：
+- 色塊改淡色（雨：#c7d4e3／#8fa9c6／#eef3f8；晴：#f1dcc4／#e3b48c／#fbf4ea），透明度 .94，從 ±40% 位置**滑入同時淡入**（0.6 秒），出場滑出同時淡出（0.7 秒）。
+- 整層多一個背景：原畫面先**淡淡蒙上一層並模糊 6px**（`backdrop-filter`），出場時再慢慢清晰回來。
+- 字卡改白色半透明圓角卡＋柔和陰影（不再是粗黑框、硬陰影）；雨絲改深藍半透明細線、晴天光芒放慢。
+- 時間：650ms 換色、1.5 秒開始退場、2.3 秒移除。驗證 scratchpad `rfx/t.js`（`soft_d.gif`、`soft_m.gif`）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
