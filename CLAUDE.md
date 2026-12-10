@@ -2305,6 +2305,12 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 日期列的程式在 commit 96f498a，換天動畫選定後再接上 `setDay`／電腦版 `#dayN`。
 - 驗證：scratchpad `rfx/t.js`（電腦 Day 3、手機首頁：過場中已換雨備、結束後移除、無錯誤）、`check.js` 通過。
 
+### 2026-12-10 換天動畫樣板（沒放進網站）
+使用者看過四種換天動畫（A 日期列斜排滑動／B 撕日曆／C DAY 數字滾動／D 照片卡滑入）後決定**這個網站先不用**，等做「回憶錄」網站時再用。
+- 樣板程式存在 `tools/dayfx-templates.js`（網站沒有載入它）：`dayFx(variant,從第幾天,到第幾天,cb)`，variant＝'A'|'B'|'C'|'D'，天數是 0 起算的 `DAYS` 索引，`cb` 在畫面蓋住時執行（換天、重畫）。需要全域 `DAYS`（`date`、`wd`、`n`、`title`、`sub`）、`IMG`、`STAYS`（D 取當天照片）。
+- class 都在 `#dfx` 底下，C 的內部 class 用 `vC／cw／cc／cdt／clb` 前綴（`.lb`、`.dt` 和既有樣式撞名過）。
+- 錄影時的截圖與 GIF 在當時的 scratchpad `dfx/`（會被清掉），要看效果就重錄。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
