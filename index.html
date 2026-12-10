@@ -388,7 +388,7 @@ footer p{max-width:70ch}
 html.app{--tabh:66px}
 html.app,html.app body{height:100%;overflow:hidden;background:var(--color-bg)}
 html.app body{font-family:var(--font-body)}
-html.app body>*:not(#mapp):not(.modal):not(.lb):not(.mktip):not(.rsd):not(#rsToast){display:none!important}
+html.app body>*:not(#mapp):not(.modal):not(.lb):not(.mktip):not(.rsd):not(#rsToast):not(#rfx){display:none!important}
 #mapp{position:fixed;inset:0;z-index:30;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;font-synthesis:none}
 #mapp button{font-family:inherit;color:inherit}
 #mapp :focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
@@ -1596,6 +1596,44 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 
 /* ===== 變更（一百五十五）：電腦版每日頁右欄 P3 ===== */
 html.dk .dk-tl{padding:0 0 30px}
+
+/* ===== 晴雨切換的全畫面過場（變更（一百八十六）） ===== */
+#rfx{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:all;--d1:#142338;--d2:#3f6fa8;--d3:#e4eaf1;--ink:#142338}
+#rfx.rf-sun{--d1:#5b2a0c;--d2:#c67139;--d3:#f5ead8;--ink:#5b2a0c}
+#rfx .rf-sl{position:absolute;left:-20%;width:140%;will-change:transform}
+#rfx .s1{top:-28%;height:104%;background:var(--d1);clip-path:polygon(0 0,100% 0,100% 72%,86% 80%,70% 74%,52% 92%,34% 82%,18% 100%,0 88%);transform:translateX(-110%) skewY(-6deg)}
+#rfx .s2{bottom:-28%;height:88%;background:var(--d2);clip-path:polygon(0 22%,14% 8%,30% 18%,48% 0,66% 14%,82% 4%,100% 16%,100% 100%,0 100%);transform:translateX(110%) skewY(-6deg)}
+#rfx .s3{top:46%;height:7%;background:var(--d3);transform:translateX(-110%) skewY(-6deg);box-shadow:0 0 0 4px var(--d1)}
+#rfx.in .s1{animation:rfInL .32s cubic-bezier(.75,0,.2,1) forwards}
+#rfx.in .s3{animation:rfInL .3s .08s cubic-bezier(.75,0,.2,1) forwards}
+#rfx.in .s2{animation:rfInR .32s .04s cubic-bezier(.75,0,.2,1) forwards}
+#rfx.out .s1{animation:rfOutR .36s cubic-bezier(.7,0,.3,1) forwards}
+#rfx.out .s3{animation:rfOutR .3s cubic-bezier(.7,0,.3,1) forwards}
+#rfx.out .s2{animation:rfOutL .38s .03s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes rfInL{from{transform:translateX(-110%) skewY(-6deg)}to{transform:translateX(0) skewY(-6deg)}}
+@keyframes rfInR{from{transform:translateX(110%) skewY(-6deg)}to{transform:translateX(0) skewY(-6deg)}}
+@keyframes rfOutR{from{transform:translateX(0) skewY(-6deg)}to{transform:translateX(115%) skewY(-6deg)}}
+@keyframes rfOutL{from{transform:translateX(0) skewY(-6deg)}to{transform:translateX(-115%) skewY(-6deg)}}
+#rfx .rf-fx{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+#rfx.in .rf-fx{opacity:1;transition-delay:.18s}#rfx.out .rf-fx{opacity:0;transition-delay:0s}
+#rfx .rf-fx i{position:absolute;top:-20%;width:2px;border-radius:2px;background:linear-gradient(transparent,rgba(228,234,241,.9));transform:rotate(14deg);animation:rfDrop linear infinite}
+@keyframes rfDrop{from{transform:translate(0,0) rotate(14deg)}to{transform:translate(-32vh,140vh) rotate(14deg)}}
+#rfx .rf-ray{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(245,234,216,.22) 0 8deg,transparent 8deg 22deg);animation:rfSpin 6s linear infinite}
+@keyframes rfSpin{to{transform:rotate(360deg)}}
+#rfx .rf-card{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:clamp(12px,2.4vw,26px);padding:clamp(14px,2.2vw,24px) clamp(20px,3.4vw,40px);background:#fff;color:var(--ink);border:clamp(3px,.5vw,6px) solid var(--ink);box-shadow:clamp(8px,1.2vw,14px) clamp(8px,1.2vw,14px) 0 var(--d2);transform:translate(-50%,-50%) rotate(-7deg) scale(2.4);opacity:0;white-space:nowrap}
+#rfx.in .rf-card{animation:rfCard .42s .16s cubic-bezier(.2,1.6,.35,1) forwards}
+#rfx.out .rf-card{animation:rfCardOut .26s ease-in forwards}
+@keyframes rfCard{0%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}}
+@keyframes rfCardOut{from{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1)}to{opacity:0;transform:translate(30%,-50%) rotate(-3deg) scale(.9)}}
+#rfx .rf-ic{font-size:clamp(46px,8vw,96px);line-height:1;animation:rfBob .5s ease-in-out infinite alternate}
+@keyframes rfBob{to{transform:translateY(-6px) rotate(-6deg)}}
+#rfx .rf-t{display:flex;flex-direction:column;line-height:1.05}
+#rfx .rf-t b{font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:clamp(14px,2vw,22px);letter-spacing:.18em;color:var(--d2)}
+#rfx .rf-t strong{font-size:clamp(34px,6.6vw,78px);font-weight:900;letter-spacing:.04em;margin:2px 0}
+#rfx .rf-t small{font-size:clamp(13px,1.6vw,18px);font-weight:700;opacity:.8}
+#rfx .rf-day{position:absolute;right:6%;top:14%;font-family:Caprasimo,Georgia,serif;font-size:clamp(28px,6vw,72px);color:var(--d3);transform:rotate(-7deg) translateX(60px);opacity:0;text-shadow:4px 4px 0 var(--d2)}
+#rfx.in .rf-day{animation:rfDay .34s .26s cubic-bezier(.2,1.4,.35,1) forwards}#rfx.out .rf-day{opacity:0;transition:opacity .15s}
+@keyframes rfDay{to{opacity:1;transform:rotate(-7deg) translateX(0)}}
 /* ===== 電腦版每日頁：簡易／規劃兩個版本（變更（一百八十三）；簡易＝地圖＋右側照片牆 E、規劃＝現行版面＋推開地圖的看板 F） ===== */
 html.dk.dk-vs .dk-tl,html.dk.dk-vp .dk-gal{display:none}
 html.dk .dk-dayl.col .dk-tl,html.dk .dk-dayl.col .dk-gal,html.dk .dk-dayl.acol .dk-tl,html.dk .dk-dayl.acol .dk-gal{display:none}
@@ -5536,6 +5574,16 @@ function goEnds(d,S,i,gi){let cur=lodgingAt(d.n);
     if(j===i&&gi===-1)return {a:cur,b:nextLoc()};
     const G=s.go||[];for(let g=0;g<G.length;g++){const gg=G[g];if(j===i&&g===gi)return {a:cur,b:gg.to||nextLoc()};if(gg.to)cur=gg.to;}}
   return null;}
+/* 晴雨切換的全畫面過場（變更（一百八十六））：色塊從兩側斜切進來蓋滿畫面、中間跳出大字卡，蓋住時才真的換色，再從另一側切出去 */
+function rainFx(on,cb,day){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red||document.getElementById('rfx')){cb();return;}
+  const o=document.createElement('div');o.id='rfx';o.className=on?'rf-rain':'rf-sun';o.setAttribute('aria-hidden','true');
+  let fx='';if(on){for(let i=0;i<70;i++){const h=40+Math.random()*90;fx+=`<i style="left:${Math.random()*130}%;height:${h}px;opacity:${(.35+Math.random()*.6).toFixed(2)};animation-duration:${(.38+Math.random()*.3).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s"></i>`;}}else fx='<div class="rf-ray"></div>';
+  o.innerHTML=`<div class="rf-sl s1"></div><div class="rf-sl s2"></div><div class="rf-fx">${fx}</div><div class="rf-sl s3"></div>${day?`<div class="rf-day">${day}</div>`:''}
+    <div class="rf-card"><div class="rf-ic">${on?'☂':'☀'}</div><div class="rf-t"><b>${on?'RAINY DAY':'SUNNY DAY'}</b><strong>${on?'雨備模式':'晴天模式'}</strong><small>${on?'行程換成雨天版':'回到原本的行程'}</small></div></div>`;
+  document.documentElement.appendChild(o);void o.offsetWidth;o.classList.add("in");
+  setTimeout(()=>{try{cb();}catch(e){console.error(e);}},420);
+  setTimeout(()=>{o.classList.remove('in');o.classList.add('out');},1150);
+  setTimeout(()=>o.remove(),1600);}
 function mapClearSel(svg){svg.querySelectorAll('.selbub').forEach(x=>x.remove());svg.querySelectorAll('.mk.sel').forEach(g=>g.classList.remove('sel'));svg.querySelectorAll('text.sel-l').forEach(t=>t.classList.remove('sel-l'));
   svg.querySelectorAll('.hi,.dim').forEach(e=>e.classList.remove('hi','dim'));svg.classList.remove('gf');svg.querySelectorAll('.mk.ep').forEach(g=>g.classList.remove('ep'));}
 function mapSel(svg,k){const g=svg.querySelector(`.mk[data-key="${k}"]`);if(!g)return null;g.classList.add('sel');const ts=g.querySelectorAll(':scope>text'),t=ts[ts.length-1];if(t&&!/^\d+$/.test(t.textContent)){t.classList.add('sel-l');t.style.display='';}return g;}
@@ -5778,8 +5826,8 @@ function appClick(e){
   if(t.closest('.ma-row .xd a'))return true;
   if(el=t.closest('.ma-go[data-gx]')){const [a,b]=el.dataset.gx.split(':');xpToggle(el,xpKey(+a,+b));return true;}
   if(el=t.closest('.ma-row[data-stop]')){if(el.classList.contains('hx'))xpToggle(el,xpKey(+el.dataset.stop));return true;}
-  if(el=t.closest('[data-rainbtn]')){APP.rain=!APP.rain;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
-    applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();return true;}
+  if(el=t.closest('[data-rainbtn]')){const on=!APP.rain,d=DAYS[APP.day-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
+    applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();},APP.tab!=='home'&&d?d.date:'');return true;}
   if(el=t.closest('[data-mz]')){const Z=el.closest('#foods')?FZ:el.closest('#stays')?TZ:el.closest('#spots')?SZ:MZ,a=el.dataset.mz;if(a==='reset')Z.anim(1,Z.BW/2,Z.BH/2);else{const c=Z.mid();Z.anim(Z.z*(a==='in'?1.8:1/1.8),c[0],c[1]);}return true;}
   if(el=t.closest('#maRoute .mc-card[data-nav]')){const dn=+el.dataset.nav;setDay(APP.day+dn);return true;}
   if(el=t.closest('#maRoute .mc-card')){if(t.closest('a'))return true;const S=actStops(DAYS[APP.day]);
@@ -6068,7 +6116,7 @@ function deskInit(){
     try{rsTlPaint();}catch(_){}
     dkMode();const m=/^day(\d)$/.exec(cur||'');if(m){const n=+m[1];if(DZ[n]&&DZ[n].svg){rideLeg(DZ[n],null);mapClearSel(DZ[n].svg);}dkMapBuild(n);}}
   APP.rain=lsGet('izu-rain',false)===true;
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;APP.rain=!APP.rain;lsSet('izu-rain',APP.rain);dkRain(true);});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;const on=!APP.rain,m=/^day(\d)$/.exec(cur||''),d=m&&DAYS[+m[1]-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);dkRain(true);},d?d.date:'');});
   function dkFocus(li){const sec=li.closest('.day');dkOpen(sec,+li.dataset.si,li.dataset.gi==null?null:+li.dataset.gi);}
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
     if(el=t.closest('[data-stj]')){e.stopPropagation();stayJump(el.dataset.stj);return;}
