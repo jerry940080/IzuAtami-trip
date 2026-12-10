@@ -1597,46 +1597,48 @@ html.app .td-new{display:block;width:100%;margin:0 0 12px;padding:11px}
 /* ===== 變更（一百五十五）：電腦版每日頁右欄 P3 ===== */
 html.dk .dk-tl{padding:0 0 30px}
 
-/* ===== 晴雨切換的全畫面過場（變更（一百八十六）；（一百八十七）改柔和、漸進） ===== */
-#rfx{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:all;--d1:#c7d4e3;--d2:#8fa9c6;--d3:#eef3f8;--ink:#2f4a66;--ac:#5a7fa8;background:rgba(228,234,241,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .6s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}
-#rfx.rf-sun{--d1:#f1dcc4;--d2:#e3b48c;--d3:#fbf4ea;--ink:#7a4320;--ac:#c67139;background:rgba(245,234,216,0)}
-#rfx.in{background:rgba(228,234,241,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#rfx.rf-sun.in{background:rgba(245,234,216,.45)}
-#rfx.out{background:rgba(228,234,241,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition-duration:.7s}
-#rfx .rf-sl{position:absolute;left:-20%;width:140%;will-change:transform,opacity;opacity:0}
-#rfx .s1{top:-28%;height:104%;background:var(--d1);clip-path:polygon(0 0,100% 0,100% 72%,86% 80%,70% 74%,52% 92%,34% 82%,18% 100%,0 88%);transform:translateX(-40%) skewY(-6deg)}
-#rfx .s2{bottom:-28%;height:88%;background:var(--d2);clip-path:polygon(0 22%,14% 8%,30% 18%,48% 0,66% 14%,82% 4%,100% 16%,100% 100%,0 100%);transform:translateX(40%) skewY(-6deg)}
-#rfx .s3{top:46%;height:6%;background:var(--d3);transform:translateX(-40%) skewY(-6deg)}
-#rfx.in .s1{animation:rfInL .6s cubic-bezier(.33,0,.2,1) forwards}
-#rfx.in .s3{animation:rfInL .6s .1s cubic-bezier(.33,0,.2,1) forwards}
-#rfx.in .s2{animation:rfInR .6s .05s cubic-bezier(.33,0,.2,1) forwards}
-#rfx.out .s1{animation:rfOutR .7s cubic-bezier(.6,0,.4,1) forwards}
-#rfx.out .s3{animation:rfOutR .6s cubic-bezier(.6,0,.4,1) forwards}
-#rfx.out .s2{animation:rfOutL .7s .04s cubic-bezier(.6,0,.4,1) forwards}
-@keyframes rfInL{from{opacity:0;transform:translateX(-40%) skewY(-6deg)}to{opacity:.94;transform:translateX(0) skewY(-6deg)}}
-@keyframes rfInR{from{opacity:0;transform:translateX(40%) skewY(-6deg)}to{opacity:.94;transform:translateX(0) skewY(-6deg)}}
-@keyframes rfOutR{from{opacity:.94;transform:translateX(0) skewY(-6deg)}to{opacity:0;transform:translateX(40%) skewY(-6deg)}}
-@keyframes rfOutL{from{opacity:.94;transform:translateX(0) skewY(-6deg)}to{opacity:0;transform:translateX(-40%) skewY(-6deg)}}
+/* ===== 晴雨切換的全畫面過場（變更（一百八十六）；（一百八十七）柔和；（一百八十八）改成「日期列＋閃電」） ===== */
+#rfx{position:fixed;inset:0;z-index:10000;overflow:hidden;pointer-events:all;--bg:rgba(52,66,84,.62);--ink:#2f4a66;--ac:#4f79a8;--sub:#eef3f8;
+  background:rgba(52,66,84,0);-webkit-backdrop-filter:blur(0) grayscale(0);backdrop-filter:blur(0) grayscale(0);transition:background .55s ease,backdrop-filter .55s ease,-webkit-backdrop-filter .55s ease}
+#rfx.rf-sun{--bg:rgba(150,98,58,.45);--ink:#7a4320;--ac:#c67139;--sub:#fff6ea;background:rgba(150,98,58,0)}
+#rfx.in{background:var(--bg);-webkit-backdrop-filter:blur(5px) grayscale(.75);backdrop-filter:blur(5px) grayscale(.75)}
+#rfx.rf-sun.in{-webkit-backdrop-filter:blur(5px) sepia(.35);backdrop-filter:blur(5px) sepia(.35)}
+#rfx.out{background:rgba(52,66,84,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition-duration:.7s}
 #rfx .rf-fx{position:absolute;inset:0;opacity:0;transition:opacity .5s}
-#rfx.in .rf-fx{opacity:1;transition-delay:.2s}#rfx.out .rf-fx{opacity:0;transition-delay:0s}
-#rfx .rf-fx i{position:absolute;top:-20%;width:1.5px;border-radius:2px;background:linear-gradient(transparent,rgba(63,95,135,.45));transform:rotate(14deg);animation:rfDrop linear infinite}
+#rfx.in .rf-fx{opacity:1;transition-delay:.15s}#rfx.out .rf-fx{opacity:0;transition-delay:0s}
+#rfx .rf-fx i{position:absolute;top:-20%;width:1.5px;border-radius:2px;background:linear-gradient(transparent,rgba(235,242,250,.75));transform:rotate(14deg);animation:rfDrop linear infinite}
 @keyframes rfDrop{from{transform:translate(0,0) rotate(14deg)}to{transform:translate(-32vh,140vh) rotate(14deg)}}
-#rfx .rf-ray{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,250,240,.32) 0 8deg,transparent 8deg 22deg);animation:rfSpin 10s linear infinite}
+#rfx .rf-ray{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,rgba(255,246,230,.22) 0 8deg,transparent 8deg 22deg);animation:rfSpin 12s linear infinite}
 @keyframes rfSpin{to{transform:rotate(360deg)}}
-#rfx .rf-card{position:absolute;left:50%;top:50%;display:flex;align-items:center;gap:clamp(12px,2.4vw,24px);padding:clamp(14px,2.2vw,22px) clamp(20px,3.4vw,36px);background:rgba(255,255,255,.92);color:var(--ink);border-radius:18px;box-shadow:0 18px 50px rgba(40,50,70,.18);transform:translate(-50%,-50%) rotate(-4deg) scale(.9);opacity:0;white-space:nowrap}
-#rfx.in .rf-card{animation:rfCard .55s .22s cubic-bezier(.2,1.1,.3,1) forwards}
-#rfx.out .rf-card{animation:rfCardOut .45s ease-in forwards}
-@keyframes rfCard{from{opacity:0;transform:translate(-50%,-45%) rotate(-4deg) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}}
-@keyframes rfCardOut{from{opacity:1;transform:translate(-50%,-50%) rotate(-4deg) scale(1)}to{opacity:0;transform:translate(-50%,-55%) rotate(-4deg) scale(.96)}}
-#rfx .rf-ic{font-size:clamp(42px,7vw,84px);line-height:1;color:var(--ac);animation:rfBob 1.2s ease-in-out infinite alternate}
-@keyframes rfBob{to{transform:translateY(-4px) rotate(-4deg)}}
-#rfx .rf-t{display:flex;flex-direction:column;line-height:1.08}
-#rfx .rf-t b{font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:clamp(13px,1.8vw,19px);letter-spacing:.18em;color:var(--ac)}
-#rfx .rf-t strong{font-size:clamp(30px,5.6vw,64px);font-weight:800;letter-spacing:.04em;margin:2px 0}
-#rfx .rf-t small{font-size:clamp(13px,1.5vw,17px);font-weight:600;opacity:.7}
-#rfx .rf-day{position:absolute;right:6%;top:14%;font-family:Caprasimo,Georgia,serif;font-size:clamp(26px,5.4vw,64px);color:#fff;transform:rotate(-4deg) translateY(10px);opacity:0;text-shadow:0 3px 14px rgba(40,50,70,.18)}
-#rfx.in .rf-day{animation:rfDay .55s .35s ease-out forwards}#rfx.out .rf-day{opacity:0;transition:opacity .3s}
-@keyframes rfDay{to{opacity:.9;transform:rotate(-4deg) translateY(0)}}
+/* 閃一下：雨天是閃電、晴天是暖光 */
+#rfx .rf-fl{position:absolute;inset:0;background:#f4f8fc;opacity:0;pointer-events:none}
+#rfx.rf-sun .rf-fl{background:radial-gradient(circle at 50% 45%,#fff3dc,rgba(255,236,205,.7) 45%,rgba(255,236,205,0) 75%)}
+#rfx.in .rf-fl{animation:rfFlash .5s .58s ease-out}
+@keyframes rfFlash{0%{opacity:0}12%{opacity:.85}30%{opacity:.25}42%{opacity:.6}100%{opacity:0}}
+#rfx .rf-bolt{position:absolute;left:58%;top:-4%;width:clamp(34px,5vw,64px);height:46%;opacity:0;filter:drop-shadow(0 0 10px rgba(255,255,255,.9))}
+#rfx.in .rf-bolt{animation:rfBolt .45s .58s ease-out}
+@keyframes rfBolt{0%{opacity:0}10%{opacity:1}35%{opacity:.4}45%{opacity:1}100%{opacity:0}}
+/* 日期列：斜斜往右上排，當天最大 */
+#rfx .rf-cal{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateX(40vw);opacity:0}
+#rfx.in .rf-cal{animation:rfCal .7s .1s cubic-bezier(.2,.9,.25,1) forwards}
+#rfx.out .rf-cal{animation:rfCalOut .6s cubic-bezier(.6,0,.4,1) forwards}
+@keyframes rfCal{from{transform:translateX(40vw);opacity:0}to{transform:none;opacity:1}}
+@keyframes rfCalOut{from{transform:none;opacity:1}to{transform:translateX(-30vw);opacity:0}}
+#rfx .rf-d{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%) rotate(-8deg) scale(var(--s));text-align:center;color:#fff;opacity:var(--o);white-space:nowrap}
+#rfx .rf-d b{display:block;font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:clamp(54px,9vw,120px);line-height:.95;text-shadow:0 4px 18px rgba(20,30,45,.35)}
+#rfx .rf-d small{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.9);color:var(--ink);font-size:clamp(12px,1.3vw,16px);font-weight:800;letter-spacing:.04em}
+#rfx .rf-d.c b{font-size:clamp(96px,16vw,210px);color:#fff}
+#rfx .rf-d.c small{font-size:clamp(14px,1.7vw,20px);background:#fff;color:var(--ac)}
+/* 當天數字上蓋一個晴雨章（閃的時候蓋上去） */
+#rfx .rf-st{position:absolute;right:-.42em;top:-.2em;width:1.3em;height:1.3em;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:clamp(28px,4.4vw,58px);
+  box-shadow:0 6px 18px rgba(20,30,45,.3);transform:scale(2.2) rotate(-20deg);opacity:0}
+#rfx.in .rf-st{animation:rfStamp .38s .62s cubic-bezier(.2,1.5,.35,1) forwards}
+@keyframes rfStamp{to{transform:scale(1) rotate(8deg);opacity:1}}
+#rfx .rf-lab{position:absolute;left:50%;bottom:16%;transform:translate(-50%,12px);opacity:0;text-align:center;color:#fff;white-space:nowrap}
+#rfx .rf-lab strong{display:block;font-size:clamp(24px,3.4vw,40px);font-weight:800;letter-spacing:.06em;text-shadow:0 3px 14px rgba(20,30,45,.35)}
+#rfx .rf-lab span{display:block;margin-top:4px;font-size:clamp(13px,1.4vw,17px);font-weight:600;color:var(--sub);opacity:.9}
+#rfx.in .rf-lab{animation:rfLab .5s .75s ease-out forwards}#rfx.out .rf-lab{opacity:0;transition:opacity .3s}
+@keyframes rfLab{to{opacity:1;transform:translate(-50%,0)}}
 /* ===== 電腦版每日頁：簡易／規劃兩個版本（變更（一百八十三）；簡易＝地圖＋右側照片牆 E、規劃＝現行版面＋推開地圖的看板 F） ===== */
 html.dk.dk-vs .dk-tl,html.dk.dk-vp .dk-gal{display:none}
 html.dk .dk-dayl.col .dk-tl,html.dk .dk-dayl.col .dk-gal,html.dk .dk-dayl.acol .dk-tl,html.dk .dk-dayl.acol .dk-gal{display:none}
@@ -5577,16 +5579,23 @@ function goEnds(d,S,i,gi){let cur=lodgingAt(d.n);
     if(j===i&&gi===-1)return {a:cur,b:nextLoc()};
     const G=s.go||[];for(let g=0;g<G.length;g++){const gg=G[g];if(j===i&&g===gi)return {a:cur,b:gg.to||nextLoc()};if(gg.to)cur=gg.to;}}
   return null;}
-/* 晴雨切換的全畫面過場（變更（一百八十六））：色塊從兩側斜切進來蓋滿畫面、中間跳出大字卡，蓋住時才真的換色，再從另一側切出去 */
-function rainFx(on,cb,day){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red||document.getElementById('rfx')){cb();return;}
+/* 晴雨切換的全畫面過場（變更（一百八十八））：畫面暗下來、下雨，這趟 8 天的日期斜斜排成一列滑進來，當天最大；
+   閃一下（雨天閃電、晴天暖光）的同時當天蓋上晴雨章，這一刻才真的換色、重畫，之後整列往左滑出去。n＝當天第幾天（0＝不在某一天，用今天或 Day 1） */
+function rainFx(on,cb,n){const red=matchMedia('(prefers-reduced-motion: reduce)').matches;if(red||document.getElementById('rfx')){cb();return;}
   const o=document.createElement('div');o.id='rfx';o.className=on?'rf-rain':'rf-sun';o.setAttribute('aria-hidden','true');
-  let fx='';if(on){for(let i=0;i<70;i++){const h=40+Math.random()*90;fx+=`<i style="left:${Math.random()*130}%;height:${h}px;opacity:${(.35+Math.random()*.6).toFixed(2)};animation-duration:${(.38+Math.random()*.3).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s"></i>`;}}else fx='<div class="rf-ray"></div>';
-  o.innerHTML=`<div class="rf-sl s1"></div><div class="rf-sl s2"></div><div class="rf-fx">${fx}</div><div class="rf-sl s3"></div>${day?`<div class="rf-day">${day}</div>`:''}
-    <div class="rf-card"><div class="rf-ic">${on?'☂':'☀'}</div><div class="rf-t"><b>${on?'RAINY DAY':'SUNNY DAY'}</b><strong>${on?'雨備模式':'晴天模式'}</strong><small>${on?'行程換成雨天版':'回到原本的行程'}</small></div></div>`;
+  let c=n||0;if(!c){try{const t=todayIdx();c=t>=0?t+1:1;}catch(e){c=1;}}
+  const mob=innerWidth<640,dx=mob?30:16,dy=mob?7:6;
+  const cal=DAYS.map(d=>{const k=d.n-c,a=Math.abs(k);if(a>3)return'';
+    const sc=k?Math.max(.42,.62-a*.06):1,op=k?Math.max(.35,.85-a*.18):1;
+    return `<div class="rf-d${k?'':' c'}" style="--x:${50+k*dx}%;--y:${46-k*dy}%;--s:${sc};--o:${op}"><b>${+d.date.split('/')[1]}${k?'':`<span class="rf-st">${on?'☂':'☀'}</span>`}</b><small>${d.date}（${d.wd}）</small></div>`;}).join('');
+  let fx='';if(on){for(let i=0;i<80;i++){const h=40+Math.random()*90;fx+=`<i style="left:${Math.random()*130}%;height:${h}px;opacity:${(.3+Math.random()*.6).toFixed(2)};animation-duration:${(.38+Math.random()*.3).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s"></i>`;}}else fx='<div class="rf-ray"></div>';
+  const bolt=on?'<svg class="rf-bolt" viewBox="0 0 40 120" preserveAspectRatio="none"><path d="M24 0 L8 52 L20 54 L6 120 L34 44 L21 42 L32 0Z" fill="#fff"/></svg>':'';
+  o.innerHTML=`<div class="rf-fx">${fx}</div>${bolt}<div class="rf-cal">${cal}</div><div class="rf-fl"></div>
+    <div class="rf-lab"><strong>${on?'雨備模式':'晴天模式'}</strong><span>${on?'行程換成雨天版':'回到原本的行程'}</span></div>`;
   document.documentElement.appendChild(o);void o.offsetWidth;o.classList.add("in");
-  setTimeout(()=>{try{cb();}catch(e){console.error(e);}},650);
-  setTimeout(()=>{o.classList.remove('in');o.classList.add('out');},1500);
-  setTimeout(()=>o.remove(),2300);}
+  setTimeout(()=>{try{cb();}catch(e){console.error(e);}},640);
+  setTimeout(()=>{o.classList.remove('in');o.classList.add('out');},1750);
+  setTimeout(()=>o.remove(),2500);}
 function mapClearSel(svg){svg.querySelectorAll('.selbub').forEach(x=>x.remove());svg.querySelectorAll('.mk.sel').forEach(g=>g.classList.remove('sel'));svg.querySelectorAll('text.sel-l').forEach(t=>t.classList.remove('sel-l'));
   svg.querySelectorAll('.hi,.dim').forEach(e=>e.classList.remove('hi','dim'));svg.classList.remove('gf');svg.querySelectorAll('.mk.ep').forEach(g=>g.classList.remove('ep'));}
 function mapSel(svg,k){const g=svg.querySelector(`.mk[data-key="${k}"]`);if(!g)return null;g.classList.add('sel');const ts=g.querySelectorAll(':scope>text'),t=ts[ts.length-1];if(t&&!/^\d+$/.test(t.textContent)){t.classList.add('sel-l');t.style.display='';}return g;}
@@ -5830,7 +5839,7 @@ function appClick(e){
   if(el=t.closest('.ma-go[data-gx]')){const [a,b]=el.dataset.gx.split(':');xpToggle(el,xpKey(+a,+b));return true;}
   if(el=t.closest('.ma-row[data-stop]')){if(el.classList.contains('hx'))xpToggle(el,xpKey(+el.dataset.stop));return true;}
   if(el=t.closest('[data-rainbtn]')){const on=!APP.rain,d=DAYS[APP.day-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
-    applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();},APP.tab!=='home'&&d?d.date:'');return true;}
+    applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();},APP.tab!=='home'&&d?d.n:0);return true;}
   if(el=t.closest('[data-mz]')){const Z=el.closest('#foods')?FZ:el.closest('#stays')?TZ:el.closest('#spots')?SZ:MZ,a=el.dataset.mz;if(a==='reset')Z.anim(1,Z.BW/2,Z.BH/2);else{const c=Z.mid();Z.anim(Z.z*(a==='in'?1.8:1/1.8),c[0],c[1]);}return true;}
   if(el=t.closest('#maRoute .mc-card[data-nav]')){const dn=+el.dataset.nav;setDay(APP.day+dn);return true;}
   if(el=t.closest('#maRoute .mc-card')){if(t.closest('a'))return true;const S=actStops(DAYS[APP.day]);
@@ -6119,7 +6128,7 @@ function deskInit(){
     try{rsTlPaint();}catch(_){}
     dkMode();const m=/^day(\d)$/.exec(cur||'');if(m){const n=+m[1];if(DZ[n]&&DZ[n].svg){rideLeg(DZ[n],null);mapClearSel(DZ[n].svg);}dkMapBuild(n);}}
   APP.rain=lsGet('izu-rain',false)===true;
-  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;const on=!APP.rain,m=/^day(\d)$/.exec(cur||''),d=m&&DAYS[+m[1]-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);dkRain(true);},d?d.date:'');});
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;const on=!APP.rain,m=/^day(\d)$/.exec(cur||''),d=m&&DAYS[+m[1]-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);dkRain(true);},d?d.n:0);});
   function dkFocus(li){const sec=li.closest('.day');dkOpen(sec,+li.dataset.si,li.dataset.gi==null?null:+li.dataset.gi);}
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
     if(el=t.closest('[data-stj]')){e.stopPropagation();stayJump(el.dataset.stj);return;}
