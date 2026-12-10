@@ -1665,6 +1665,15 @@ html.dk .dk-map .reg-chip{top:64px}
 .dk-map svg.pm .mk.sel:not(.pk)>text{display:none}
 .dk-map svg.pm .mk{opacity:1!important}
 .dk-map svg .mk.hov .mth .rg{stroke:#d93025;stroke-width:5}
+.tl .tth,.tl .xps,.tl .xlk{display:none}
+html.dk.dk-vp .dk-tl .tl li{grid-template-columns:46px 22px minmax(0,1fr) auto}
+html.dk.dk-vp .dk-tl .tl .tth{display:block;width:48px;height:48px;border-radius:9px;background:#c9b9a0 center/cover;margin:6px 6px 6px 4px;align-self:start}
+html.dk.dk-vp .dk-tl .tl li.sel{background:#fff;box-shadow:0 2px 10px rgba(60,40,20,.14);outline:2px solid #d93025;outline-offset:-2px}
+html.dk.dk-vp .dk-tl .tl .xps{display:flex;gap:6px;margin:8px 0 6px}
+html.dk.dk-vp .dk-tl .tl .xps b{flex:1 1 0;min-width:0;max-width:84px;height:60px;border-radius:8px;background:#c9b9a0 center/cover;cursor:zoom-in}
+html.dk.dk-vp .dk-tl .tl .xlk{display:flex;gap:14px;align-items:center;margin:4px 0 2px;flex-wrap:wrap}
+html.dk.dk-vp .dk-tl .tl .xlk a{font-size:13px;font-weight:700;color:#c67139;text-decoration:none;cursor:pointer}
+html.dk.dk-vp .dk-tl .tl .x>.xl{display:none}
 
 html.dk .dk-tl>:not(.dk-hd){margin-left:22px;margin-right:22px}
 .dk-hd{position:relative}
@@ -3417,7 +3426,12 @@ function bgRow(ls){
   return '<div class="mapbg"><b>圖中鐵道</b>'+ls.map(L=>'<span class="lg"><i style="border-color:'+L.c+'"></i>'+L.n+'</span>').join('')+'</div>';
 }
 /* 時刻表一列一列的 HTML（電腦版雨備切換時重畫，變更（一百三十三）） */
-function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return `<li class="${r.move?'move':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${r.h}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span></li>`;}).join('');}
+function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return `<li class="${r.move?'move':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${r.h}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${tlXps(r)}${r.card?`<span class="xlk">${typeof gUrl==='function'&&gUrl(r.card)?`<a class="xg" href="${gUrl(r.card)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}<a class="xl2" data-xcard="${r.card}">看完整介紹 ›</a></span>`:''}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span>${tlTh(r)}</li>`;}).join('');}
+/* 規劃版時間軸（變更（一百八十四），使用者選 G）：每列右邊一張小圖，展開時多三張小照片＋Google 地圖連結 */
+function tlImgs(k){if(!k)return [];let L=[].concat(IMG[k]||[]);try{const St=STAYS.find(x=>x.key===k);if(St&&L.length){const h=St.hero||0;L=[L[h]].concat(L.filter((_,j)=>j!==h));}}catch(_){}
+  if(!L.length&&CARDS[k]){try{const w=cardImg(k);if(w)L=[w];}catch(_){}}return L;}
+function tlTh(r){if(r.move||!r.card)return '';const u=tlImgs(r.card)[0];return u?`<b class="tth" style="background-image:url('${u}')"></b>`:'';}
+function tlXps(r){if(r.move||!r.card)return '';const L=tlImgs(r.card).slice(0,3);return L.length>1?`<span class="xps">${L.map(u=>`<b class="xph" data-xcard="${r.card}" style="background-image:url('${u}')"></b>`).join('')}</span>`:'';}
 const daysEl=document.getElementById('days');
 const dayBlocks=DAYS.map(d=>{
   const mcfg=dayMapCfg(d);d._mcfg=mcfg;
@@ -5988,11 +6002,18 @@ function deskInit(){
   function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po'))return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(400,Math.max(300,innerWidth*.26)):440);
     let pw=Math.min(400,vw*.6-col);if(pw<320){lay.classList.add('acol');pw=Math.min(400,vw*.6);}lay.style.setProperty('--pw',Math.round(pw)+'px');} // 地圖至少佔 40%：放不下就先把右欄收起來
   function dkFocusMap(n,o={}){const d=DAYS[n-1],Z=DZ[n],lay=document.querySelector(`.dk-map[data-day="${n}"]`).closest('.dk-dayl');if(!Z||!Z.svg||!lay._sel)return;
-    Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,{ppk:110,D:o.noAnim?1:460});
+    Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,{ppk:110,D:o.noAnim?1:460,vw:Z.BW-130,vh:Z.BH-90});
     Z.svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));let ks=[];if(sl.gi!=null){const e=goEnds(d,S,sl.si,sl.gi);if(e)ks=[e.a,e.b];}else ks=[stopLoc(d,S,sl.si)];
     ks.filter(Boolean).forEach(k=>{const g=Z.svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('pk');mapFront(g);}});try{layoutLabels(Z.svg);}catch(_){}} // 只有點的那一站是紅色地標
   function dkOpen(sec,si,gi){const n=+sec.id.slice(3),d=DAYS[n-1],S=actStops(d),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');if(!S[si])return;
-    gi=gi==null?null:gi;lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;lay.classList.add('po');dkFit(lay);
+    gi=gi==null?null:gi;
+    if(DKVM==='p'){ // 規劃版（G）：不開左邊看板，時間軸那一列原地展開（一次一列）；再點同一列收起、地圖回全天
+      const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);
+      if(lay._sel&&lay._sel.si===si&&lay._sel.gi===gi){dkClose(sec);return;}
+      lay._sel={si,gi};pn.hidden=true;lay.classList.remove('po','acol');
+      sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));if(li){li.classList.add('sel');if(li.classList.contains('hx'))li.classList.add('xo');setTimeout(()=>li.scrollIntoView({block:'nearest',behavior:'smooth'}),30);}
+      const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);return;}
+    lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;lay.classList.add('po');dkFit(lay);
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);if(li){li.classList.add('sel');li.scrollIntoView({block:'nearest',behavior:'smooth'});}
     sec.querySelectorAll('.dk-gc').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.dk-gc[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
     const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);}
@@ -6009,7 +6030,7 @@ function deskInit(){
     if(el=t.closest('.dk-pnl [data-pbig],.dk-pnl [data-pbig2]')){const sec=el.closest('.day'),lay=sec.querySelector('.dk-dayl'),d=DAYS[+sec.id.slice(3)-1],s=actStops(d)[lay._sel.si],k=s.card||locOf(s);if(k&&CARDS[k])openCard(k);return;}
     if(el=t.closest('.dk-pnl [data-xcard]')){openCard(el.dataset.xcard);return;}
     if(el=t.closest('.dk-gal [data-gsi]')){dkOpen(el.closest('.day'),+el.dataset.gsi);return;}});
-  addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dk-map .mk-a[data-k]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}if(e.key!=='Escape')return;const m=/^day(\d)$/.exec(cur||'');if(!m||!document.getElementById('modal').hidden||!document.getElementById('lb').hidden)return;const sec=document.getElementById('day'+m[1]);if(sec)dkClose(sec);});
+  addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dk-map .mk-a[data-k]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}if(e.key!=='Escape')return;const m=/^day(\d)$/.exec(cur||'');if(!m||!document.getElementById('modal').hidden||!document.getElementById('lb').hidden)return;const sec=document.getElementById('day'+m[1]);if(sec)dkClose(sec);},true);
   document.addEventListener('scroll',e=>{const g=e.target;if(!g.classList||!g.classList.contains('dk-gal'))return;clearTimeout(g._t);g._t=setTimeout(()=>{const sec=g.closest('.day'),n=+sec.id.slice(3),Z=DZ[n];if(!Z||!Z.svg||Z.svg.classList.contains('pm'))return;
     const top=g.getBoundingClientRect().top+90;let best=null;g.querySelectorAll('.dk-gc').forEach(c=>{if(c.getBoundingClientRect().top<top+120)best=c;});dkHov(Z.svg,best&&best.dataset.k);},60);},true);
   function dkHov(svg,k){svg.querySelectorAll('.mk.hov').forEach(x=>x.classList.remove('hov'));if(!k)return;const g=svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('hov');mapFront(g);}}
@@ -6032,7 +6053,7 @@ function deskInit(){
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
     if(el=t.closest('[data-stj]')){e.stopPropagation();stayJump(el.dataset.stj);return;}
     if(el=t.closest('.dk-map [data-mz]')){const n=+el.closest('.dk-map').dataset.day,Z=DZ[n];if(!Z||!Z.svg)return;const a=el.dataset.mz;if(a==='reset'){const sec=el.closest('.day'),lay=sec.querySelector('.dk-dayl');if(lay._sel){dkClose(sec);return;}mapClearSel(Z.svg);Z.anim(1,Z.BW/2,Z.BH/2,()=>Z.relayout());}else{const c=Z.mid();Z.anim(Z.z*(a==='in'?1.8:1/1.8),c[0],c[1],()=>Z.relayout());}return;}
-    if(el=t.closest('.dk-dayl .tl li[data-si]')){if(t.closest('.xl'))return;dkFocus(el);return;}
+    if(el=t.closest('.dk-dayl .tl li[data-si]')){if(t.closest('.x'))return;dkFocus(el);return;}
     if(el=t.closest('.dk-map .mk-a[data-k]')){const k=el.dataset.k,sec=el.closest('.day'),d=DAYS[+sec.id.slice(3)-1];const si=actStops(d).findIndex(x=>locOf(x)===k);if(si<0)return;dkOpen(sec,si);}});
   // 滑鼠：滾輪縮放、拖曳平移（拖過就吃掉接下來的 click）
   document.querySelectorAll('.dk-map').forEach(box=>{const n=+box.dataset.day;let drag=null;
@@ -6106,7 +6127,8 @@ function txMapInit(){
 }
 /* 桌機時刻表：點有 ⌄ 的列展開說明（變更（七十六）） */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
-  if(el=t.closest('.tl .xl[data-xcard]')){e.preventDefault();openCard(el.dataset.xcard);return;}
+  if(el=t.closest('.tl .xl[data-xcard],.tl .xl2[data-xcard],.tl .xph[data-xcard]')){e.preventDefault();openCard(el.dataset.xcard);return;}
+  if(t.closest('.tl .xg'))return;
   if(el=t.closest('.tl li.hx')){if(el.closest('.dk-dayl'))return;tlXo(el);}});
 function tlXo(el){const on=!el.classList.contains('xo');if(on)el.closest('.tl').querySelectorAll('li.xo').forEach(x=>x.classList.remove('xo'));el.classList.toggle('xo',on);} // 一次只展開一列
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.tl li.hx')){e.preventDefault();tlXo(e.target);}});
