@@ -1601,6 +1601,22 @@ html.dk.dk-vs .dk-tl,html.dk.dk-vp .dk-gal{display:none}
 html.dk .dk-dayl.col .dk-tl,html.dk .dk-dayl.col .dk-gal,html.dk .dk-dayl.acol .dk-tl,html.dk .dk-dayl.acol .dk-gal{display:none}
 html.dk .dk-pnl{width:var(--pw,400px);flex:none;height:100vh;overflow-y:auto;background:#fffdf9;border-right:1px solid var(--rule);box-shadow:6px 0 20px rgba(40,25,10,.10);position:relative;z-index:6;scrollbar-width:thin}
 html.dk .dk-pnl[hidden]{display:none}
+/* 簡易版看板：滑入／滑出，不重畫地圖 */
+html.dk.dk-vs .dk-dayl{position:relative}
+html.dk.dk-vs .dk-pnl{position:absolute;left:0;top:0;bottom:0;height:auto;z-index:8;transform:translateX(-104%);transition:transform .34s cubic-bezier(.2,.8,.2,1),opacity .34s;visibility:hidden}
+html.dk.dk-vs .dk-pnl[hidden]{display:block}
+html.dk.dk-vs .dk-dayl.po .dk-pnl{transform:none;visibility:visible}
+html.dk.dk-vs .dk-dayl.closing .dk-pnl{visibility:visible}
+html.dk.dk-vs .dk-msvg{transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+/* 浮在地圖上的卡片（變更（一百八十五）：使用者選 B 卡片＋A 按鈕） */
+html.dk.dk-vs .dk-pnl{left:16px;top:16px;bottom:16px;border-radius:20px;border:0;box-shadow:0 18px 50px rgba(40,25,10,.28);transform:translateX(calc(-100% - 30px));opacity:0}
+html.dk.dk-vs .dk-dayl.po .dk-pnl{opacity:1}
+html.dk.dk-vs .dk-pnl .dk-ph{border-radius:20px 20px 0 0}
+/* 標題下的兩顆按鈕（各自顏色） */
+.dk-pa2{display:flex;gap:8px;margin:10px 0 12px}
+.dk-pa2 a,.dk-pa2 button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 10px;border:0;border-radius:12px;font:inherit;font-size:14.5px;font-weight:800;color:#fff;text-decoration:none;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+.dk-pa2 .g{background:#1a73e8}.dk-pa2 .c{background:#c67139}
+.dk-pa2 i{font-style:normal}
 .dk-ph{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:rgba(255,253,249,.96);border-bottom:1px solid var(--rule)}
 .dk-ph button{border:0;background:#f1e6d3;border-radius:99px;font:inherit;font-size:13.5px;font-weight:700;padding:7px 13px;cursor:pointer;color:#2a2420}
 .dk-pb{padding:16px 20px 28px}
@@ -1666,14 +1682,6 @@ html.dk .dk-map .reg-chip{top:64px}
 .dk-map svg.pm .mk{opacity:1!important}
 .dk-map svg .mk.hov .mth .rg{stroke:#d93025;stroke-width:5}
 .tl .tth,.tl .xps,.tl .xlk{display:none}
-html.dk.dk-vp .dk-tl .tl li{grid-template-columns:46px 22px minmax(0,1fr) auto}
-html.dk.dk-vp .dk-tl .tl .tth{display:block;width:48px;height:48px;border-radius:9px;background:#c9b9a0 center/cover;margin:6px 6px 6px 4px;align-self:start}
-html.dk.dk-vp .dk-tl .tl li.sel{background:#fff;box-shadow:0 2px 10px rgba(60,40,20,.14);outline:2px solid #d93025;outline-offset:-2px}
-html.dk.dk-vp .dk-tl .tl .xps{display:flex;gap:6px;margin:8px 0 6px}
-html.dk.dk-vp .dk-tl .tl .xps b{flex:1 1 0;min-width:0;max-width:84px;height:60px;border-radius:8px;background:#c9b9a0 center/cover;cursor:zoom-in}
-html.dk.dk-vp .dk-tl .tl .xlk{display:flex;gap:14px;align-items:center;margin:4px 0 2px;flex-wrap:wrap}
-html.dk.dk-vp .dk-tl .tl .xlk a{font-size:13px;font-weight:700;color:#c67139;text-decoration:none;cursor:pointer}
-html.dk.dk-vp .dk-tl .tl .x>.xl{display:none}
 
 html.dk .dk-tl>:not(.dk-hd){margin-left:22px;margin-right:22px}
 .dk-hd{position:relative}
@@ -1720,7 +1728,7 @@ html.dk .dk-tl .tl li.move{margin:0;background:none}
 html.dk .dk-tl .tl li:hover{background:transparent}html.dk .dk-tl .tl li:hover>span:last-child .h{color:#c67139}
 html.dk .dk-tl .tl li.tr:hover .h{color:#1d3a63}
 html.dk .dk-tl .tl li.sel{background:transparent;box-shadow:none}
-html.dk .dk-tl .tl li.sel>span:last-child{background:#fff;border-radius:12px;box-shadow:0 0 0 2px #c67139;padding-left:10px;margin:3px 0}
+html.dk .dk-tl .tl li.sel>span:nth-child(3){background:#fff;border-radius:12px;box-shadow:0 0 0 2px #c67139;padding-left:10px;margin:3px 0}
 html.dk .dk-tl .tl li.tr.sel>span:last-child{background:#e8eef6}
 html.dk .dk-tl .tl li .xv{font-size:13px}
 html.dk .dk-tl .tl li.rc>span:last-child{background:linear-gradient(90deg,#e3ebf4,transparent 80%);border-radius:10px;padding-left:8px}
@@ -5991,18 +5999,19 @@ function deskInit(){
     const c=s.card&&CARDS[s.card],ims=dkStopImgs(s),gu=s.card?gUrl(s.card):'',rg=stayRgOfCard(s.card);
     const lst=DKVM==='s'?dkGalItems(d).map(x=>x.i):S.map((x,i)=>i).filter(i=>locOf(S[i])||S[i].card);const at=lst.indexOf(si),pv=at>0?lst[at-1]:null,nx=at>=0&&at<lst.length-1?lst[at+1]:null;
     const act=`<div class="dk-pact">${gu?`<a class="pr" href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}${rg?`<button type="button" data-stj="${rg}">看住宿頁 ›</button>`:c?`<button type="button" data-xcard="${s.card}">看完整介紹 ›</button>`:''}</div>`;
+    const act2=(gu||rg||c)?`<div class="dk-pa2">${gu?`<a class="g" href="${gu}" target="_blank" rel="noopener noreferrer"><i>📍</i>Google 地圖</a>`:''}${rg?`<button type="button" class="c" data-stj="${rg}"><i>🏨</i>看住宿頁</button>`:c?`<button type="button" class="c" data-xcard="${s.card}"><i>📖</i>看完整介紹</button>`:''}</div>`:'';
     if(DKVM==='s'){return top+`<div class="dk-pb">${ims.length?`<div class="dk-pim" data-pbig style="background-image:url('${ims[0]}')"></div>${ims.length>1?`<div class="dk-pth">${ims.map((x,j)=>`<b data-pim="${x}"${j?'':' class="on"'} style="background-image:url('${x}')"></b>`).join('')}</div>`:''}`:''}
-      <h3>${dkName(s)}</h3>${c&&c.jp?`<div class="jp">${c.jp}</div>`:''}<span class="dk-ptm">🕘 ${dkTm(s)}${s.dur?' · '+s.dur:''}</span><p class="dk-pone">${dkShort(s)}</p>${c&&c.chips?`<div class="dk-pch">${c.chips.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>`:''}${act}
+      <h3>${dkName(s)}</h3>${c&&c.jp?`<div class="jp">${c.jp}</div>`:''}${act2}<span class="dk-ptm">🕘 ${dkTm(s)}${s.dur?' · '+s.dur:''}</span><p class="dk-pone">${dkShort(s)}</p>${c&&c.chips?`<div class="dk-pch">${c.chips.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>`:''}
       <div class="dk-pnav"><button type="button" ${pv!=null?`data-pgo="${pv}"`:'disabled'}>${pv!=null?`‹ 上一站 <b>${dkName(S[pv])}</b>`:''}</button><button type="button" ${nx!=null?`data-pgo="${nx}"`:'disabled'}>${nx!=null?`下一站 <b>${dkName(S[nx])}</b> ›`:''}</button></div></div>`;}
     const gn=(foldGos(S).notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join(''),go=(s.go||[]).filter((g,j)=>!foldGos(S).has(si,j)).map(g=>`<div class="dk-pgo">${g.i} <b>${g.at||''} ${g.t}</b>${g.gd?'<br>'+g.gd:''}</div>`).join('');
     const cx=(i,me)=>i==null?'<button type="button" disabled></button>':`<button type="button" ${me?'class="me"':`data-pgo="${i}"`}>${me?'':i<si?'‹ ':''}${S[i].t}${!me&&i>si?' ›':''}<b>${dkName(S[i])}</b></button>`;
     return top+`<div class="dk-pb"><div class="dk-ctx">${cx(pv)}${cx(si,1)}${cx(nx)}</div><h3>${s.n}</h3>${c&&c.name&&c.name!==s.n?`<div class="jp">${c.name}${c.jp?' · '+c.jp:''}</div>`:''}<span class="dk-ptm">🕘 ${dkTm(s)}${s.dur?' · 停留 '+s.dur:''}</span>
       ${ims.length?`<div class="dk-pgrid">${ims.slice(0,5).map(x=>`<b data-pbig2="${x}" style="background-image:url('${x}')"></b>`).join('')}</div>`:''}${gn||s.d?`<p class="dk-pd">${gn}${s.d||''}</p>`:''}
       ${c&&c.info&&c.info.length?`<dl class="dk-pdl">${c.info.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${go?`<div class="dk-psm">往下一站</div>${go}`:''}${act}</div>`;}
-  function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po'))return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(400,Math.max(300,innerWidth*.26)):440);
+  function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po')||DKVM==='s')return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(400,Math.max(300,innerWidth*.26)):440);
     let pw=Math.min(400,vw*.6-col);if(pw<320){lay.classList.add('acol');pw=Math.min(400,vw*.6);}lay.style.setProperty('--pw',Math.round(pw)+'px');} // 地圖至少佔 40%：放不下就先把右欄收起來
   function dkFocusMap(n,o={}){const d=DAYS[n-1],Z=DZ[n],lay=document.querySelector(`.dk-map[data-day="${n}"]`).closest('.dk-dayl');if(!Z||!Z.svg||!lay._sel)return;
-    Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,{ppk:110,D:o.noAnim?1:460,vw:Z.BW-130,vh:Z.BH-90});
+    Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,Object.assign({ppk:110,D:o.noAnim?1:460},dkVis(lay,Z)));
     Z.svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));let ks=[];if(sl.gi!=null){const e=goEnds(d,S,sl.si,sl.gi);if(e)ks=[e.a,e.b];}else ks=[stopLoc(d,S,sl.si)];
     ks.filter(Boolean).forEach(k=>{const g=Z.svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('pk');mapFront(g);}});try{layoutLabels(Z.svg);}catch(_){}} // 只有點的那一站是紅色地標
   function dkOpen(sec,si,gi){const n=+sec.id.slice(3),d=DAYS[n-1],S=actStops(d),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');if(!S[si])return;
@@ -6013,11 +6022,22 @@ function deskInit(){
       lay._sel={si,gi};pn.hidden=true;lay.classList.remove('po','acol');
       sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));if(li){li.classList.add('sel');if(li.classList.contains('hx'))li.classList.add('xo');setTimeout(()=>li.scrollIntoView({block:'nearest',behavior:'smooth'}),30);}
       const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);return;}
+    if(DKVM==='s'){lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;clearTimeout(lay._ct);lay.classList.remove('closing');
+      const box=lay.querySelector('.dk-map');lay.style.setProperty('--pw',Math.round(Math.min(400,box.clientWidth*.6-32))+'px');void pn.offsetWidth;lay.classList.add('po');
+      sec.querySelectorAll('.dk-gc').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.dk-gc[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
+      dkFocusMap(n);return;}
     lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;lay.classList.add('po');dkFit(lay);
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);if(li){li.classList.add('sel');li.scrollIntoView({block:'nearest',behavior:'smooth'});}
     sec.querySelectorAll('.dk-gc').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.dk-gc[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
     const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);}
-  function dkClose(sec,quiet){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl');if(!lay)return;const was=!!lay._sel;lay._sel=null;const pn=lay.querySelector('.dk-pnl');pn.hidden=true;lay.classList.remove('po','acol');
+  /* 簡易版浮動卡片（變更（一百八十五））：開關不重畫地圖；地圖可見區＝卡片右邊那塊；關掉時地圖留在原地，只把地標換回照片 */
+  function dkVis(lay,Z){const pw=parseFloat(getComputedStyle(lay).getPropertyValue('--pw'))||400,BW=Z.BW;if(!lay.classList.contains('po')||DKVM!=='s')return {vw:BW-130,vh:Z.BH-90};
+    const L=pw+16;return {vw:BW-L-130,vh:Z.BH-90,fx:(L+(BW-L)/2)/BW};}
+  function dkSoftClose(sec){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');lay.classList.remove('po');lay.classList.add('closing');lay._sel=null;
+    clearTimeout(lay._ct);lay._ct=setTimeout(()=>{lay.classList.remove('closing');},360);
+    sec.querySelectorAll('.dk-gc.on').forEach(x=>x.classList.remove('on'));const Z=DZ[n];if(Z&&Z.svg){rideLeg(Z,null);const svg=Z.svg;svg.classList.remove('pm');svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));mapClearSel(svg);Z.apply();try{layoutLabels(svg);}catch(_){}}} // 地圖留在原地，只把地標換回照片
+  function dkClose(sec,quiet){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl');if(!lay)return;
+    if(DKVM==='s'&&!quiet&&lay.classList.contains('po')){dkSoftClose(sec);return;}const was=!!lay._sel;lay._sel=null;const pn=lay.querySelector('.dk-pnl');pn.hidden=true;lay.classList.remove('po','acol');
     sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));sec.querySelectorAll('.dk-gc.on').forEach(x=>x.classList.remove('on'));
     if(!quiet&&was){if(DZ[n]&&DZ[n].svg)rideLeg(DZ[n],null);dkMapBuild(n,{quiet:1});}}
   function dkRelayout(){const m=/^day(\d)$/.exec(cur||'');if(!m)return;const sec=document.getElementById('day'+m[1]),lay=sec&&sec.querySelector('.dk-dayl');if(!lay)return;dkFit(lay);dkMapBuild(+m[1],{quiet:1});}
