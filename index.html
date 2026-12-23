@@ -2104,27 +2104,95 @@ html:not(.app) .shs.d2 .rsd-box{width:min(800px,100%);max-width:none}
 .jr-fab{position:fixed;right:16px;bottom:calc(var(--tabh,64px) + env(safe-area-inset-bottom) + 16px);z-index:25;border:0;background:#c67139;color:#fff;font:800 15px Figtree,"Noto Sans TC",sans-serif;padding:13px 20px;border-radius:99px;box-shadow:0 8px 22px rgba(120,60,20,.35);cursor:pointer}
 .jr-go{display:flex;align-items:center;justify-content:space-between;width:100%;margin:14px 0 0;border:1.5px dashed #e3b48c;background:#fff7ee;color:#c67139;font-weight:800;font-size:14px;padding:12px 14px;border-radius:14px;cursor:pointer}
 .jr-go small{color:#8a7a68;font-weight:600}
-/* 寫一篇（手機底部面板、電腦右側面板） */
-.jr-ed{position:fixed;inset:0;z-index:120}.jr-ed[hidden]{display:none}
-.jr-edbg{position:absolute;inset:0;background:rgba(40,25,10,.38);opacity:0;transition:opacity .25s}.jr-ed.on .jr-edbg{opacity:1}
-.jr-edbox{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - env(safe-area-inset-top) - 30px);overflow:auto;background:#fffaf2;border-radius:22px 22px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.18);padding:12px 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.3,1);color:#3b2a1e}
-.jr-ed.on .jr-edbox{transform:none}
-.jr-edbox:before{content:"";display:block;width:40px;height:5px;border-radius:9px;background:#d8c9b3;margin:0 auto 10px}
-.jr-edh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.jr-edh b{font-size:19px}
-.jr-edh button{border:0;background:none;color:#8a7a68;font-size:14px;cursor:pointer}
-.jr-edr{display:flex;gap:8px;margin-bottom:8px}.jr-edr>*{flex:1}
-.jr-ed select,.jr-ed input[type=time],.jr-ed input[type=text],.jr-ed textarea{width:100%;box-sizing:border-box;border:1px solid #e6d8c2;border-radius:12px;padding:10px;background:#fff;font:15px Figtree,"Noto Sans TC",sans-serif;color:#3b2a1e}
-.jr-ed textarea{resize:vertical;line-height:1.6}
-.jr-lb{display:block;font-size:12.5px;font-weight:700;margin:10px 0 6px;color:#5a4634}
-.jr-phs{display:flex;gap:6px;flex-wrap:wrap}.jr-phs span{position:relative}.jr-phs img{width:64px;height:64px;border-radius:10px;object-fit:cover;display:block}
-.jr-phs span button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#3b2a1e;color:#fff;font-size:11px;cursor:pointer}
-.jr-add{width:64px;height:64px;border-radius:10px;border:1.5px dashed #c9b597;display:grid;place-items:center;color:#8a7a68;font-size:24px;cursor:pointer}
-.jr-phs .busy{width:64px;height:64px;border-radius:10px;background:#f1e6d4;display:grid;place-items:center;font-size:11px;color:#8a7a68}
-.jr-seg{display:flex;background:#efe3cf;border-radius:12px;padding:3px;margin:14px 0}.jr-seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font:700 13px Figtree,"Noto Sans TC",sans-serif;color:#8a7a68;cursor:pointer}
-.jr-seg button.on{background:#fff;color:#3b2a1e;box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.jr-pub{width:100%;border:0;background:#c67139;color:#fff;font:800 16px Figtree,"Noto Sans TC",sans-serif;padding:14px;border-radius:14px;cursor:pointer}.jr-pub:disabled{opacity:.6}
-.jr-del{width:100%;margin-top:8px;border:0;background:none;color:#b0412c;font-weight:700;padding:8px;cursor:pointer}
-.jr-note{font-size:11.5px;color:#8a7a68;margin:10px 0 0;line-height:1.5}
+/* 寫一篇（2026-12-23 改版）：手機 C「日記本」、電腦 C「全螢幕專心寫」；取消要先問存不存 */
+.jr-ed{position:fixed;inset:0;z-index:120;color:#3b2a1e;font-family:Figtree,"Noto Sans TC",sans-serif;opacity:0;transform:translateY(24px);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1)}
+.jr-ed[hidden]{display:none!important}.jr-ed.on{opacity:1;transform:none}
+.jr-ed input,.jr-ed select,.jr-ed textarea,.jr-ed button{font-family:inherit;color:inherit}
+.jr-x{border:2px solid #3b2a1e;background:#fff;color:#3b2a1e!important;font-weight:800;font-size:15px;padding:8px 16px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.jr-sv{border:2px solid #c67139;background:#fff7ee;color:#c67139!important;font-weight:800;font-size:15px;padding:8px 14px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.jr-pub{border:0;background:#c67139;color:#fff!important;font-weight:800;font-size:16px;padding:12px 26px;border-radius:99px;cursor:pointer;box-shadow:0 6px 16px rgba(160,80,30,.3);white-space:nowrap}
+.jr-pub:disabled,.jr-sv:disabled{opacity:.55;cursor:default}
+.jr-st{font-size:12px;color:#8a7a68}
+.jr-ed.mc{background:#e9dcc6;display:flex;flex-direction:column}
+.mc .jr-tb{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.mc .jr-tb .jr-st{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc .jr-pp{flex:1;overflow:auto;margin:0 10px;background:#fffdf7;border-radius:18px 18px 0 0;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:18px 18px 30px;-webkit-overflow-scrolling:touch}
+.jr-hdr{display:flex;gap:12px;align-items:flex-start}
+.jr-stamp{position:relative;flex:none;text-align:center;border:2px solid #c67139;color:#c67139;border-radius:12px;padding:4px 10px;transform:rotate(-3deg);min-width:64px}
+.jr-stamp small{display:block;font-size:11px;font-weight:800}.jr-stamp b{display:block;font:400 30px/1 Caprasimo,Georgia,serif}
+.jr-stamp select{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.jr-meta{flex:1;min-width:0}
+.jr-tm{border:0;background:#f4ead9;border-radius:8px;padding:3px 6px;font-size:13px}
+.jr-pl{display:flex;align-items:center;gap:4px;margin-top:6px;font-weight:800;font-size:16px}
+.jr-pl select{border:0;background:none;font-weight:800;font-size:16px;padding:0;flex:1;min-width:0;text-overflow:ellipsis}
+.jr-po{width:100%;box-sizing:border-box;border:1px solid #e6d8c2;border-radius:10px;padding:7px 9px;margin-top:6px;background:#fff;font-size:14px}
+.jr-vtg{margin-top:6px;border:1px solid #e6d8c2;background:#fff;border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+.jr-vtg.me{background:#ececec}
+.jr-ti{display:block;width:100%;box-sizing:border-box;border:0;background:none;font-weight:800;font-size:20px;margin:18px 0 0;padding:0;outline:none}
+.jr-ti::placeholder,.jr-tx::placeholder,.jr-fig input::placeholder,.jr-pol input::placeholder{color:#c9b9a3}
+.mc .jr-tx{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;min-height:224px;margin-top:6px;padding:0;font-size:16px;line-height:32px;font-family:"Noto Serif TC","Noto Sans TC",serif;background:repeating-linear-gradient(180deg,transparent 0 31px,#efe4d2 31px 32px);background-attachment:local}
+.jr-pols{display:flex;flex-wrap:wrap;gap:16px 10px;margin-top:16px;padding:4px}
+.jr-pol{position:relative;width:calc(50% - 5px);background:#fff;padding:7px 7px 3px;box-shadow:0 3px 10px rgba(0,0,0,.16);box-sizing:border-box}
+.jr-pol:nth-child(3n+1){transform:rotate(-2.5deg)}.jr-pol:nth-child(3n+2){transform:rotate(2deg)}.jr-pol:nth-child(3n){transform:rotate(-1deg)}
+.jr-pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.jr-pol input{width:100%;box-sizing:border-box;border:0;outline:none;background:none;font-size:12.5px;text-align:center;padding:6px 2px 4px;font-family:"Noto Serif TC",serif}
+.jr-rm{position:absolute;top:-9px;right:-9px;width:28px;height:28px;border-radius:50%;border:0;background:#3b2a1e;color:#fff!important;font-size:12px;cursor:pointer;z-index:2}
+.jr-cv{position:absolute;left:12px;top:12px;border:0;border-radius:7px;background:rgba(255,255,255,.92);font-size:11px;font-weight:800;padding:3px 7px;cursor:pointer;color:#8a7a68!important}
+.jr-cv.on{background:#c67139;color:#fff!important;cursor:default}
+.jr-addp{display:grid;place-items:center;text-align:center;border:2px dashed #d8c3a5;color:#c67139;font-weight:800;background:#fffaf2;cursor:pointer;font-size:13px;line-height:1.5;box-sizing:border-box}
+.mc .jr-addp{width:calc(50% - 5px);aspect-ratio:1/1.12;transform:rotate(1.5deg)}
+.jr-busy{display:grid;place-items:center;background:#f1e6d4;color:#8a7a68;font-size:12px}
+.mc .jr-busy{width:calc(50% - 5px);aspect-ratio:1/1.12}
+.jr-vl{margin-top:18px}
+.jr-vc{text-align:left;display:flex;gap:10px;align-items:center;border:1px solid #e6d8c2;background:#fff;border-radius:14px;padding:6px;margin-bottom:8px;font-size:13px}
+.jr-vc img,.jr-vc i{width:84px;height:48px;border-radius:9px;object-fit:cover;flex:none}.jr-vc i{display:grid;place-items:center;background:#f1e6d4;font-style:normal;font-size:20px}
+.jr-vc i.yt{background:#3b2a1e center/cover;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}.jr-vc span{flex:1;min-width:0}.jr-vc b{display:block}.jr-vc small{display:block;color:#8a7a68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jr-vc button{border:0;background:none;color:#8a7a68!important;font-size:15px;padding:6px;cursor:pointer}
+.jr-vi{display:flex;gap:6px}.jr-vi input{flex:1;min-width:0;border:1px dashed #d8c3a5;border-radius:12px;padding:10px;background:#fffaf2;font-size:14px}
+.jr-vi button{border:0;background:#3b2a1e;color:#fff!important;border-radius:12px;padding:0 14px;font-weight:800;cursor:pointer}
+.jr-delb{display:block;margin:22px auto 0;border:0;background:none;color:#b0412c!important;font-weight:700;padding:8px;cursor:pointer}
+.jr-nt{font-size:11.5px;color:#8a7a68;line-height:1.5;margin:14px 0 0}
+.mc .jr-bb{display:flex;align-items:center;gap:6px;background:#fff;border-top:1px solid #e6d8c2;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px)}
+.mc .jr-bb .ib{border:0;background:#f4ead9;border-radius:12px;width:44px;height:44px;font-size:21px;display:grid;place-items:center;cursor:pointer}
+.mc .jr-bb .jr-pub{margin-left:auto}
+.jr-ed.dc{background:#fffdf7;display:flex;flex-direction:column}
+.dc .jr-tb{display:flex;align-items:center;gap:10px;padding:12px 26px;border-bottom:1px solid #e6d8c2;background:#fff;flex-wrap:wrap}
+.jr-ch{display:inline-flex;align-items:center;gap:5px;border:1px solid #e6d8c2;background:#fff;border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:700}
+.jr-ch select,.jr-ch input{border:0;background:none;font-weight:700;font-size:13.5px;outline:none;max-width:280px}
+.dc .jr-tb .sp{flex:1}
+.dc .jr-main{flex:1;overflow:auto;display:grid;grid-template-columns:1fr minmax(0,720px) 1fr;column-gap:28px;align-items:start}
+.dc .jr-col{grid-column:2;padding:40px 0 80px}
+.dc .jr-dl{font:400 14px Caprasimo,Georgia,serif;letter-spacing:.08em;color:#c67139}
+.dc .jr-ti{font-size:32px;margin-top:6px}
+.dc .jr-tx{display:block;width:100%;box-sizing:border-box;border:0;outline:none;resize:none;min-height:140px;margin-top:18px;padding:0;background:none;font-size:19px;line-height:2;font-family:"Noto Serif TC","Noto Sans TC",serif}
+.jr-fig{position:relative;margin:26px 0 0}
+.jr-fig img{width:100%;max-height:520px;object-fit:cover;border-radius:16px;display:block}
+.jr-fig .ctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.jr-fig .ctl button{width:34px;height:34px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer;font-weight:800}
+.jr-fig .ctl button:disabled{opacity:.35;cursor:default}
+.jr-fig .cvb{position:absolute;left:10px;top:10px;background:#c67139;color:#fff;font-size:12px;font-weight:800;border-radius:7px;padding:3px 8px}
+.jr-fig input{display:block;width:100%;box-sizing:border-box;border:0;outline:none;background:none;text-align:center;color:#8a7a68;font-size:14px;margin-top:8px}
+.dc .jr-side{grid-column:3;padding:40px 0;position:sticky;top:0}
+.dc .jr-pnl{width:min(260px,100%);box-sizing:border-box;background:#fff;border:1px solid #e6d8c2;border-radius:18px;padding:14px}
+.dc .jr-pnl h4{margin:0 0 8px;font-size:13px}
+.dc .jr-thg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dc .jr-thg img{width:100%;height:72px;object-fit:cover;border-radius:10px;display:block;cursor:pointer}
+.dc .jr-addp,.dc .jr-busy{height:72px;border-radius:10px}
+.dc .jr-hint{font-size:12px;color:#8a7a68;margin:8px 0 14px;line-height:1.5}
+.dc .jr-vc img,.dc .jr-vc i{width:60px;height:38px}
+.jr-ed.drop:after{content:"放開就加進照片";position:absolute;inset:12px;border:3px dashed #c67139;border-radius:20px;background:rgba(255,247,238,.88);display:grid;place-items:center;font-size:22px;font-weight:800;color:#c67139;pointer-events:none}
+.jr-ask{position:absolute;inset:0;z-index:5;background:rgba(40,25,10,.45);display:grid;place-items:center;padding:20px}
+.jr-ask[hidden]{display:none}
+.jr-askb{background:#fffaf2;border-radius:20px;padding:20px;width:min(380px,100%);box-sizing:border-box;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.jr-askb b{font-size:18px}.jr-askb p{margin:6px 0 14px;color:#8a7a68;font-size:14px;line-height:1.6}
+.jr-askb button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;margin-top:8px;cursor:pointer}
+.jr-askb .a1{background:#c67139;color:#fff!important}.jr-askb .a2{background:#f6e3df;color:#b0412c!important}.jr-askb .a3{background:#efe3cf;color:#3b2a1e!important}
+.jr-c.draft{border-style:dashed;border-color:#d9b48f;background:#fff7ee}
+.jr-dft{flex:none;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#f6dcc4;color:#9a4f1f}
+.jr-ct{margin:0 0 6px;font-size:16px;color:#3b2a1e}
+.jr-dh{font-size:13px;font-weight:800;color:#9a4f1f;margin:4px 0 8px;column-span:all}
+.jr-cap{margin:6px 0 0;font-size:12.5px;color:#8a7a68;text-align:center}
+.jr-cont{display:block;margin-top:8px;border:0;background:#c67139;color:#fff;font-weight:800;padding:8px 14px;border-radius:99px;cursor:pointer;font-size:13px}
 /* 電腦版：每天一頁雜誌 */
 #journal .jr-hero{height:250px;border-radius:22px;background:#b3753f center/cover;position:relative;color:#fff;overflow:hidden}
 #journal .jr-hero.noimg{background:linear-gradient(135deg,#c67139,#7a4320)}
@@ -2134,9 +2202,6 @@ html:not(.app) .shs.d2 .rsd-box{width:min(800px,100%);max-width:none}
 #journal .jr-days{padding:14px 0 6px}
 #journal .jr-cols{columns:2;column-gap:20px;margin-top:8px}
 html.dk #journal .jr-fab{bottom:24px;right:28px}
-html:not(.app) .jr-edbox{left:auto;top:0;width:440px;max-height:none;border-radius:22px 0 0 22px;transform:translateX(100%);padding:20px 22px}
-html:not(.app) .jr-edbox:before{display:none}
-html:not(.app) .jr-ed.on .jr-edbox{transform:none}
 </style>
 </head>
 <body>
@@ -5932,7 +5997,8 @@ const jrSort=(a,b)=>a.day-b.day||(a.tm||'99').localeCompare(b.tm||'99')||a.at-b.
 const JR_PH=/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/,JR_URL=/^https:\/\/[^\s"<>]+$/;
 function jrMap(doc){const f=doc.fields||{},g=k=>rsVal(f[k]);const tm=g('tm')||'';
   return {id:doc.name.split('/').pop(),by:g('by')||'',vis:g('vis')==='me'?'me':'all',day:Math.max(1,Math.min(DAYS.length,+g('day')||1)),tm:/^\d\d:\d\d$/.test(tm)?tm:'',
-    place:g('place')||'',pk:g('pk')||'',text:g('text')||'',ph:(g('photos')||[]).filter(u=>JR_PH.test(u)).slice(0,6),vd:(g('vids')||[]).filter(u=>JR_URL.test(u)).slice(0,6),at:+g('at')||0};}
+    place:g('place')||'',pk:g('pk')||'',text:g('text')||'',ph:(g('photos')||[]).filter(u=>JR_PH.test(u)).slice(0,6),vd:(g('vids')||[]).filter(u=>JR_URL.test(u)).slice(0,6),at:+g('at')||0,upd:+g('upd')||0,
+    title:String(g('title')||'').slice(0,60),caps:(g('caps')||[]).map(x=>String(x||'').slice(0,80)),draft:g('draft')===true,wvis:g('wvis')==='me'?'me':'all'};}
 function jrCache(){const o=L=>JSON.stringify({uid:JR.uid,mem:JR.mem,list:L});
   try{localStorage.setItem('izu-jr',o(JR.list));}catch(e){try{localStorage.setItem('izu-jr',o(JR.list.map(r=>Object.assign({},r,{ph:r.ph.slice(0,1)}))));}catch(_){try{localStorage.removeItem('izu-jr');}catch(__){}}}}
 try{const c=JSON.parse(localStorage.getItem('izu-jr')||'null');if(c&&c.uid&&Array.isArray(c.list)){JR.uid=c.uid;JR.mem=c.mem||{};JR.list=c.list;JR.st='cache';}}catch(e){}
@@ -5953,18 +6019,18 @@ async function jrLoad(force){if(JR.busy)return;if(!force&&Date.now()-JR.t<20000)
     else if(e===403)JR.st='deny';else if(JR.st!=='cache'&&JR.st!=='ok')JR.st='err';}
   JR.busy=0;JR.t=Date.now();renderJr();jrPlanBtn();}
 const jrOk=()=>JR.st==='ok'||JR.st==='cache';
-const jrCnt=n=>jrOk()?JR.list.filter(r=>r.day===n).length:0;
-function jrCard(r){PHX['jr:'+r.id]={t:r.place||'旅途傳記',L:r.ph};const n=r.ph.length,a=(i)=>`data-ph="jr:${r.id}" data-i="${i}"`;
+const jrCnt=n=>jrOk()?JR.list.filter(r=>r.day===n&&!r.draft).length:0;
+function jrCard(r){PHX['jr:'+r.id]={t:r.title||r.place||'旅途傳記',L:r.ph};const n=r.ph.length,a=(i)=>`data-ph="jr:${r.id}" data-i="${i}"`;
   const ph=!n?'':n===1?`<div class="jr-ph p1"><img ${a(0)} src="${r.ph[0]}" alt="" loading="lazy"></div>`
     :n===2?`<div class="jr-ph p2">${r.ph.map((u,i)=>`<img ${a(i)} src="${u}" alt="" loading="lazy">`).join('')}</div>`
     :`<div class="jr-ph p3">${r.ph.slice(0,3).map((u,i)=>`<span ${a(i)}><img src="${u}" alt="" loading="lazy">${i===2&&n>3?`<b>+${n-3}</b>`:''}</span>`).join('')}</div>`;
   const vd=r.vd.map(u=>{const y=ytId(u);return y?`<button type="button" class="jr-vd" data-jrvd="${y}"><img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy"><span><b>▶ 播放影片</b><small>YouTube</small></span></button>`
     :`<a class="jr-vd" href="${jrE(u)}" target="_blank" rel="noopener"><i>🎬</i><span><b>開啟影片</b><small>${jrE(jrHost(u))}</small></span></a>`;}).join('');
-  const w=jrWho(r);
-  return `<article class="jr-c" data-jrid="${r.id}"><div class="jr-top"><span class="jr-av" style="background:${jrCol(r.by)}">${jrE([...w][0]||'?')}</span>
+  const w=jrWho(r),dr=r.draft;
+  return `<article class="jr-c${dr?' draft':''}" data-jrid="${r.id}"><div class="jr-top"><span class="jr-av" style="background:${jrCol(r.by)}">${jrE([...w][0]||'?')}</span>
     <div class="jr-who"><b>${jrE(w)}</b><small>${[r.tm,r.place].filter(Boolean).map(jrE).join(' · ')||'&nbsp;'}</small></div>
-    <span class="jr-vis ${r.vis}">${r.vis==='me'?'🔒 只有我':'👥 同行'}</span>${r.by===JR.uid&&JR.st==='ok'?`<button type="button" class="jr-more" data-jred="${r.id}" aria-label="編輯這篇">✎</button>`:''}</div>
-    ${r.text?`<p class="jr-tx">${jrE(r.text).replace(/\n/g,'<br>')}</p>`:''}${ph}${vd}</article>`;}
+    ${dr?'<span class="jr-dft">📝 草稿・只有你看得到</span>':`<span class="jr-vis ${r.vis}">${r.vis==='me'?'🔒 只有我':'👥 同行'}</span>`}${r.by===JR.uid&&JR.st==='ok'&&!dr?`<button type="button" class="jr-more" data-jred="${r.id}" aria-label="編輯這篇">✎</button>`:''}</div>
+    ${r.title?`<h3 class="jr-ct">${jrE(r.title)}</h3>`:''}${r.text?`<p class="jr-tx">${jrE(r.text).replace(/\n/g,'<br>')}</p>`:''}${ph}${n===1&&r.caps[0]?`<p class="jr-cap">${jrE(r.caps[0])}</p>`:''}${vd}${dr&&JR.st==='ok'?`<button type="button" class="jr-cont" data-jred="${r.id}">✍ 繼續寫 ›</button>`:''}</article>`;}
 function jrDays(){return `<div class="jr-days" role="tablist" aria-label="選日期">${DAYS.map((d,i)=>{const c=jrCnt(d.n);
   return `<button type="button" data-jrday="${i}" class="${i===JR.day?'on':''}" aria-label="Day ${d.n} ${d.date}${c?`，${c} 篇`:''}"><small>D${d.n}</small><b>${d.date.split('/')[1]}</b>${c?`<i>${c}</i>`:''}</button>`;}).join('')}</div>`;}
 function jrLockHTML(){const s=JR.st;
@@ -5972,16 +6038,17 @@ function jrLockHTML(){const s=JR.st;
   if(s==='deny')return '<div class="jr-lock"><b>還不能用</b><p>主辦人要先到 Firebase 主控台，把記帳工具新的資料庫規則（多了旅途傳記）貼上並發布。</p><button type="button" data-jrretry>再試一次</button></div>';
   if(s==='err')return '<div class="jr-lock"><b>讀不到傳記</b><p>可能沒有網路，等一下再試。</p><button type="button" data-jrretry>再試一次</button></div>';
   return `<div class="jr-lock"><b>🔒 旅途傳記要登入記帳才看得到</b><p>登入後就能寫心得、放照片；同行的人寫的也會出現在這裡。</p><button type="button" ${MOB?'data-go="acct"':'data-jrlogin'}>去登入 ›</button></div>`;}
-function jrBody(){const D=DAYS[JR.day];if(!jrOk())return jrLockHTML();const L=JR.list.filter(r=>r.day===D.n);
-  return L.length?L.map(jrCard).join(''):`<div class="jr-empty"><b>這天還沒有人寫</b><p>${todayIdx()===JR.day?'空閒的時候寫幾句、放幾張照片，回去做回憶錄就有材料。':'旅途中每天都可以在這裡記錄心得、照片和影片。'}</p><button type="button" data-jrnew>✍ 寫第一篇</button></div>`;}
-function jrHero(D,L){const p=L.find(r=>r.ph.length);if(p)return p.ph[0];
+function jrBody(){const D=DAYS[JR.day];if(!jrOk())return jrLockHTML();const L=JR.list.filter(r=>r.day===D.n&&!r.draft),Dr=JR.list.filter(r=>r.day===D.n&&r.draft&&r.by===JR.uid);
+  const dh=Dr.length?`<div class="jr-dh">📝 我的草稿 ${Dr.length} 篇（還沒發佈）</div>${Dr.map(jrCard).join('')}`:'';
+  return dh+(L.length?L.map(jrCard).join(''):`<div class="jr-empty"><b>這天還沒有人寫</b><p>${todayIdx()===JR.day?'空閒的時候寫幾句、放幾張照片，回去做回憶錄就有材料。':'旅途中每天都可以在這裡記錄心得、照片和影片。'}</p><button type="button" data-jrnew>✍ 寫第一篇</button></div>`);}
+function jrHero(D,L){const p=L.find(r=>r.ph.length&&!r.draft);if(p)return p.ph[0];
   const k=(D.cards||[]).find(c=>IMG[c]&&!(typeof STAYS!=='undefined'&&STAYS.some(s=>s.key===c)));return k?cardImg(k):'';}
 function renderJr(){const D=DAYS[JR.day];
   if(MOB){const b=$a('maJr');if(!b)return;const n=jrCnt(D.n);
     b.innerHTML=`<div class="jr-hd"><h1>旅途傳記</h1><small>寫下每天的心得、照片，回去做回憶錄用</small></div>${jrDays()}
       <div class="jr-sum">${D.date}（${D.wd}）${jrE(D.title)}${n?` · ${n} 篇`:''}</div><div class="jr-list">${jrBody()}</div>
       ${JR.st==='ok'?'<button type="button" class="jr-fab" data-jrnew>✍ 寫一篇</button>':''}<div style="height:70px"></div>`;return;}
-  const sec=document.getElementById('jrDk');if(!sec)return;const L=jrOk()?JR.list.filter(r=>r.day===D.n):[],hero=jrHero(D,L),pv=DAYS[JR.day-1],nx=DAYS[JR.day+1];
+  const sec=document.getElementById('jrDk');if(!sec)return;const L=jrOk()?JR.list.filter(r=>r.day===D.n&&!r.draft):[],hero=jrHero(D,L),pv=DAYS[JR.day-1],nx=DAYS[JR.day+1];
   const nph=L.reduce((s,r)=>s+r.ph.length,0),nvd=L.reduce((s,r)=>s+r.vd.length,0);
   sec.innerHTML=`<div class="jr-hero${hero?'':' noimg'}"${hero?` style="background-image:linear-gradient(180deg,rgba(30,18,8,.05) 35%,rgba(30,18,8,.78)),url('${hero}')"`:''}>
       <div class="jr-nav">${pv?`<button type="button" data-jrday="${JR.day-1}">‹ D${pv.n}</button>`:''}${nx?`<button type="button" data-jrday="${JR.day+1}">D${nx.n} ›</button>`:''}</div>
@@ -5997,59 +6064,121 @@ function jrGuess(dn){const o={tm:'',place:'',pk:''};if(todayIdx()!==dn-1)return 
   let c=null;jrStops(dn).forEach(s=>{const[h,mi]=s.t.split(':').map(Number);if(h*60+mi<=m)c=s;});if(c){o.place=c.n;o.pk=c.pk;}return o;}
 const jrDraft=()=>{try{return localStorage.getItem('izu-jrdraft')||'';}catch(e){return '';}};
 const jrDraftSet=t=>{try{t?localStorage.setItem('izu-jrdraft',t):localStorage.removeItem('izu-jrdraft');}catch(e){}};
+const jrSnap=()=>JSON.stringify(['day','tm','place','title','text','vis','ph','caps','vd'].map(k=>JRE[k]));
+const jrDirty=()=>{if(!JRE)return false;jrEdRead();const vi=document.querySelector('#jrVi');return jrSnap()!==JRE.o||!!(vi&&vi.value.trim());};
 function jrEdit(id){if(JR.st!=='ok')return rsToast(JR.st==='cache'?'連上網路後才能寫':'要先登入記帳');
   const r=id?JR.list.find(x=>x.id===id):null;if(id&&(!r||r.by!==JR.uid))return;const dn=r?r.day:JR.day+1,g=r?{tm:r.tm,place:r.place,pk:r.pk}:jrGuess(dn);
-  JRE={id:id||'',day:dn,tm:g.tm,place:g.place,pk:g.pk,text:r?r.text:jrDraft(),ph:r?r.ph.slice():[],vd:r?r.vd.join('\n'):'',vis:r?r.vis:'all',busy:0,load:0};JRE.o=JSON.stringify(JRE);
+  JRE={id:id||'',draft:r?!!r.draft:false,day:dn,tm:g.tm,place:g.place,pk:g.pk,title:r?r.title:'',text:r?r.text:'',ph:r?r.ph.slice():[],caps:r?r.caps.slice():[],vd:r?r.vd.slice():[],vis:r?(r.draft?r.wvis:r.vis):'all',busy:0,load:0,sv:r&&r.draft?r.upd||r.at:0};
+  JRE.o=jrSnap();if(!r){const t=jrDraft();if(t)JRE.text=t;} // 本機暫存的文字（沒網路時的保險）算「還沒存」
   let el=document.getElementById('jrEd');
-  if(!el){el=document.createElement('div');el.id='jrEd';el.className='jr-ed';el.hidden=true;document.body.appendChild(el);
-    el.addEventListener('input',e=>{if(e.target.id==='jrTx'&&JRE&&!JRE.id)jrDraftSet(e.target.value);});
+  if(!el){el=document.createElement('div');el.id='jrEd';el.hidden=true;document.body.appendChild(el);
+    el.addEventListener('input',e=>{const t=e.target;if(t.id==='jrTx'){jrGrow(t);if(JRE&&!JRE.id)jrDraftSet(t.value);}});
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jrVi'){e.preventDefault();jrVAdd();}});
+    el.addEventListener('paste',e=>{if(e.target.id==='jrVi')setTimeout(jrVAdd,0);else{const F=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(F.length){e.preventDefault();jrAddFiles(F);}}});
     el.addEventListener('change',e=>{const t=e.target;if(!JRE)return;
       if(t.id==='jrDay'){jrEdRead();JRE.day=+t.value;JRE.place='';JRE.pk='';jrEdDraw();}
       else if(t.id==='jrPl'){const o=el.querySelector('#jrPo');o.hidden=t.value!=='__o';if(!o.hidden)o.focus();}
-      else if(t.id==='jrFile'){jrAddFiles([...t.files]);t.value='';}});}
-  jrEdDraw();el.hidden=false;void el.offsetWidth;el.classList.add('on');document.documentElement.style.overflow=MOB?'':'hidden';}
+      else if(t.id==='jrVs'){jrEdRead();JRE.vis=t.value==='me'?'me':'all';}
+      else if(t.id==='jrFile'){jrAddFiles([...t.files]);t.value='';}});
+    let dc=0;el.addEventListener('dragenter',e=>{if([...(e.dataTransfer.types||[])].includes('Files')){dc++;el.classList.add('drop');}});
+    el.addEventListener('dragleave',()=>{if(--dc<=0){dc=0;el.classList.remove('drop');}});
+    el.addEventListener('dragover',e=>{if([...(e.dataTransfer.types||[])].includes('Files'))e.preventDefault();});
+    el.addEventListener('drop',e=>{dc=0;el.classList.remove('drop');const F=[...(e.dataTransfer.files||[])];if(F.length){e.preventDefault();jrAddFiles(F);}});}
+  el.className='jr-ed '+(MOB?'mc':'dc');jrEdDraw();el.hidden=false;void el.offsetWidth;el.classList.add('on');document.documentElement.style.overflow='hidden';
+  setTimeout(()=>{const t=el.querySelector('#jrTx');if(t&&!MOB&&!JRE.id)t.focus();},320);}
+function jrGrow(t){if(!t)return;t.style.height='auto';t.style.height=Math.max(MOB?224:140,t.scrollHeight+4)+'px';}
 function jrEdRead(){const el=document.getElementById('jrEd');if(!el||!JRE)return;const v=s=>{const x=el.querySelector(s);return x?x.value:'';};
-  JRE.tm=v('#jrTm');JRE.text=v('#jrTx');JRE.vd=v('#jrVd');const pl=el.querySelector('#jrPl');
+  JRE.tm=v('#jrTm');JRE.text=v('#jrTx');JRE.title=v('#jrTi').trim().slice(0,60);
+  el.querySelectorAll('[data-jrcap]').forEach(x=>{JRE.caps[+x.dataset.jrcap]=x.value.slice(0,80);});
+  const pl=el.querySelector('#jrPl');
   if(pl){if(pl.value==='__o'){JRE.place=v('#jrPo').trim();JRE.pk='';}else if(pl.value===''){JRE.place='';JRE.pk='';}else{const s=jrStops(JRE.day)[+pl.value];if(s){JRE.place=s.n;JRE.pk=s.pk;}}}}
-function jrEdDraw(){const el=document.getElementById('jrEd');if(!el||!JRE)return;const S=jrStops(JRE.day),si=S.findIndex(s=>s.n===JRE.place),oth=JRE.place&&si<0;
-  el.innerHTML=`<div class="jr-edbg" data-jrx></div><div class="jr-edbox" role="dialog" aria-modal="true" aria-label="${JRE.id?'編輯傳記':'寫一篇傳記'}">
-    <div class="jr-edh"><b>${JRE.id?'編輯這篇':'寫一篇'}</b><button type="button" data-jrx>取消</button></div>
-    <div class="jr-edr"><select id="jrDay" aria-label="哪一天">${DAYS.map(d=>`<option value="${d.n}"${d.n===JRE.day?' selected':''}>Day ${d.n}・${d.date}（${d.wd}）</option>`).join('')}</select>
-      <input id="jrTm" type="time" value="${jrE(JRE.tm)}" aria-label="時間"></div>
-    <label class="jr-lb" for="jrPl">📍 在哪裡</label><select id="jrPl"><option value="">（不指定）</option>${S.map((s,i)=>`<option value="${i}"${i===si?' selected':''}>${jrE(s.t+' '+s.n)}</option>`).join('')}<option value="__o"${oth?' selected':''}>其他地方…</option></select>
-    <input id="jrPo" type="text" placeholder="自己填地點" value="${oth?jrE(JRE.place):''}"${oth?'':' hidden'} style="margin-top:6px">
-    <label class="jr-lb" for="jrTx">心得</label><textarea id="jrTx" rows="6" placeholder="今天的心得…">${jrE(JRE.text)}</textarea>
-    <label class="jr-lb">照片（最多 6 張）</label><div class="jr-phs">${JRE.ph.map((u,i)=>`<span><img src="${u}" alt=""><button type="button" data-jrrm="${i}" aria-label="拿掉這張">✕</button></span>`).join('')}${JRE.load?`<span class="busy">壓縮中…</span>`:''}${JRE.ph.length+JRE.load<6?'<label class="jr-add" aria-label="加照片">＋<input id="jrFile" type="file" accept="image/*" multiple hidden></label>':''}</div>
-    <label class="jr-lb" for="jrVd">🎬 影片連結（YouTube、Google 相簿、雲端硬碟…，一行一個）</label><textarea id="jrVd" rows="2" placeholder="https://">${jrE(JRE.vd)}</textarea>
-    <div class="jr-seg" role="group" aria-label="誰看得到"><button type="button" data-jrvis="all" class="${JRE.vis==='all'?'on':''}" aria-pressed="${JRE.vis==='all'}">👥 同行的人都看得到</button><button type="button" data-jrvis="me" class="${JRE.vis==='me'?'on':''}" aria-pressed="${JRE.vis==='me'}">🔒 只有我</button></div>
-    <button type="button" class="jr-pub" data-jrpub${JRE.busy||JRE.load?' disabled':''}>${JRE.busy?'送出中…':JRE.id?'儲存':'發佈'}</button>${JRE.id?'<button type="button" class="jr-del" data-jrdel>刪除這篇</button>':''}
-    <p class="jr-note">照片會壓縮後存起來（看回憶錄夠用），原始照片請留在手機裡。${JRE.id?'':'還沒發佈的文字會自動存成草稿。'}</p></div>`;}
+function jrVAdd(){const i=document.querySelector('#jrVi');if(!i||!JRE)return true;const u=i.value.trim();if(!u)return true;
+  if(!JR_URL.test(u)){rsToast('影片連結要是 https:// 開頭的網址');return false;}if(JRE.vd.length>=6){rsToast('影片連結最多 6 個');return false;}
+  jrEdRead();if(!JRE.vd.includes(u))JRE.vd.push(u);i.value='';jrEdDraw();const n=document.querySelector('#jrVi');if(n)n.focus();return true;}
+function jrStTxt(){if(JRE.busy)return '存檔中…';if(JRE.load)return '照片壓縮中…';
+  if(JRE.id&&!JRE.draft)return '編輯已發佈的這篇';if(JRE.sv){const d=new Date(JRE.sv);return `✓ 草稿 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 已存`;}return '還沒存';}
+function jrVdHTML(){return JRE.vd.map((u,i)=>{const y=ytId(u);return `<div class="jr-vc">${y?`<i class="yt" style="background-image:url('https://i.ytimg.com/vi/${y}/mqdefault.jpg')">▶</i>`:'<i>🎬</i>'}<span><b>${y?'YouTube 影片':'影片連結'}</b><small>${jrE(u.replace(/^https:\/\/(www\.)?/,''))}</small></span><button type="button" data-jrvrm="${i}" aria-label="拿掉這個影片">✕</button></div>`;}).join('')
+  +(JRE.vd.length<6?`<div class="jr-vi"><input id="jrVi" type="url" inputmode="url" placeholder="🎬 貼上影片連結" aria-label="影片連結"><button type="button" data-jrvadd>加入</button></div>`:'');}
+function jrEdDraw(){const el=document.getElementById('jrEd');if(!el||!JRE)return;const S=jrStops(JRE.day),si=S.findIndex(s=>s.n===JRE.place),oth=JRE.place&&si<0,D=DAYS[JRE.day-1];
+  const sc=el.querySelector('.jr-pp,.jr-main'),top=sc?sc.scrollTop:0,pubd=JRE.id&&!JRE.draft;
+  const dayOpt=DAYS.map(d=>`<option value="${d.n}"${d.n===JRE.day?' selected':''}>Day ${d.n}・${d.date}（${d.wd}）</option>`).join('');
+  const plSel=`<select id="jrPl" aria-label="在哪裡"><option value="">（不指定地點）</option>${S.map((s,i)=>`<option value="${i}"${i===si?' selected':''}>${jrE(s.t+' '+s.n)}</option>`).join('')}<option value="__o"${oth?' selected':''}>其他地方…</option></select>`;
+  const po=`<input id="jrPo" class="jr-po" type="text" placeholder="自己填地點" value="${oth?jrE(JRE.place):''}"${oth?'':' hidden'}>`;
+  const file=`<input id="jrFile" type="file" accept="image/*" multiple hidden>`,canAdd=JRE.ph.length+JRE.load<6;
+  const ask=`<div class="jr-ask" id="jrAsk" hidden role="alertdialog" aria-modal="true" aria-labelledby="jrAskT"><div class="jr-askb"><b id="jrAskT"></b><p id="jrAskP"></p>
+    <button type="button" class="a1" data-jrak="save"></button><button type="button" class="a2" data-jrak="drop"></button><button type="button" class="a3" data-jrak="stay">繼續寫</button></div></div>`;
+  const svBtn=pubd?'':`<button type="button" class="jr-sv" data-jrsave${JRE.busy||JRE.load?' disabled':''}>💾 存草稿</button>`;
+  const pubTx=JRE.busy?'送出中…':pubd?'儲存修改':MOB?'收進傳記':'發佈';
+  const pubBtn=`<button type="button" class="jr-pub" data-jrpub${JRE.busy||JRE.load?' disabled':''}>${pubTx}</button>`;
+  const del=JRE.id?`<button type="button" class="jr-delb" data-jrdel>🗑 刪除這篇${JRE.draft?'草稿':''}</button>`:'';
+  if(MOB){const dd=D.date.split('/'),mon=['','JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+dd[0]]||'';
+    el.innerHTML=`<div class="jr-tb"><button type="button" class="jr-x" data-jrx>✕ 取消</button><span class="jr-st">${jrStTxt()}</span>${svBtn}</div>
+    <div class="jr-pp"><div class="jr-hdr"><label class="jr-stamp" title="換一天"><small>DAY ${D.n}</small><b>${dd[1]}</b><small>${mon}・${D.wd}</small><select id="jrDay" aria-label="哪一天">${dayOpt}</select></label>
+      <div class="jr-meta"><input id="jrTm" class="jr-tm" type="time" value="${jrE(JRE.tm)}" aria-label="時間"><div class="jr-pl">📍${plSel}</div>${po}
+        <button type="button" class="jr-vtg ${JRE.vis}" data-jrvtg aria-label="誰看得到，點一下切換">${JRE.vis==='me'?'🔒 只有我看得到':'👥 同行的人都看得到'} ⇄</button></div></div>
+      <input id="jrTi" class="jr-ti" type="text" maxlength="60" placeholder="標題（可不填）" value="${jrE(JRE.title)}">
+      <textarea id="jrTx" class="jr-tx" placeholder="今天發生了什麼…">${jrE(JRE.text)}</textarea>
+      <div class="jr-pols">${JRE.ph.map((u,i)=>`<div class="jr-pol"><img src="${u}" alt=""><button type="button" class="jr-rm" data-jrrm="${i}" aria-label="拿掉這張">✕</button>
+        <button type="button" class="jr-cv${i?'':' on'}" data-jrcv="${i}">${i?'設為封面':'封面'}</button><input data-jrcap="${i}" type="text" maxlength="80" placeholder="寫一句說明" value="${jrE(JRE.caps[i]||'')}"></div>`).join('')}
+        ${JRE.load?`<div class="jr-busy">壓縮中…</div>`:''}${canAdd?`<label class="jr-addp">＋<br>加照片<br>${JRE.ph.length}/6${file}</label>`:''}</div>
+      <div class="jr-vl">${jrVdHTML()}</div>${del}
+      <p class="jr-nt">「存草稿」只有你看得到，之後可以從傳記頁繼續寫；按「收進傳記」才會發佈。照片會壓縮後存起來，原始照片請留在手機裡。</p></div>
+    <div class="jr-bb"><label class="ib" aria-label="加照片">🖼${canAdd?'<input id="jrFile2" type="file" accept="image/*" multiple hidden>':''}</label><button type="button" class="ib" data-jrfv aria-label="貼影片連結">🎬</button><button type="button" class="ib" data-jrfp aria-label="選地點">📍</button>${pubBtn}</div>${ask}`;}
+  else{el.innerHTML=`<div class="jr-tb"><button type="button" class="jr-x" data-jrx>← 取消</button>
+      <span class="jr-ch">📅<select id="jrDay" aria-label="哪一天">${dayOpt}</select></span><span class="jr-ch">🕐<input id="jrTm" type="time" value="${jrE(JRE.tm)}" aria-label="時間"></span><span class="jr-ch">📍${plSel}</span>${po}
+      <span class="sp"></span><span class="jr-st">${jrStTxt()}</span>
+      <span class="jr-ch"><select id="jrVs" aria-label="誰看得到"><option value="all"${JRE.vis==='all'?' selected':''}>👥 同行的人都看得到</option><option value="me"${JRE.vis==='me'?' selected':''}>🔒 只有我</option></select></span>${svBtn}${pubBtn}</div>
+    <div class="jr-main"><div class="jr-col"><div class="jr-dl">DAY ${D.n} · ${D.date}（${D.wd}）</div>
+      <input id="jrTi" class="jr-ti" type="text" maxlength="60" placeholder="標題（可不填）" value="${jrE(JRE.title)}">
+      <textarea id="jrTx" class="jr-tx" placeholder="今天發生了什麼…">${jrE(JRE.text)}</textarea>
+      ${JRE.ph.map((u,i)=>`<figure class="jr-fig" id="jrF${i}">${i?'':'<span class="cvb">封面</span>'}<img src="${u}" alt=""><div class="ctl"><button type="button" data-jrmv="${i}|-1" aria-label="往前移"${i?'':' disabled'}>↑</button><button type="button" data-jrmv="${i}|1" aria-label="往後移"${i<JRE.ph.length-1?'':' disabled'}>↓</button><button type="button" data-jrrm="${i}" aria-label="拿掉這張">✕</button></div>
+        <input data-jrcap="${i}" type="text" maxlength="80" placeholder="點這裡寫照片說明" value="${jrE(JRE.caps[i]||'')}"></figure>`).join('')}${del}</div>
+     <div class="jr-side"><div class="jr-pnl"><h4>照片 ${JRE.ph.length} / 6</h4><div class="jr-thg">${JRE.ph.map((u,i)=>`<img src="${u}" alt="第 ${i+1} 張" data-jrgo2="${i}">`).join('')}
+        ${JRE.load?'<div class="jr-busy">壓縮中…</div>':''}${canAdd?`<label class="jr-addp">＋ 照片${file}</label>`:''}</div>
+       <div class="jr-hint">也可以直接把照片拖進這個畫面，或複製後按 Ctrl＋V 貼上。第一張是封面，用 ↑↓ 調順序。</div>
+       <h4>影片</h4><div class="jr-vl" style="margin:0">${jrVdHTML()}</div>
+       <p class="jr-nt">「存草稿」只有你看得到；按「發佈」同行的人才看得到（選「只有我」就只有你）。</p></div></div></div>${ask}`;}
+  jrGrow(el.querySelector('#jrTx'));const sc2=el.querySelector('.jr-pp,.jr-main');if(sc2)sc2.scrollTop=top;}
 async function jrShrink(u,lim){try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
   for(const side of [1080,860,700]){const k=Math.min(1,side/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);let q=.82,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
     while(d.length>lim&&q>.4){q-=.08;d=cv.toDataURL(ty,q);}if(d.length<=lim)return d;}}catch(e){}return '';}
-async function jrAddFiles(F){if(!JRE)return;jrEdRead();F=F.filter(f=>/^image\//.test(f.type)).slice(0,6-JRE.ph.length-JRE.load);if(!F.length)return;JRE.load+=F.length;jrEdDraw();
+async function jrAddFiles(F){if(!JRE)return;jrEdRead();F=F.filter(f=>/^image\//.test(f.type));const room=6-JRE.ph.length-JRE.load;if(F.length>room)rsToast('照片最多 6 張');F=F.slice(0,Math.max(0,room));if(!F.length)return;JRE.load+=F.length;jrEdDraw();
   for(const f of F){const u=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>ok('');r.readAsDataURL(f);});
-    const d=u?await jrShrink(u,145000):'';if(!JRE)return;jrEdRead();JRE.load--;if(d&&JR_PH.test(d))JRE.ph.push(d);else rsToast('有一張照片讀不了');jrEdDraw();}}
+    const d=u?await jrShrink(u,145000):'';if(!JRE)return;jrEdRead();JRE.load--;if(d&&JR_PH.test(d)){JRE.ph.push(d);JRE.caps.push('');}else rsToast('有一張照片讀不了');jrEdDraw();}}
+function jrAskShow(){const a=document.getElementById('jrAsk');if(!a)return;const pubd=JRE.id&&!JRE.draft;
+  a.querySelector('#jrAskT').textContent=pubd?'改了還沒儲存':'要先存起來嗎？';
+  a.querySelector('#jrAskP').textContent=pubd?'這篇已經發佈了，要把剛剛的修改存進去嗎？':'存成草稿只有你看得到，之後可以從傳記頁繼續寫，想好了再發佈。';
+  a.querySelector('[data-jrak="save"]').textContent=pubd?'儲存修改再離開':'💾 存成草稿再離開';
+  a.querySelector('[data-jrak="drop"]').textContent=pubd?'不存，放棄修改':JRE.draft?'不存，放棄這次修改':'不存，直接丟掉';
+  a.hidden=false;a.querySelector('[data-jrak="save"]').focus();}
 function jrClose(force){const el=document.getElementById('jrEd');if(!el||el.hidden)return;
-  if(!force&&JRE&&JRE.id){jrEdRead();const o=JSON.parse(JRE.o);if(['tm','place','text','vd','vis'].some(k=>o[k]!==JRE[k])||o.ph.join()!==JRE.ph.join()){if(!confirm('改了還沒儲存，要放棄嗎？'))return;}}
+  if(!force&&jrDirty()){jrAskShow();return;}
+  if(JRE&&!JRE.id)jrDraftSet('');
   el.classList.remove('on');document.documentElement.style.overflow='';setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},300);JRE=null;}
 const jrS=x=>({stringValue:String(x)}),jrA=a=>({arrayValue:{values:a.map(jrS)}});
-async function jrPub(){if(!JRE||JRE.busy||JRE.load)return;jrEdRead();
-  const vd=JRE.vd.split(/\s+/).map(x=>x.trim()).filter(Boolean);if(vd.some(u=>!JR_URL.test(u)))return rsToast('影片連結要是 https:// 開頭的網址');
-  if(!JRE.text.trim()&&!JRE.ph.length&&!vd.length)return rsToast('寫幾句或放一張照片');
-  if(vd.length>6)return rsToast('影片連結最多 6 個');
-  if(JRE.ph.join('').length+JRE.text.length*3>960000)return rsToast('照片太大，拿掉一兩張再試');
+/* draft＝true：存成草稿（vis 存 'me'，只有自己讀得到；原本選的看得到範圍放 wvis）；false：發佈 */
+async function jrSave(draft,then){if(!JRE||JRE.busy||JRE.load)return false;jrEdRead();if(!jrVAdd())return false;
+  const pubd=JRE.id&&!JRE.draft;if(pubd)draft=false;
+  if(!JRE.title.trim()&&!JRE.text.trim()&&!JRE.ph.length&&!JRE.vd.length){rsToast(draft?'還沒有內容可以存':'寫幾句或放一張照片');return false;}
+  if(JRE.ph.join('').length+(JRE.text.length+JRE.title.length+JRE.caps.join('').length)*3>960000){rsToast('照片太大，拿掉一兩張再試');return false;}
   JRE.busy=1;jrEdDraw();const was=JRE.id;
   try{const tok=await tdTokP();if(!tok)throw 401;const H={Authorization:'Bearer '+tok,'Content-Type':'application/json'},now=String(Date.now());
-    const F={by:jrS(JR.uid),vis:jrS(JRE.vis),day:{integerValue:String(JRE.day)},tm:jrS(JRE.tm),place:jrS(JRE.place),pk:jrS(JRE.pk),text:jrS(JRE.text),photos:jrA(JRE.ph),vids:jrA(vd),upd:{integerValue:now}};
+    const caps=JRE.ph.map((_,i)=>JRE.caps[i]||'');
+    const F={by:jrS(JR.uid),vis:jrS(draft?'me':JRE.vis),wvis:jrS(JRE.vis),draft:{booleanValue:!!draft},day:{integerValue:String(JRE.day)},tm:jrS(JRE.tm),place:jrS(JRE.place),pk:jrS(JRE.pk),
+      title:jrS(JRE.title),text:jrS(JRE.text),photos:jrA(JRE.ph),caps:jrA(caps),vids:jrA(JRE.vd),upd:{integerValue:now}};
+    if(was&&JRE.draft&&!draft)F.at={integerValue:now}; // 草稿發佈時，時間算發佈那一刻
     let res;if(was)res=await fetch(TT.db+'trips/'+TT.trip+'/journal/'+encodeURIComponent(was)+'?key='+TT.key+Object.keys(F).map(k=>'&updateMask.fieldPaths='+k).join('')+'&currentDocument.exists=true',{method:'PATCH',headers:H,body:JSON.stringify({fields:F})});
     else{F.at={integerValue:now};res=await fetch(TT.db+'trips/'+TT.trip+'/journal?key='+TT.key,{method:'POST',headers:H,body:JSON.stringify({fields:F})});}
     if(!res.ok)throw res.status;const r=jrMap(await res.json());
-    JR.list=JR.list.filter(x=>x.id!==r.id).concat([r]).sort(jrSort);jrCache();if(!was)jrDraftSet('');JR.day=r.day-1;jrClose(true);renderJr();jrPlanBtn();rsToast(was?'✓ 已儲存':'✓ 已發佈');}
-  catch(e){if(!JRE)return;JRE.busy=0;jrEdDraw();if(!was)jrDraftSet(JRE.text);
-    rsToast(e===403?'沒有權限：主辦人要先更新記帳工具的資料庫規則':e===401?'要先登入記帳':'沒送出去（可能沒網路），文字還在，等一下再按一次');}}
-async function jrDel(){if(!JRE||!JRE.id||!confirm('刪除這篇傳記？刪了就找不回來。'))return;const id=JRE.id;
+    JR.list=JR.list.filter(x=>x.id!==r.id).concat([r]).sort(jrSort);jrCache();jrDraftSet('');JR.day=r.day-1;renderJr();jrPlanBtn();
+    if(draft&&!then){JRE.busy=0;JRE.id=r.id;JRE.draft=true;JRE.sv=Date.now();JRE.o=jrSnap();jrEdDraw();rsToast('✓ 已存成草稿（只有你看得到）');}
+    else{jrClose(true);rsToast(draft?'✓ 已存成草稿':pubd?'✓ 已儲存':'✓ 已發佈');}
+    return true;}
+  catch(e){if(!JRE)return false;JRE.busy=0;jrEdDraw();if(!was)jrDraftSet(JRE.text);
+    rsToast(e===403?'沒有權限：主辦人要先更新記帳工具的資料庫規則':e===401?'要先登入記帳':'沒存到（可能沒網路），內容還在，等一下再按一次');return false;}}
+const jrPub=()=>jrSave(false);
+async function jrDel(){if(!JRE||!JRE.id||!confirm(JRE.draft?'刪除這篇草稿？':'刪除這篇傳記？刪了就找不回來。'))return;const id=JRE.id;
   try{const tok=await tdTokP();if(!tok)throw 401;const res=await fetch(TT.db+'trips/'+TT.trip+'/journal/'+encodeURIComponent(id)+'?key='+TT.key,{method:'DELETE',headers:{Authorization:'Bearer '+tok}});
     if(!res.ok)throw res.status;JR.list=JR.list.filter(x=>x.id!==id);jrCache();jrClose(true);renderJr();jrPlanBtn();rsToast('已刪除');}
   catch(e){rsToast('沒刪掉，等一下再試');}}
@@ -6061,13 +6190,26 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let 
   if(t.closest('[data-jrretry]')){jrLoad(true);return;}
   if(t.closest('[data-jrlogin]')){location.hash='#acct';return;}
   if(el=t.closest('[data-jrvd]')){const y=el.dataset.jrvd;if(/^[\w-]{11}$/.test(y))el.outerHTML=`<div class="jr-yt"><iframe src="https://www.youtube.com/embed/${y}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="影片"></iframe></div>`;return;}
-  if(!t.closest('#jrEd'))return;
+  if(!t.closest('#jrEd')||!JRE)return;
+  if(el=t.closest('[data-jrak]')){const k=el.dataset.jrak,a=document.getElementById('jrAsk');
+    if(k==='stay'){a.hidden=true;return;}if(k==='drop'){jrClose(true);return;}
+    a.hidden=true;jrSave(!(JRE.id&&!JRE.draft),true);return;}
   if(t.closest('[data-jrx]')){jrClose();return;}
-  if(el=t.closest('[data-jrvis]')){jrEdRead();JRE.vis=el.dataset.jrvis;jrEdDraw();return;}
-  if(el=t.closest('[data-jrrm]')){jrEdRead();JRE.ph.splice(+el.dataset.jrrm,1);jrEdDraw();return;}
-  if(t.closest('[data-jrpub]')){jrPub();return;}
+  if(t.closest('[data-jrvtg]')){jrEdRead();JRE.vis=JRE.vis==='me'?'all':'me';jrEdDraw();return;}
+  if(el=t.closest('[data-jrrm]')){jrEdRead();const i=+el.dataset.jrrm;JRE.ph.splice(i,1);JRE.caps.splice(i,1);jrEdDraw();return;}
+  if(el=t.closest('[data-jrcv]')){const i=+el.dataset.jrcv;if(i){jrEdRead();JRE.ph.unshift(JRE.ph.splice(i,1)[0]);JRE.caps.unshift(JRE.caps.splice(i,1)[0]||'');jrEdDraw();}return;}
+  if(el=t.closest('[data-jrmv]')){const[i,d]=el.dataset.jrmv.split('|').map(Number),j=i+d;if(j<0||j>=JRE.ph.length)return;jrEdRead();
+    [JRE.ph[i],JRE.ph[j]]=[JRE.ph[j],JRE.ph[i]];[JRE.caps[i],JRE.caps[j]]=[JRE.caps[j]||'',JRE.caps[i]||''];jrEdDraw();const f=document.getElementById('jrF'+j);if(f)f.scrollIntoView({block:'center'});return;}
+  if(el=t.closest('[data-jrgo2]')){const f=document.getElementById('jrF'+el.dataset.jrgo2);if(f)f.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(el=t.closest('[data-jrvrm]')){jrEdRead();JRE.vd.splice(+el.dataset.jrvrm,1);jrEdDraw();return;}
+  if(t.closest('[data-jrvadd]')){jrVAdd();return;}
+  if(t.closest('[data-jrfv]')){const i=document.getElementById('jrVi');if(i){i.scrollIntoView({block:'center'});i.focus();}else rsToast('影片連結最多 6 個');return;}
+  if(t.closest('[data-jrfp]')){const p=document.getElementById('jrPl');if(p){p.scrollIntoView({block:'center'});p.focus();try{p.showPicker();}catch(_){}}return;}
+  if(t.closest('[data-jrsave]')){jrSave(true);return;}
+  if(t.closest('[data-jrpub]')){jrSave(false);return;}
   if(t.closest('[data-jrdel]')){jrDel();return;}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&JRE&&(typeof lb==='undefined'||lb.hidden)){jrClose();}});
+document.addEventListener('change',e=>{if(e.target.id==='jrFile2'){jrAddFiles([...e.target.files]);e.target.value='';}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!JRE||(typeof lb!=='undefined'&&!lb.hidden))return;const a=document.getElementById('jrAsk');if(a&&!a.hidden){a.hidden=true;return;}jrClose();});
 if(!MOB){const st=document.getElementById('stay'),sec=document.createElement('section');sec.className='block';sec.id='journal';sec.innerHTML='<div class="wrap"><div id="jrDk"></div></div>';
   if(st)st.before(sec);else document.body.appendChild(sec);renderJr();
   const hj=()=>{if(location.hash==='#journal'){renderJr();jrLoad();}};window.addEventListener('hashchange',hj);setTimeout(hj,0);}
