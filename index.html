@@ -1720,6 +1720,8 @@ html.dk .dk-gal::-webkit-scrollbar{width:12px}html.dk .dk-gal::-webkit-scrollbar
 .dk-gc.wide{grid-column:span 2}.dk-gc.wide .im{height:170px}
 .dk-gc .tx{padding:7px 10px 9px}.dk-gc .tx b{display:block;font-size:13.5px;line-height:1.35}.dk-gc .tx span{display:block;font-size:11.5px;color:var(--mute,#7b6d5c);margin-top:2px;line-height:1.4}
 .dk-gc .no{position:absolute;top:7px;left:7px;width:24px;height:24px;border-radius:50%;background:#c67139;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;border:2px solid #fff}
+.dk-gtr{grid-column:span 2;display:flex;align-items:center;gap:10px;background:#fffdf9;border-left:5px solid var(--c);border-radius:12px;padding:8px 12px;box-shadow:0 2px 6px rgba(60,40,20,.1)}.dk-gtr[data-gsi]{cursor:pointer}.dk-gtr .ic{font-size:20px}.dk-gtr div{flex:1;min-width:0}.dk-gtr b{display:block;font-size:13.5px}.dk-gtr small{display:block;font-size:11.5px;color:var(--mute,#7b6d5c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dk-gtr em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:9px;padding:2px 7px}
+.dk-ghid{font-size:12px;color:var(--mute,#7b6d5c);text-align:center;margin:16px 4px}
 .dk-gc .op{position:absolute;top:7px;right:7px;background:rgba(42,33,24,.75);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px}
 /* 地圖右上：版本切換、收起 */
 .dk-mtop{position:absolute;top:14px;right:14px;z-index:7;display:flex;gap:8px;align-items:center}
@@ -2246,6 +2248,21 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 #mapp .sb-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0}#mapp .sb-nav button{border:0;background:none;padding:6px 2px;font:600 13.5px/1.3 inherit;font-family:inherit;color:var(--color-neutral-700,#7a6a58);max-width:48%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mapp .sb-nav button.nx{color:var(--color-accent,#c67139);font-weight:800;text-align:right}
 .sb-rest{margin:8px 0 0;font-size:12.5px;color:var(--color-neutral-700,#7a6a58);background:var(--color-neutral-100,#fff8ee);border-radius:12px;padding:9px 12px}
+#mapp .hc-g{font-weight:800;color:#a0522d;font-size:13px;letter-spacing:2px;margin:16px 2px 8px}
+#mapp .hc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#mapp .hc-c{min-width:0;cursor:pointer}#mapp .hc-c.w{grid-column:1/3}
+#mapp .hc-c .im{height:124px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c)) center/cover;position:relative;display:grid;place-items:center;box-shadow:0 3px 10px rgba(60,40,20,.14)}
+#mapp .hc-c.w .im{height:170px}#mapp .hc-c .im[style*="url"]{background-size:cover;background-position:center}
+#mapp .hc-c .im i{font-style:normal;font-size:44px}
+#mapp .hc-c.now .im{box-shadow:0 0 0 3px #c67139,0 6px 16px rgba(0,0,0,.2)}
+#mapp .hc-pl{position:absolute;left:8px;top:8px;color:#fff;font-size:12.5px;font-weight:800;border-radius:12px;padding:2px 9px}
+#mapp .hc-c .hc-tg{position:absolute;right:8px;top:8px;background:#fff;color:#3a2a1a;font-style:normal;font-size:11.5px;font-weight:800;border-radius:10px;padding:2px 8px}
+#mapp .hc-c b{display:block;font-size:14.5px;line-height:1.35;margin:6px 2px 0}#mapp .hc-c small{display:block;font-size:12px;color:var(--mute,#7b6d5c);margin:2px 2px 0;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapp .hc-tr{grid-column:1/3;display:flex;align-items:center;gap:10px;background:var(--surface,#fffdf9);border-left:5px solid var(--c);border-radius:14px;padding:9px 12px;box-shadow:0 2px 6px rgba(0,0,0,.06);cursor:pointer}
+#mapp .hc-tr.now{outline:3px solid #c67139}#mapp .hc-tr .ic{font-size:22px}#mapp .hc-tr div{min-width:0;flex:1}
+#mapp .hc-tr b{display:block;font-size:14.5px;line-height:1.35}#mapp .hc-tr small{display:block;font-size:12px;color:var(--mute,#7b6d5c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapp .hc-tr .hc-tg{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:9px;padding:2px 7px;white-space:nowrap}
+#mapp .hc-more{text-align:center;color:#8a7660;font-size:12.5px;margin:18px 0 8px;line-height:1.8}#mapp .hc-more button{border:0;background:none;color:#c67139;font-weight:800;font-size:13.5px;padding:4px}
 #mapp .sb-list{display:flex;flex-direction:column;gap:12px;margin-top:4px}.sb-v{height:250px!important;touch-action:pan-y}.sb-v.now{box-shadow:0 0 0 3px var(--color-accent,#c67139),0 12px 30px -10px rgba(0,0,0,.4)}.sb-v .sb-bt h2{font-size:22px}.sb-list .sb-go{margin:-4px 6px 0}
 #mapp .sb-full{display:block;width:100%;margin:12px 0 4px;border:0;border-radius:14px;padding:12px;background:var(--color-neutral-900,#2a2420);color:#fff;font:700 14px/1.2 inherit;font-family:inherit}
 </style>
@@ -5580,6 +5597,25 @@ function mopHTML(N){return `<div class="ma-op" role="tablist"><button role="tab"
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||!MOB)return;e.stopPropagation();e.preventDefault();const v=b.dataset.mop==='1';if(v===!!APP.op)return;APP.op=v;APP.xp.clear();
   renderMap();},true);
 /* ===== 手機行程分頁＝簡易版 B「一站一頁」（變更（一百九十六））：照片佔滿、左右滑換站；規劃版（完整時間軸）在地圖分頁 ===== */
+/* 當天重點（手機行程頁、電腦簡易版共用）：景點／購物／體驗、已定的餐廳、住宿 check-in、租車還車、飛機・新幹線・踊子・アクセス特急 */
+const HL_MIN=t=>{const m=/^(\d\d?):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:null;};
+function hlRest(d,s){const m=rsMealOf(s.t);if(!m||m==='早餐')return null;if(/訂位/.test(s.n))return {tag:'已訂位'};const r=rsOff().find(r=>r.d===d.n&&r.m===m&&r.st==='in');return r?{tag:'已定',r}:null;}
+function hlTrGo(g){return g&&g.fold!=='hide'&&(/^(🚄|✈)/.test(g.i)||(/^🚆/.test(g.i)&&/踊子|アクセス特急|新幹線/.test(g.t||'')));}
+function hlList(d){const S=actStops(d),out=[],hid=[];
+  S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;let it=null;
+    if(/^(景點|體驗|購物)$/.test(s.k)){if((s.card||locOf(s))&&!/機場.*check-in/i.test(s.n))it={i,s,t:'st'};}
+    else if(s.k==='美食'){const R=hlRest(d,s);if(R)it={i,s,t:'st',tag:R.tag,r:R.r};}
+    else if(s.k==='住宿'){if(isCheckin(s))it={i,s,t:'st',tag:'入住'};}
+    else if(s.k==='交通'){if(/^🔑/.test(s.i))it={i,s,t:'tr',tag:/還車/.test(s.n)?'還車':'取車',ic:'🔑',c:'#b03a2e'};else if(/^✈/.test(s.i))it={i,s,t:'tr',ic:'✈',c:'#2b4c7e',tag:'飛機'};else if(/^🚆/.test(s.i)&&/踊子|新幹線|特急/.test(s.n))it={i,s,t:'tr',ic:'🚆',c:'#3c9a72',tag:/踊子/.test(s.n)?'踊子':''};}
+    if(it)out.push(it);else hid.push(s.n.split(/[，、（(]/)[0]);
+    (s.go||[]).forEach((g,gi)=>{if(hlTrGo(g))out.push({i,gi,g,t:'go',ic:g.i.slice(0,2).trim(),c:/^🚄/.test(g.i)?'#2b4c7e':'#3c9a72',tag:/^🚄/.test(g.i)?'新幹線':/踊子/.test(g.t)?'踊子':'電車'});});});
+  return {out,hid};}
+function hlGroups(L){const gr=[['上午',0,660],['中午',660,840],['下午',840,1080],['晚上',1080,3000]],res=[];let cur=null,last=0;
+  L.forEach(x=>{let m=HL_MIN(x.t==='go'?x.g.at:x.s.t);if(m==null)m=last;last=m;const g=gr.find(g=>m>=g[1]&&m<g[2])||gr[3];if(!cur||cur.h!==g[0])res.push(cur={h:g[0],L:[]});cur.L.push(x);});return res;}
+/* 一組裡的照片卡：連續的照片卡單數時第一張橫跨兩欄 */
+function hlRuns(L,tile,row){let h='',run=[];const flush=()=>{run.forEach((x,j)=>h+=tile(x,run.length%2===1&&j===0));run=[];};L.forEach(x=>{if(x.t==='st'){run.push(x);}else{flush();h+=row(x);}});flush();return h;}
+function hlTime(x){return x.t==='go'?(x.g.at||''):x.s.t;}
+function hlName(x){if(x.t==='go')return x.g.t.replace(/^.*後/,'').replace(/^搭/,'');const s=x.s;if(x.r&&x.r.n&&!(x.r.card&&x.r.card===s.card)&&!/訂位/.test(s.n))return x.r.n+(/晚餐/.test(s.n)?'・晚餐':/午餐/.test(s.n)?'・午餐':'');return s.n;}
 function sbList(d){return actStops(d).map((s,i)=>({s,i})).filter(x=>x.s.k!=='選項'&&x.s.k!=='提醒');}
 function sbImg(s){const k=s.card;if(!k||stayTBD(k))return '';const St=STAYS.find(x=>x.key===k),L=[].concat(IMG[k]||[]);if(St&&L.length)return L[St.hero||0]||L[0];return CARDS[k]?cardImg(k):'';}
 function sbShort(s){const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
@@ -5589,20 +5625,22 @@ function renderPlan(){
   $a('maPhead').innerHTML=`
   <div class="ph-top"><div><div class="ma-kick">熱海・伊豆・靜岡 · DAY ${d.n}/${DAYS.length}</div><div class="ph-date">${m}月${dd}日 週${d.wd}</div></div><div class="ph-act"><button class="rain-tg${APP.rain?' on':''}" data-rainbtn aria-pressed="${!!APP.rain}" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☔</i></span><span class="tx">${APP.rain?'雨備':'晴天'}</span></button><button class="ma-ibtn" data-go="map" aria-label="看地圖與完整時間軸">${ico('map')}</button></div></div>
   <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
-  const L=sbList(d),S=actStops(d),FG=foldGos(S),N=nowInfo(),NT=N&&N.ti===APP.day?N:null,cur=NT?L[sbDef(d,L)]:null;
-  const card=x=>{const s=x.s,im=sbImg(s),c=KSTY[s.k]||KSTY['景點'],isNow=cur&&cur.i===x.i,go=(s.go||[]).filter((g,gi)=>!FG.has(x.i,gi));
-    const tm=/^\d/.test(s.t)?s.t+(s.dur?' · '+s.dur:''):s.t,rg=s.card&&stayRgOfCard(s.card),has=rg||(s.card&&CARDS[s.card]);
-    return `<div class="sb-big sb-v${im?'':' noim'}${isNow?' now':''}" data-sbopen data-i="${x.i}" role="button" tabindex="0" style="--c:${c[2]};${im?`background-image:linear-gradient(180deg,rgba(0,0,0,.02) 35%,rgba(0,0,0,.78)),url('${im}')`:''}">
-      ${im?'':`<span class="sb-ic">${s.i||'📍'}</span>`}<div class="sb-bt"><span class="sb-pill">${isNow?'現在 · ':''}${tm}</span><h2>${s.n}</h2>${sbShort(s)?`<p>${sbShort(s)}</p>`:''}${has?`<span class="sb-more">${rg?'看住宿 ›':'看介紹 ›'}</span>`:''}</div></div>
-      ${go.length?`<div class="sb-go">${go.map(g=>`<div>${g.i} <b>${g.at||''}</b> ${g.t}</div>`).join('')}</div>`:''}`;};
+  const S=actStops(d),H=hlList(d),N=nowInfo(),NT=N&&N.ti===APP.day?N:null;
+  let curI=-1;if(NT){const ci=NT.cur?NT.cur.i:(NT.nxt?NT.nxt.i:-1);H.out.forEach((x,j)=>{if(x.i<=ci)curI=j;});if(curI<0)curI=0;}
+  const tag=x=>x.tag?`<em class="hc-tg">${x.tag}</em>`:'';
+  const tile=(x,w)=>{const s=x.s,im=sbImg(s)||(x.r&&rsPhs(x.r)[0])||'',c=KSTY[s.k]||KSTY['景點'],now=curI>=0&&H.out[curI]===x;
+    return `<div class="hc-c${w?' w':''}${now?' now':''}" data-sbopen data-i="${x.i}" role="button" tabindex="0"><div class="im" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}<span class="hc-pl" style="background:${c[2]}">${now?'現在 · ':''}${s.t}</span>${tag(x)}</div><b>${hlName(x)}</b>${sbShort(s)?`<small>${sbShort(s)}</small>`:''}</div>`;};
+  const row=x=>{const now=curI>=0&&H.out[curI]===x,sub=x.t==='go'?(x.g.gd||''):(x.s.d||'').split(/[；。]/)[0],at=x.t==='go'?' data-sbgo':` data-sbopen data-i="${x.i}"`;
+    return `<div class="hc-tr${now?' now':''}" style="--c:${x.c}"${at}><span class="ic">${x.ic}</span><div><b>${hlName(x)}</b><small>${hlTime(x)}${sub?' · '+sub:''}</small></div>${tag(x)}</div>`;};
+  const G=hlGroups(H.out),hid=[...new Set(H.hid)];
   $a('maPlan').innerHTML=`
   <div class="sb-ti"><b>${d.title}${APP.rain&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣">${wxTiles(d)}</button></div>
   <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
-  <div class="sb-list">${L.map(card).join('')}</div>
-  <button class="sb-full" data-go="map">🗺 看地圖與完整時間軸（規劃版）›</button>
+  ${G.map(g=>`<div class="hc-g">${g.h}</div><div class="hc-grid">${hlRuns(g.L,tile,row)}</div>`).join('')||'<p class="mute">這天沒有特別的行程。</p>'}
+  <div class="hc-more">${hid.length?`已省略 ${hid.length} 項：${hid.slice(0,5).join('、')}${hid.length>5?'…':''}<br>`:''}<button data-go="map">看完整行程（規劃版）›</button></div>
   ${jrPlanHTML(APP.day)}
-  <div class="ma-hint">往下捲看今天每一站 · 左右滑動切換日期</div>`;
-  if(cur&&APP.nowScrolled!==APP.day&&APP.tab==='plan'){const el=$a('maPlan').querySelector('.sb-v.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
+  <div class="ma-hint">往下捲看今天的重點 · 左右滑動切換日期</div>`;
+  if(curI>=0&&APP.nowScrolled!==APP.day&&APP.tab==='plan'){const el=$a('maPlan').querySelector('.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
 }
 function sbStep(dir){const d=DAYS[APP.day],L=sbList(d),j=(APP.sbi||{})[APP.day]|0,k=j+dir;
   if(k<0){if(APP.day>0){setDay(APP.day-1);APP.sbi[APP.day]=sbList(DAYS[APP.day]).length-1;renderPlan();}return;}
@@ -6080,6 +6118,7 @@ function appClick(e){
   if(el=t.closest('.ma-row[data-stop]')){if(el.classList.contains('hx'))xpToggle(el,xpKey(+el.dataset.stop));if(el.closest('#maRoute'))routeFocus(+el.dataset.stop,null);return true;}
   if(el=t.closest('[data-sbj]')){APP.sbi[APP.day]=+el.dataset.sbj;renderPlan();return true;}
   if(el=t.closest('[data-sbstep]')){sbStep(+el.dataset.sbstep);return true;}
+  if(t.closest('[data-sbgo]')){go('map');return true;}
   if(el=t.closest('[data-sbopen]')){if(Date.now()-(APP._sbSw||0)<450)return true;const s=actStops(DAYS[APP.day])[+el.dataset.i];if(!s)return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
   if(el=t.closest('[data-rainbtn]')){const on=!APP.rain,d=DAYS[APP.day-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
     applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();});return true;}
@@ -6529,12 +6568,13 @@ function deskInit(){
   const dkName=s=>{const c=s.card&&CARDS[s.card];return stayRgOfCard(s.card)?s.n:(c?c.name:s.n);};
   const dkShort=s=>{const c=s.card&&CARDS[s.card];return c&&c.short?c.short:(s.d||'').split(/[；。]/)[0];};
   const dkTm=s=>{const e=tlEnd(s.t,s.dur);return /^\d/.test(s.t)?s.t+(e?'–'+e:''):s.t;};
-  function dkGalItems(d){const S=actStops(d),seen=new Set(),out=[];S.forEach((s,i)=>{const L=locOf(s);if(!L||s.k==='交通'||seen.has(L))return;seen.add(L);out.push({s,i,L});});return out;}
+  function dkGalItems(d){const seen=new Set();return hlList(d).out.filter(x=>x.t!=='go').map(x=>Object.assign({},x,{L:locOf(x.s)})).filter(x=>{if(!x.L)return true;if(seen.has(x.L))return false;seen.add(x.L);return true;});}
   function dkGalHTML(d){const S=actStops(d),R=routeInfo(d,S),nums=R.nums||{},it=dkGalItems(d),gr=[['上午',0,660],['中午',660,840],['下午',840,1080],['晚上',1080,2000]];
     const mm=t=>{const m=/^(\d\d?):(\d\d)/.exec(t||'');return m?+m[1]*60+ +m[2]:null;};
-    const card=(x,w)=>{const s=x.s,im=dkStopImgs(s)[0],n=nums[x.L];return `<button type="button" class="dk-gc${w?' wide':''}" data-gsi="${x.i}" data-k="${x.L}"><div class="im"${im?` style="background-image:url('${im}')"`:''}>${im?'':s.i||'📍'}</div>${n?`<span class="no">${n}</span>`:''}${s.k==='選項'?'<span class="op">選項</span>':''}<div class="tx"><b>${dkName(s)}</b><span>${dkTm(s)}${dkShort(s)?'・'+dkShort(s):''}</span></div></button>`;};
-    let body='';let rest=it.slice();gr.forEach(([h,a,b])=>{const r=it.filter(x=>{const m=mm(x.s.t);return m!=null&&m>=a&&m<b;});rest=rest.filter(x=>!r.includes(x));if(r.length)body+=`<div class="dk-gg">${h}</div><div class="dk-gw">${r.map((x,j)=>card(x,r.length%2===1&&j===0)).join('')}</div>`;});
-    if(rest.length)body+=`<div class="dk-gg">可以順便去</div><div class="dk-gw">${rest.map((x,j)=>card(x,rest.length%2===1&&j===0)).join('')}</div>`;
+    const card=(x,w)=>{const s=x.s,im=dkStopImgs(s)[0],n=nums[x.L];return `<button type="button" class="dk-gc${w?' wide':''}" data-gsi="${x.i}" data-k="${x.L||''}"><div class="im"${im?` style="background-image:url('${im}')"`:''}>${im?'':s.i||'📍'}</div>${n?`<span class="no">${n}</span>`:''}${x.tag?`<span class="op">${x.tag}</span>`:''}<div class="tx"><b>${x.r?hlName(x):dkName(s)}</b><span>${dkTm(s)}${dkShort(s)?'・'+dkShort(s):''}</span></div></button>`;};
+    const gtr=x=>`<div class="dk-gtr" style="--c:${x.c}"${x.t==='go'?'':` data-gsi="${x.i}"`}><span class="ic">${x.ic}</span><div><b>${hlName(x)}</b><small>${hlTime(x)}${x.t==='go'&&x.g.gd?' · '+x.g.gd:''}</small></div>${x.tag?`<em>${x.tag}</em>`:''}</div>`;
+    const keep=new Set(it.map(x=>x.i)),all=hlList(d),L2=all.out.filter(x=>x.t==='go'||keep.has(x.i)),stc=(x,w)=>{const y=it.find(z=>z.i===x.i)||x;return y.t==='tr'?gtr(y):card(y,w);};
+    let body=hlGroups(L2).map(g=>`<div class="dk-gg">${g.h}</div><div class="dk-gw">${hlRuns(g.L.map(x=>x.t==='tr'?Object.assign({},x,{t:'tr'}):x),stc,gtr)}</div>`).join('');const hid=[...new Set(all.hid)];if(hid.length)body+=`<p class="dk-ghid">已省略 ${hid.length} 項：${hid.slice(0,6).join('、')}${hid.length>6?'…':''}・切到「規劃」看完整行程</p>`;
     return `<div class="dk-gh"><small>DAY ${d.n}・${d.date}（${d.wd}）</small><h2>${d.title}</h2><nav class="dk-gdp" aria-label="換天">${DAYS.map(x=>`<a href="#day${x.n}"${x.n===d.n?' class="on"':''}>D${x.n}</a>`).join('')}</nav>
       <div class="dk-gbt"><button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button><span class="dk-bp" data-wxs="${d.n}">${wxPillTxt(d)}</span><button type="button" class="dk-bp" data-jrgo="${d.n-1}" title="這天的旅途傳記">✍ 傳記 ${jrCnt(d.n)||''}</button></div></div>${body||'<p class="mute" style="margin:20px 4px">這天主要在移動，沒有特別的景點。</p>'}`;}
   function dkPanelHTML(d,S,si,gi){const s=S[si];const top=`<div class="dk-ph"><button type="button" data-pclose>‹ 今天的行程</button><button type="button" data-pclose aria-label="關閉">✕</button></div>`;
