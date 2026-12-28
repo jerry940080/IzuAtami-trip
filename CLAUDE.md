@@ -2414,6 +2414,14 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **電腦簡易版** `dkGalItems`／`dkGalHTML` 改用同一套規則（選項不再出現在簡易版），交通是 `.dk-gtr` 長條（取車還車點了開看板），下面 `.dk-ghid` 寫省略了哪些。規劃版不變。
 - 驗證 scratchpad `hl/t.js`（手機八天列出的項目、點卡片開介紹、無溢出；電腦 Day 4 照片牆與還車長條開看板；無錯誤）、`check.js` 通過。
 
+### 2026-12-28 變更（二百）：「備案」改成選項清單＋營業時間，地圖點了才顯示
+使用者：備案只要列出有哪些選項並附營業時間，不用排成一天的行程；地圖要點到某個備案時才顯示它的標記。手機地圖分頁、電腦規劃版都改，取代變更（一百九十四）（一百九十五）的「接在…之後」時間軸。
+- 共用（`renderRoute` 前）：`optItems(S)`、`optName`（去掉「雨天改去」「早上去」「飯後逛」）、`optHours(s)`（`CARDS.info` 裡標籤含 營業／開放／開館／開園／點燈／時間 的那一項＋公休；沒有就從說明抓「hh:mm–hh:mm」；都沒有寫「營業時間待查」）、`optCardHTML`（照片、名稱、🕘 營業時間、一句介紹）。
+- 地圖：備案模式照舊用含選項的 cfg 畫，`optMapPrep(svg,d,S)` 把只屬於選項的標記加 `.optk`、選項路線 `.leg.opt`（與它的 `.legx`／`.legi`，加 `.optl`）藏起來（`svg.ophide`）；點清單 `optShow(svg,S,si)` 只亮那一個（`.shw`）。
+  選項路線靠 `autoLegs` 給的 `os`（`'o'+站索引`，輸出成 `data-os`）對到是哪個備案。
+- 手機：`renderRoute` 在 `APP.op` 時只畫清單（`[data-opsi]`，點了 `optShow`＋`routeFocus`）。電腦：`dkOptPaint` 在時間軸後面插 `.dk-opl` 清單（`[data-dosi]`→`dkOpen`），備案模式藏掉時間軸；`dkMapBuild` 備案時跑 `optMapPrep` 並還原選中的那個。
+- 驗證 scratchpad `hl/op.js`（手機 Day 6 備案 5 個與營業時間、點之前地圖沒有梅園、點了才出現梅園與 2 條路線；電腦 Day 4 備案 1 個、時間軸藏起、點了才出現サンビーチ；無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
