@@ -2225,6 +2225,28 @@ html:not(.app) .shs.d2 .rsd-box{width:min(800px,100%);max-width:none}
 #journal .jr-days{padding:14px 0 6px}
 #journal .jr-cols{columns:2;column-gap:20px;margin-top:8px}
 html.dk #journal .jr-fab{bottom:24px;right:28px}
+/* 變更（一百九十六）：手機地圖分頁＝規劃版（上半地圖、下半完整時間軸）；行程分頁＝簡易版 B（一站一頁） */
+html.app .ma-scr[data-tab="map"] .ma-map{flex:none;height:44vh;min-height:250px;border-radius:0 0 22px 22px}
+html.app #maRoute{position:static;height:auto;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:block;padding:6px 16px 28px;scroll-snap-type:none;z-index:auto}
+html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
+#maRoute .ma-row.sel>.ma-r .ma-tx .nm{color:var(--color-accent,#c67139)}
+#maRoute .ma-row.sel,#maRoute .ma-go.sel{background:color-mix(in srgb,var(--color-accent,#c67139) 9%,transparent);border-radius:14px}
+.sb-ti{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}.sb-ti>b{font-size:19px;line-height:1.25}
+.sb-ti .wts{transform:scale(.82);transform-origin:right center;margin:-8px -6px}
+.sb-bar{display:flex;gap:4px;margin:0 0 10px}.sb-bar i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--color-text,#2b1d12) 13%,transparent)}
+.sb-bar i.p{background:color-mix(in srgb,var(--color-accent,#c67139) 55%,transparent)}.sb-bar i.on{background:var(--color-accent,#c67139)}
+.sb-big{position:relative;height:max(330px,calc(100dvh - var(--tabh,66px) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 390px));border-radius:24px;background-size:cover;background-position:center;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);overflow:hidden;cursor:pointer;touch-action:pan-y}
+.sb-big.noim{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c))}
+.sb-ic{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:92px;opacity:.9}
+.sb-no{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px}
+.sb-bt{position:absolute;left:18px;right:18px;bottom:18px;color:#fff}.sb-bt h2{font-size:26px;line-height:1.2;margin:8px 0 4px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sb-bt p{font-size:14px;line-height:1.45;opacity:.92;margin:0}.sb-pill{display:inline-block;background:var(--color-accent,#c67139);padding:4px 11px;border-radius:99px;font-weight:800;font-size:13px}
+.sb-more{display:inline-block;margin-top:9px;background:rgba(255,255,255,.92);color:#2b1d12;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:99px}
+.sb-go{margin:10px 2px 0;font-size:13px;color:var(--color-neutral-700,#6b5a48)}.sb-go>div{padding:3px 0}
+#mapp .sb-nav{display:flex;justify-content:space-between;gap:10px;margin:12px 0 0}#mapp .sb-nav button{border:0;background:none;padding:6px 2px;font:600 13.5px/1.3 inherit;font-family:inherit;color:var(--color-neutral-700,#7a6a58);max-width:48%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mapp .sb-nav button.nx{color:var(--color-accent,#c67139);font-weight:800;text-align:right}
+.sb-rest{margin:8px 0 0;font-size:12.5px;color:var(--color-neutral-700,#7a6a58);background:var(--color-neutral-100,#fff8ee);border-radius:12px;padding:9px 12px}
+#mapp .sb-full{display:block;width:100%;margin:12px 0 4px;border:0;border-radius:14px;padding:12px;background:var(--color-neutral-900,#2a2420);color:#fff;font:700 14px/1.2 inherit;font-family:inherit}
 </style>
 </head>
 <body>
@@ -5465,7 +5487,7 @@ function go(tab){
   renderTabs();if(tab==='acct')ttLoad(document.querySelector('#mapp .tt-tab .tt-fr'),'exp');if(tab==='map')renderMap();if(tab==='home')renderHome();if(tab==='jr'){renderJr();jrLoad();}if(tab==='plan'&&APP.day===todayIdx()&&APP.nowScrolled!==APP.day)renderPlan();saveApp();applyTheme();
 }
 function setDay(i){
-  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;APP.day=i;APP.pin=null;APP.xp.clear(); // 換天＝回到一進來的預設畫面（變更（八十六））
+  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;APP.day=i;APP.pin=null;APP.xp.clear();if(APP.sbi)delete APP.sbi[i]; // 換天＝回到一進來的預設畫面（變更（八十六））
   renderPlan();if(APP.tab==='map')renderMap();saveApp();applyTheme();
   const b=$a('maPlan');if(b)b.scrollTop=0;
 }
@@ -5490,11 +5512,8 @@ function renderHome(){
   <div class="mh-h">每日行程</div>
   <div class="mh-days">${DAYS.map((d,i)=>`<button class="ma-drow" data-day="${i}"><div class="dt-tile"><span>DAY ${d.n}</span><b>${d.date.split('/')[1]}</b></div><div class="dr-tx"><b>${d.title}</b><span>週${d.wd} · 住 ${d.stay.replace(/（.*?）/g,'')}</span></div>${i===ti?'<span class="dr-pill">今天</span>':''}<span class="chev">${ico('right',16)}</span></button>`).join('')}</div>`;
 }
-function renderPlan(){
-  const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');
-  $a('maPhead').innerHTML=`
-  <div class="ph-top"><div><div class="ma-kick">熱海・伊豆・靜岡 · DAY ${d.n}/${DAYS.length}</div><div class="ph-date">${m}月${dd}日 週${d.wd}</div></div><div class="ph-act"><button class="rain-tg${APP.rain?' on':''}" data-rainbtn aria-pressed="${!!APP.rain}" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☔</i></span><span class="tx">${APP.rain?'雨備':'晴天'}</span></button><button class="ma-ibtn" data-go="map" aria-label="看當天地圖">${ico('map')}</button></div></div>
-  <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
+function renderRoute(){
+  const d=DAYS[APP.day];
   const S=actStops(d),N=nowInfo(),NT=N&&N.ti===APP.day?N:null,RN=rainOn(d);
   const isCur=(i,gi)=>!!(NT&&NT.cur&&NT.cur.i===i&&(NT.cur.gi==null?gi==null:NT.cur.gi===gi));
   const isNx=(i,gi)=>!!(NT&&NT.nxt&&NT.nxt.i===i&&(NT.nxt.gi==null?gi==null:NT.nxt.gi===gi));
@@ -5511,19 +5530,53 @@ function renderPlan(){
       <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu?`<div class="xa">${xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
       ${G.map((g,gi)=>{if(FG.has(i,gi))return '';const gk=xpKey(i,gi),go=g.gd&&APP.xp.has(gk);return `<div class="ma-go${isCur(i,gi)?' now':''}${g.gd?' hx':''}${go?' xo':''}"${g.gd?` data-gx="${i}:${gi}" role="button" tabindex="0" aria-expanded="${go}"`:''}><div class="ma-gt">${g.at||''}</div><div class="ma-ax"><i class="dash"></i></div><div><span class="gp">${isCur(i,gi)?'<span class="nowtag">現在</span>':''}${g.i} ${g.t}${g.gd?'<i class="xv">⌄</i>':''}${g.gd?`<span class="gdx">${g.gd}</span>`:''}</span>${isNx(i,gi)?nxTag():''}</div></div>`;}).join('')}
     </div>`;}).join('');
-  $a('maPlan').innerHTML=`
-  <div class="ma-area"><div><b>${d.title}${RN&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b>${DAY_RG[d.n]?`<span class="ma-stj" data-stj="${DAY_RG[d.n]}" role="button">${ico('bed',14)}今晚住 ${stayName(DAY_RG[d.n])} ›</span>`:`<span>${ico('bed',14)}${d.stay}</span>`}</div><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣，點一下看降雨機率">${wxTiles(d)}</button></div>
-  <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
+  $a('maRoute').innerHTML=`
   ${mopHTML(NO)}
   ${RN&&!OP?rainSumHTML(d,'ma-rainnote rsum'):''}
   ${rows||(OP?'<div class="ma-optctx none">這天沒有備案</div>':'')}
-  ${jrPlanHTML(APP.day)}
-  <div class="ma-hint">點有 ⌄ 的列看說明 · 左右滑動切換日期</div>`;
-  if(NT&&APP.nowScrolled!==APP.day&&APP.tab==='plan'){const el=$a('maPlan').querySelector('.ma-row.now,.ma-go.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
+  <div class="ma-hint">點一列，地圖就移到那裡；有 ⌄ 的列可以看說明</div>`;
+  if(NT&&APP.nowScrolled!==APP.day&&APP.tab==='map'){const el=$a('maRoute').querySelector('.ma-row.now,.ma-go.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
 }
 function mopHTML(N){return `<div class="ma-op" role="tablist"><button role="tab" data-mop="0" class="${APP.op?'':'on'}" aria-selected="${!APP.op}">📋 正式行程</button><button role="tab" data-mop="1" class="${APP.op?'on':''}" aria-selected="${!!APP.op}">🔀 備案 <b>${N}</b></button></div>`;}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||!MOB)return;e.stopPropagation();e.preventDefault();const v=b.dataset.mop==='1';if(v===!!APP.op)return;APP.op=v;APP.xp.clear();
-  if(APP.tab==='map')renderMap();else{renderPlan();const pl=$a('maPlan'),sc=pl&&pl.closest('.ma-scr');if(sc)sc.scrollTop=0;}},true);
+  renderMap();},true);
+/* ===== 手機行程分頁＝簡易版 B「一站一頁」（變更（一百九十六））：照片佔滿、左右滑換站；規劃版（完整時間軸）在地圖分頁 ===== */
+function sbList(d){return actStops(d).map((s,i)=>({s,i})).filter(x=>x.s.k!=='選項'&&x.s.k!=='提醒');}
+function sbImg(s){const k=s.card;if(!k||stayTBD(k))return '';const St=STAYS.find(x=>x.key===k),L=[].concat(IMG[k]||[]);if(St&&L.length)return L[St.hero||0]||L[0];return CARDS[k]?cardImg(k):'';}
+function sbShort(s){const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
+function sbDef(d,L){const N=nowInfo();if(N&&N.ti===APP.day){const ci=N.cur?N.cur.i:-1,ni=N.nxt?N.nxt.i:999;let at=-1;L.forEach((x,j)=>{if(x.i<=ci)at=j;});if(at<0)at=L.findIndex(x=>x.i>=ni);return Math.max(0,at);}return 0;}
+function renderPlan(){
+  const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
+  $a('maPhead').innerHTML=`
+  <div class="ph-top"><div><div class="ma-kick">熱海・伊豆・靜岡 · DAY ${d.n}/${DAYS.length}</div><div class="ph-date">${m}月${dd}日 週${d.wd}</div></div><div class="ph-act"><button class="rain-tg${APP.rain?' on':''}" data-rainbtn aria-pressed="${!!APP.rain}" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☔</i></span><span class="tx">${APP.rain?'雨備':'晴天'}</span></button><button class="ma-ibtn" data-go="map" aria-label="看地圖與完整時間軸">${ico('map')}</button></div></div>
+  <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
+  const L=sbList(d);if(APP.sbi[APP.day]==null)APP.sbi[APP.day]=sbDef(d,L);const j=Math.min(Math.max(0,APP.sbi[APP.day]),L.length-1);APP.sbi[APP.day]=j;
+  const x=L[j],s=x.s,S=actStops(d),FG=foldGos(S),im=sbImg(s),c=KSTY[s.k]||KSTY['景點'],N=nowInfo(),NT=N&&N.ti===APP.day?N:null,isNow=NT&&NT.cur&&NT.cur.i===x.i;
+  const pv=L[j-1],nx=L[j+1],go=(s.go||[]).filter((g,gi)=>!FG.has(x.i,gi)),rest=L.slice(j+2,j+5).map(y=>`${/^\d/.test(y.s.t)?y.s.t+' ':''}${y.s.n}`).join(' · ');
+  const tm=/^\d/.test(s.t)?s.t+(s.dur?' · '+s.dur:''):s.t,rg=s.card&&stayRgOfCard(s.card),has=rg||(s.card&&CARDS[s.card]);
+  $a('maPlan').innerHTML=`
+  <div class="sb-ti"><b>${d.title}${APP.rain&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣">${wxTiles(d)}</button></div>
+  <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
+  <div class="sb-bar">${L.map((y,k)=>`<i data-sbj="${k}" class="${k<j?'p':k===j?'on':''}"></i>`).join('')}</div>
+  <div class="sb-big${im?'':' noim'}" data-sbopen role="button" tabindex="0" style="--c:${c[2]};${im?`background-image:linear-gradient(180deg,rgba(0,0,0,.05) 40%,rgba(0,0,0,.8)),url('${im}')`:''}">
+    ${im?'':`<span class="sb-ic">${s.i||'📍'}</span>`}<span class="sb-no">${j+1} / ${L.length}</span>
+    <div class="sb-bt"><span class="sb-pill">${isNow?'現在 · ':''}${tm}</span><h2>${s.n}</h2>${sbShort(s)?`<p>${sbShort(s)}</p>`:''}${has?`<span class="sb-more">${rg?'看住宿 ›':'看介紹 ›'}</span>`:''}</div></div>
+  ${go.length?`<div class="sb-go">${go.map(g=>`<div>${g.i} <b>${g.at||''}</b> ${g.t}</div>`).join('')}</div>`:''}
+  <div class="sb-nav"><button data-sbstep="-1">${pv?`‹ ${pv.s.n}`:(APP.day>0?'‹ 前一天':'')}</button><button class="nx" data-sbstep="1">${nx?`下一站：${nx.s.n} ›`:(APP.day<DAYS.length-1?'下一天 ›':'')}</button></div>
+  ${rest?`<div class="sb-rest">再來：${rest}</div>`:''}
+  <button class="sb-full" data-go="map">🗺 看地圖與完整時間軸（規劃版）›</button>
+  ${jrPlanHTML(APP.day)}`;
+}
+function sbStep(dir){const d=DAYS[APP.day],L=sbList(d),j=(APP.sbi||{})[APP.day]|0,k=j+dir;
+  if(k<0){if(APP.day>0){setDay(APP.day-1);APP.sbi[APP.day]=sbList(DAYS[APP.day]).length-1;renderPlan();}return;}
+  if(k>=L.length){if(APP.day<DAYS.length-1)setDay(APP.day+1);return;}
+  APP.sbi[APP.day]=k;renderPlan();}
+/* 地圖分頁＝規劃版：上半地圖、下半完整時間軸；點一列地圖就移到那裡 */
+function routeFocus(i,gi,o){const d=DAYS[APP.day],S=actStops(d);if(!S[i]||!MZ.svg)return;const R=$a('maRoute');
+  R.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));const el=gi==null?R.querySelector(`.ma-row[data-stop="${i}"]`):R.querySelector(`.ma-go[data-gx="${i}:${gi}"]`);if(el)el.classList.add('sel');
+  const MH=MZ.BH,bh=$a('maMap').clientHeight||400,k=MH/bh,top=80*k,vh=MH-top-24*k,fy=(top+vh/2)/MH;
+  mapFocus(MZ,d,S,i,gi,Object.assign({vw:320,vh,fy,fx:.56},o||{}));APP.pin=gi==null?(locOf(S[i])||null):null;
+  mcBubble(d,S,i,gi);[700,1300].forEach(t=>setTimeout(()=>{if(APP.tab==='map')mcBubble(d,S,i,gi);},t));}
 function stopFor(k){
   const S=actStops(DAYS[APP.day]),st=S.find(s=>locOf(s)===k)||S.find(s=>s.card===k);if(st)return st;
   if(!CARDS[k])return {t:'',n:(NAMES[k]||[k])[0],k:'交通'};
@@ -5842,23 +5895,12 @@ const MC_H=86; // 卡片列高度（px）；變更（一百三十四）起是矮
 function renderMap(){
   const d=DAYS[APP.day],AS=actStops(d),R=routeInfo(d,AS),box=$a('maMap');
   box.innerHTML=`<div class="mm-svg"></div>
-  <div class="mm-op">${mopHTML(AS.filter(x=>x.k==='選項').length)}</div>
   <div class="mm-pill"><button data-prev ${APP.day===0?'disabled':''} aria-label="前一天">${ico('left')}</button><div><b>Day ${d.n} · ${d.title}</b><span>${d.date} 週${d.wd}</span></div><button data-next ${APP.day===DAYS.length-1?'disabled':''} aria-label="後一天">${ico('right')}</button></div>
   <div class="mm-zoom"><button data-mz="in" aria-label="放大">${ico('plus',18)}</button><button data-mz="out" aria-label="縮小"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-mz="reset" aria-label="還原" class="rs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>`;
   const OP=!!APP.op,NO=AS.filter(x=>x.k==='選項').length,cfg=OP?dayMapCfg(d,AS):dayMapCfgF(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
-  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:100,padB:Math.round((MC_H+20)*sc)});
-  const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);if(MZ.sbar){MZ.sbar.y-=(MC_H+14)*sc;MZ.apply();}addZones(svg,d);addWxBadges(svg,d);
-  const items=[],FG=foldGos(AS),pv=DAYS[APP.day-1],nx=DAYS[APP.day+1];if(pv)items.push({nav:-1,d:pv});items.push({ov:1});
-  AS.forEach((s,i)=>{if(s.k==='提醒'||(s.k==='選項')!==OP)return;items.push({s,i});(s.go||[]).forEach((g,gi)=>{if(!FG.has(i,gi))items.push({s,i,gi,g});});});if(nx)items.push({nav:1,d:nx});
-  $a('maRoute').innerHTML=items.map(it=>{
-    /* 變更（一百三十四）：小卡＝左邊 56px 方圖（照片或圖示＋號碼）、右邊時間・名稱・分類 */
-    if(it.nav)return `<div class="mc-card mc2 nav${it.nav<0?' prev':''}" data-nav="${it.nav}"><span class="mc2-ph mc2-na">${it.nav<0?'‹':'›'}</span><div class="mc2-t"><small>${it.nav<0?'前一天':'下一天'} · ${it.d.date} 週${it.d.wd}</small><b>Day ${it.d.n} ${it.d.title}</b><em class="mc-nh">${it.nav<0?'再往右滑一次，或點一下':'再往左滑一次，或點一下'}</em></div></div>`;
-    if(it.ov)return `<div class="mc-card mc2 ov on" data-ov="1"><span class="mc2-ph mc2-ovi">🗺</span><div class="mc2-t"><small>DAY ${d.n} · 全天路線</small><b>${OP?NO+' 個備案':Object.keys(cfg.nums).length+' 個地點'}</b><em>${nx?'往左滑一站一站看 ›':'往左滑一站一站看 ›'}</em></div></div>`;
-    if(it.g){const g=it.g;return `<div class="mc-card mc2 go" data-i="${it.i}" data-gi="${it.gi}"><span class="mc2-ph" style="--c:#7a8a5e"><i>${g.i}</i></span><div class="mc2-t"><small>${g.at?g.at+' 出發':'交通'}</small><b>${g.t}</b><em>${g.gd||''}</em></div></div>`;}
-    const s=it.s,k=locOf(s),tbd=stayTBD(s.card),c=s.card&&CARDS[s.card],img=c&&!tbd?cardImg(s.card):'',num=k?cfg.nums[k]:'',col=(KSTY[s.k]||KSTY['景點'])[2],opt=!/^\d/.test(s.t),tm=opt?s.t:s.t+(s.dur?' · '+s.dur:'');
-    return `<div class="mc-card mc2" data-i="${it.i}" style="--c:${col}"><span class="mc2-ph">${img?`<img src="${img}" alt="" loading="lazy">`:`<i>${s.i||'📍'}</i>`}${num?`<b class="mc2-num">${num}</b>`:''}</span><div class="mc2-t"><small>${tm}</small><b>${s.n}</b><em>${s.k}</em></div><button class="mc2-go" data-detail="${it.i}" aria-label="詳情">${ico('right',16)}</button></div>`;}).join('');
-  const tr=$a('maRoute'),cards=[...tr.querySelectorAll('.mc-card:not(.nav)')],st=APP._mcEnd?cards[cards.length-1]:tr.querySelector('.mc-card.ov');APP._mcEnd=0;
-  APP._mc=st;requestAnimationFrame(()=>{tr.scrollLeft=st.offsetLeft-(tr.clientWidth-st.offsetWidth)/2;if(!st.dataset.ov)mcFocus(st);});
+  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:76,padB:Math.round(20*sc)});
+  const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);addZones(svg,d);addWxBadges(svg,d);
+  renderRoute();
   if(APP.pin)focusPin(APP.pin,true);
 }
 function mcSettle(){const tr=$a('maRoute');if(!tr||APP.tab!=='map')return;const cx=tr.getBoundingClientRect().left+tr.clientWidth/2;let best=null,bd=1e9;
@@ -5867,7 +5909,7 @@ function mcSettle(){const tr=$a('maRoute');if(!tr||APP.tab!=='map')return;const 
   if(best&&best!==APP._mc){APP._mc=best;mcFocus(best);}}
 function mcFocus(c,o){const d=DAYS[APP.day],S=actStops(d);$a('maRoute').querySelectorAll('.mc-card.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');
   const bh=$a('maMap').clientHeight||640,MH=MZ.BH,k=MH/bh; // 可見區＝扣掉上方膠囊與下方卡片列；對焦點落在可見區中央
-  const top=116*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
+  const top=76*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
   if(c.dataset.ov){APP.pin=null;mapFocus(MZ,d,S,0,null,{overview:1});return;}
   const i=+c.dataset.i,gi=c.dataset.gi==null?null:+c.dataset.gi;
   mapFocus(MZ,d,S,i,gi,Object.assign({vw:330,vh,fy,fx:.58},o||{})); // 變更（一百五十二）：滑到哪一張，地圖就移到哪一站（同一區固定視角、跨區縮到整段路線）APP.pin=gi==null?(locOf(S[i])||null):null;
@@ -5891,10 +5933,10 @@ function mcBubble(d,S,i,gi){const svg=MZ.svg;if(!svg)return;svg.querySelectorAll
 function mcReveal(top,bot){const Z=MZ,svg=Z.svg;if(!svg||Z.z<=1.01)return;const g=svg.querySelector('.mk.sel');if(!g)return;const x=+g.dataset.bx,y=+g.dataset.by;
   const [vx,vy,vw,vh]=Z.vb,sx=(x-vx)/vw*Z.BW,sy=(y-vy)/vh*Z.BH;if(sx>40&&sx<Z.BW-40&&sy>top+50&&sy<bot-20)return;Z.anim(Z.z,x,y-((top+bot)/2-Z.BH/2)/Z.z,()=>Z.relayout(),380);}
 function focusPin(k,quiet,fromMap){
-  APP.pin=k;const tr=$a('maRoute'),S=actStops(DAYS[APP.day]);
-  const c=k&&[...tr.querySelectorAll('.mc-card[data-i]:not([data-gi])')].find(x=>locOf(S[+x.dataset.i])===k);
-  if(!c)return;APP._mc=c;mcFocus(c,{noMove:!!fromMap});c.scrollIntoView({inline:'center',block:'nearest',behavior:quiet?'auto':'smooth'});
+  APP.pin=k;const S=actStops(DAYS[APP.day]),R=$a('maRoute');let i=-1;S.forEach((s,j)=>{if(i<0&&locOf(s)===k&&R.querySelector(`.ma-row[data-stop="${j}"]`))i=j;});if(i<0)return;
+  routeFocus(i,null,{noMove:!!fromMap});const el=R.querySelector(`.ma-row[data-stop="${i}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:quiet?'auto':'smooth'});
 }
+
 /* 時間軸說明預設收起，點一下展開（變更（七十六））；APP.xp 記住哪些列展開，30 秒重繪也不會收回去 */
 const xpKey=(i,gi)=>`${APP.day}:${rainOn(DAYS[APP.day])&&DAYS[APP.day].rainStops?'r':''}:${i}${gi==null?'':':'+gi}`;
 function xpToggle(el,k){const on=!APP.xp.has(k);if(on){APP.xp.clear();document.querySelectorAll('#mapp .xo').forEach(x=>{if(x!==el){x.classList.remove('xo');x.setAttribute('aria-expanded',false);}});APP.xp.add(k);}else APP.xp.delete(k); // 一次只展開一項（變更（一百五十三））
@@ -5997,8 +6039,11 @@ function appClick(e){
   if(t.closest('[data-next]')){setDay(APP.day+1);return true;}
   if(el=t.closest('[data-stj]')){stayJump(el.dataset.stj);return true;}
   if(t.closest('.ma-row .xd a'))return true;
-  if(el=t.closest('.ma-go[data-gx]')){const [a,b]=el.dataset.gx.split(':');xpToggle(el,xpKey(+a,+b));return true;}
-  if(el=t.closest('.ma-row[data-stop]')){if(el.classList.contains('hx'))xpToggle(el,xpKey(+el.dataset.stop));return true;}
+  if(el=t.closest('.ma-go[data-gx]')){const [a,b]=el.dataset.gx.split(':');if(el.classList.contains('hx'))xpToggle(el,xpKey(+a,+b));if(el.closest('#maRoute'))routeFocus(+a,+b);return true;}
+  if(el=t.closest('.ma-row[data-stop]')){if(el.classList.contains('hx'))xpToggle(el,xpKey(+el.dataset.stop));if(el.closest('#maRoute'))routeFocus(+el.dataset.stop,null);return true;}
+  if(el=t.closest('[data-sbj]')){APP.sbi[APP.day]=+el.dataset.sbj;renderPlan();return true;}
+  if(el=t.closest('[data-sbstep]')){sbStep(+el.dataset.sbstep);return true;}
+  if(el=t.closest('[data-sbopen]')){if(Date.now()-(APP._sbSw||0)<450)return true;const L=sbList(DAYS[APP.day]),s=L[APP.sbi[APP.day]|0].s,rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
   if(el=t.closest('[data-rainbtn]')){const on=!APP.rain,d=DAYS[APP.day-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
     applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();});return true;}
   if(el=t.closest('[data-mz]')){const Z=el.closest('#foods')?FZ:el.closest('#stays')?TZ:el.closest('#spots')?SZ:MZ,a=el.dataset.mz;if(a==='reset')Z.anim(1,Z.BW/2,Z.BH/2);else{const c=Z.mid();Z.anim(Z.z*(a==='in'?1.8:1/1.8),c[0],c[1]);}return true;}
@@ -6007,7 +6052,7 @@ function appClick(e){
     if(t.closest('[data-detail]')){const st=S[+el.dataset.i],rg=st.card&&stayRgOfCard(st.card);if(rg){stayJump(rg);return true;}if(st.card&&CARDS[st.card])openCard(st.card);else openSheet(st);return true;}
     if(APP._mc!==el){APP._mc=el;mcFocus(el);el.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}
     else if(el.dataset.gi==null&&!el.dataset.ov)openSheet(S[+el.dataset.i]);return true;}
-  if(el=t.closest('[data-wxtog]')){const dd=$a('maPlan').querySelector('.wxd');if(dd)dd.hidden=!dd.hidden;return true;}
+  if(el=t.closest('[data-wxtog]')){const dd=(el.closest('#maRoute')||$a('maPlan')).querySelector('.wxd');if(dd)dd.hidden=!dd.hidden;return true;}
   if(el=t.closest('#maMap .mz-zone')){ // 放大到讓區內的點攤在畫面中間（左右留縮圖寬、上方留日期膠囊）
     const w=Math.max(1,+el.dataset.w),h=Math.max(1,+el.dataset.h);const z1=Math.min(MZ.zmax,(MZ.BW-140)/w,(MZ.BH-190)/h);MZ.anim(z1,+el.dataset.cx,+el.dataset.cy,null,Math.round(380+140*Math.log(Math.max(1,z1/MZ.z))),.59,.57);return true;} // 放大越多跑越久；(.57,.59)＝扣掉頂端日期膠囊與左下縮放鈕後的畫面中心
   if(el=t.closest('#maMap .mk-a[data-k]')||t.closest('#maMap .mk[data-key]')){let k=el.dataset.k||el.dataset.key;
@@ -6293,7 +6338,7 @@ function appInit(){
   setInterval(()=>{if(todayIdx()<0)return;if(APP.tab==='home')renderHome();else if(APP.tab==='plan'&&APP.day===todayIdx()&&!APP.sheet)renderPlan();},30000);
   const plan=$a('maPlan');let sx=null;
   plan.addEventListener('touchstart',e=>{const p=e.touches[0];sx={x:p.clientX,y:p.clientY};},{passive:true});
-  plan.addEventListener('touchend',e=>{if(!sx)return;const p=e.changedTouches[0],dx=p.clientX-sx.x,dy=p.clientY-sx.y;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)setDay(APP.day+(dx<0?1:-1));},{passive:true});
+  plan.addEventListener('touchend',e=>{if(!sx)return;const p=e.changedTouches[0],dx=p.clientX-sx.x,dy=p.clientY-sx.y;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){APP._sbSw=Date.now();sbStep(dx<0?1:-1);}},{passive:true});
   mzBind($a('maMap'));sheetSwipe();{const tr=$a('maRoute');let tm=0;if(tr){tr.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(mcSettle,120);},{passive:true});
   // 已經停在「前一天／下一天」卡上，再往同方向滑一次才換天（卡片列到底了捲不動，所以看手指位移）
   let x0=0,y0=0,sl0=0,armed=null;
