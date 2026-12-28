@@ -2415,6 +2415,7 @@ LAND.push([[138.4960,35.0141],[138.5009,35.0141],[138.5011,35.0106],[138.4964,35
 const P={ // [lat,lng]
  taipei:[25.0478,121.5170], tpe:[25.0797,121.2342], nrt:[35.7726,140.3878], chiba:[35.6130,140.1130], tokyo:[35.6812,139.7671], shinagawa:[35.6285,139.7387], prince:[35.6305,139.7345],
  shinyoko:[35.5075,139.6167], yokohama:[35.4658,139.6223], ofuna:[35.3540,139.5310], odawara:[35.2564,139.1554], funabashi:[35.7015,139.9850], kinshicho:[35.6967,139.8140],
+ surugaya:[34.9740,138.3858], kanteidan:[34.9632,138.3922], markis:[34.9805,138.4052], lalanumazu:[35.1150,138.8380], shinkai:[35.0833,138.8545],
  shizuoka:[34.9718,138.3886], toyotars:[34.9696,138.3881], shizuhotel:[34.9700,138.3855], hobby:[34.9702,138.3891], izumisauna:[34.9691,138.3897], zoo:[34.9741,138.4258], yume:[34.9700,138.4661], ndhotel:[34.9752,138.4713], toshogu:[34.9639,138.4694], aoba:[34.9755,138.3818],ryogae:[34.9738,138.3848], yunoki:[34.9780,138.4110],
  ichigo:[34.9650,138.4500], hibare:[35.0110,138.5150], miho:[34.9992,138.5225], mihoshrine:[35.0040,138.5235], shimizu:[35.0158,138.4900], kinnoji:[35.0180,138.4878], maruko:[35.0122,138.4994], cruise:[35.0121,138.5076], satta:[35.0975,138.5350],
  mishima:[35.1265,138.9112], numazuStn:[35.1017,138.8590],
@@ -2437,6 +2438,7 @@ const MODE={ // trk＝畫成鐵軌（色線上疊白色間隔）；ic＝線段�
 const KIND={hotel:{c:'#c8452e',r:6,t:'🛏'},spot:{c:'#e28aa5',r:5.5},station:{c:'#fff',r:4,s:'#2b4c7e'},air:{c:'#26292e',r:5.5,sq:true}};
 const NAMES={
  taipei:['台北（出發）','station'], tpe:['桃園機場 T1','air'], nrt:['成田機場 T2','air'], shinagawa:['品川站','station'], prince:['品川王子大飯店','hotel'], tokyo:['東京站','station'],
+ surugaya:['駿河屋 本店','spot'], kanteidan:['靜岡鑑定團 八幡店','spot'], markis:['MARK IS 靜岡','spot'], lalanumazu:['ららぽーと沼津','spot'], shinkai:['沼津港深海水族館','spot'],
  shizuoka:['靜岡站','station'], toyotars:['豐田租車 靜岡新幹線口店','spot'], shizuhotel:['靜岡 Airbnb（馬渕）','hotel'], hobby:['Hobby Square','spot'], izumisauna:['泉サウナ','spot'], zoo:['日本平動物園','spot'], yume:['日本平夢テラス','spot'], ndhotel:['日本平飯店','spot'], toshogu:['久能山東照宮','spot'], aoba:['青葉橫丁','spot'], ryogae:['両替町','spot'], yunoki:['柚木の郷','spot'],
  ichigo:['石垣草莓','spot'], hibare:['日晴農場（草莓）','spot'], miho:['三保松原','spot'], mihoshrine:['御穗神社','spot'], shimizu:['清水 河岸の市','spot'], kinnoji:['金之字 本店','spot'], maruko:['小丸子樂園','spot'], cruise:['清水港遊覽船','spot'], satta:['薩埵峠','spot'],
  mishima:['三島站','station'], numazuStn:['沼津站','station'],
@@ -2449,6 +2451,7 @@ const NAMES={
    沒列的自動退回用經緯度落針 */
 const GQ={
  taipei:'台北車站', tpe:'桃園國際機場第一航廈', nrt:'成田空港第2ターミナル', shinagawa:'品川駅', prince:'品川プリンスホテル', tokyo:'東京駅', odawara:'小田原駅',
+ surugaya:'駿河屋 本店 静岡市葵区伝馬町5-4', kanteidan:'静岡鑑定団 八幡店', markis:'MARK IS 静岡', lalanumazu:'ららぽーと沼津', shinkai:'沼津港深海水族館',
  shizuoka:'静岡駅', shizuhotel:'静岡駅 南口', hobby:'静岡ホビースクエア', zoo:'静岡市立日本平動物園', yume:'日本平夢テラス',
  toshogu:'久能山東照宮', aoba:'青葉横丁 静岡市', ryogae:'両替町 静岡市', ichigo:'久能 石垣いちご', hibare:'日晴農場 静岡市清水区折戸5-10', miho:'三保の松原',
  toyotars:'トヨタレンタカー 静岡新幹線口店 静岡市駿河区南町11-6', shimizu:'清水魚市場 河岸の市', maruko:'ちびまる子ちゃんランド', yunoki:'東静岡天然温泉 柚木の郷', izumisauna:'泉サウナ 静岡市駿河区泉町3-22',
@@ -2471,6 +2474,26 @@ function gUrl(k){
 }
 
 const CARDS={
+ surugaya:{url:'https://www.suruga-ya.jp/feature/honten/index.html',name:'駿河屋 本店',jp:'駿河屋 本店（駿河屋ビル）',kind:'購物',short:'二手動漫、遊戲、模型的大本營，一整棟樓',wiki:['駿河屋'],
+  text:'二手動漫周邊、遊戲、模型、公仔、卡牌的大型專賣店，靜岡是駿河屋的發源地，2023 年 10 月開的「本店」是一整棟駿河屋大樓，下雨天可以逛很久。附近伝馬町 6-1 還有「駿河屋 本店 ゲーム館」（遊戲）。沒有專用停車場，從 Airbnb 走路約 20 分或搭計程車；開車要停附近收費停車場。',
+  chips:['靜岡站走 5 分','10:00–22:00','年中無休','沒有停車場'],
+  info:[['地址','静岡市葵区伝馬町 5-4'],['營業','10:00–22:00（收購到 21:00），年中無休'],['交通','JR 靜岡站走約 5 分、新靜岡站走約 4 分'],['停車','沒有專用停車場，停附近收費停車場']]},
+ kanteidan:{url:'https://shizukan.com/',name:'靜岡鑑定團 八幡店',jp:'静岡鑑定団 八幡店',kind:'購物',short:'二手模型、玩具、卡牌，營業到半夜',wiki:[],
+  text:'靜岡在地的二手玩具、模型、卡牌、遊戲店，營業到 24:00，晚餐後還能去。地址在駿河區八幡，靜岡站南邊，離 Airbnb 不遠（搭計程車約 5–10 分，估的）。營業時間、停車是第三方網站的資料，出發前到官網確認。',
+  chips:['營業到 24:00','不定休','停車待確認'],
+  info:[['地址','静岡市駿河区八幡 5-8-3'],['營業','10:00–24:00（第三方網站資料，待確認），不定休'],['停車','第三方網站寫沒有停車場，待確認']]},
+ markis:{name:'MARK IS 靜岡',jp:'マークイズ静岡',kind:'購物',short:'靜岡市最大的購物中心，東靜岡站旁',wiki:['マークイズ静岡'],
+  text:'靜岡市內最大的購物中心，服飾、藥妝、無印良品、家電（ノジマ）、美食街都有，下雨天整個下午可以待在室內。就在東靜岡站旁，和柚木の郷天然溫泉相鄰，逛完可以直接去泡湯。開車停車前 3 小時免費。',
+  chips:['東靜岡站走 3 分','10:00–20:00（餐廳到 21:00）','停車前 3 小時免費','旁邊就是柚木の郷'],
+  info:[['地址','静岡市葵区柚木 1026'],['營業','購物、美食街 10:00–20:00；餐廳 11:00–21:00（依店家）；設施點檢日休'],['交通','JR 東靜岡站北口走約 3 分；從靜岡市區開車約 15 分'],['停車','前 3 小時免費，消費可延長'],['電話','054-297-3000']]},
+ lalanumazu:{url:'https://mitsui-shopping-park.com/lalaport/numazu/',name:'ららぽーと沼津',jp:'三井ショッピングパーク ららぽーと沼津',kind:'購物',short:'大型購物中心，可以和深海水族館排在一起',wiki:['ららぽーと沼津'],
+  text:'沼津的大型購物中心，有美食街、服飾、超市與室內遊樂設施，下雨天適合整個下午待著。從靜岡開車約 50 分–1 小時（東名或新東名），可以和沼津港深海水族館排成同一個下午。營業時間以官網為準。',
+  chips:['靜岡開車約 50–60 分','有停車場','可和深海水族館一起排'],
+  info:[['地址','沼津市東椎路字東荒 301-3'],['營業','約 10:00–20:00（各店不同，以官網為準）'],['交通','從靜岡市區開車約 50 分–1 小時；沼津站南口巴士約 20 分'],['停車','有']]},
+ shinkai:{name:'沼津港深海水族館',jp:'沼津港深海水族館 シーラカンス・ミュージアム',kind:'景點',short:'深海魚與腔棘魚標本，室內水族館',wiki:['沼津港深海水族館'],
+  text:'專門展示駿河灣深海生物的室內水族館，有冷凍保存的腔棘魚（シーラカンス）標本，下雨天也能看。在沼津港旁，附近港八十三番地有很多海鮮丼店。沒有專用停車場，停附近收費停車場。票價各網站寫法不一（大人約 ¥1,800–2,200），以官網為準。',
+  chips:['10:00–18:00（最後入館 17:30）','室內','沒有專用停車場','大人約 ¥1,800–2,200'],
+  info:[['地址','沼津市千本港町 83'],['營業','10:00–18:00（最後入館閉館前 30 分；冬季、假日可能變動），1 月有維修休館'],['交通','從靜岡市區開車約 50 分；東名沼津 IC 約 20–30 分'],['停車','沒有專用停車場，附近收費停車場約 500 台'],['電話','055-954-0606']]},
  compass:{name:'COMPASS STAY 高輪',jp:'COMPASS STAY 高輪',kind:'住宿',short:'高輪台站步行 6 分的 2LDK 公寓',
   text:'品川這三晚（2/10、2/15–16）住的整間公寓：2026 年 9 月才開幕，2LDK 59㎡，兩間臥室中間的拉門打開就能併成一間，客廳有大餐桌和廚房，有洗衣機和浴室烘乾機。在港區高輪 3 丁目，都營淺草線<b>高輪台站走路約 6 分</b>，走到 JR 品川站約 15 分（上坡），帶大行李建議搭計程車。無人管理、自助入住；<b>15:00 入住（13:00 後可以先把行李放進房間，要事先傳訊息跟房東說；退房後不能寄放）、10:00 退房不能晚退</b>。沒有電梯、住宿期間不打掃。',
   info:[['地址','東京都港區高輪 3 丁目（高輪台站附近）。完整地址：登入記帳後在「住宿」頁看'],['交通','都營淺草線高輪台站步行約 6 分；JR 品川站步行約 15 分或計程車約 5 分'],['入住','15:00 後；13:00 後可以先把行李放進房間（要事先傳訊息），退房後不能寄放'],['退房','10:00 前（不能晚退）'],['注意','沒有電梯、沒有停車位；入住前要登記所有人的資料']],
@@ -2687,11 +2710,11 @@ const DAYS=[
   cards:['compass']},
  {n:2,date:'2/11',wd:'四',title:'品川 → 靜岡',sub:'建國紀念日，中午才到靜岡，站前取車上日本平看風景，晚上青葉橫丁',stay:'靜岡 Airbnb（馬渕）',
   map:{pts:['shizuoka','yume','toshogu','aoba'],legs:[{a:'shizuoka',b:'yume',mode:'car',line:'租車（日本平パークウェイ・免費）'},{a:'yume',b:'toshogu',mode:'ropeway',line:'日本平ロープウェイ'},{a:'toshogu',b:'yume',mode:'ropeway',line:'日本平ロープウェイ',curve:.3},{a:'yume',b:'shizuoka',mode:'car',line:'租車（日本平パークウェイ・免費）',curve:.22},{a:'shizuoka',b:'aoba',mode:'walk'}],labels:{shizuoka:'b',yume:'r',toshogu:'b',aoba:'t'},minSpan:.055,lines:[{mode:'shinkansen',line:'東海道新幹線 ひかり（品川→靜岡・圖幅外）'}]},
-  cards:['shizuhotel','yume','toshogu','ndhotel','aoba'],
+  cards:['shizuhotel','yume','toshogu','ndhotel','aoba','markis','surugaya','kanteidan'],
   rain:'<b>雨備</b>　富士山看不到，夢テラス 就只進館內展示室與咖啡座看一下（戶外迴廊撐傘不好逛）；久能山東照宮的社殿與博物館照去，纜車照開。時間有多的話，下山前去日本平飯店露台酒廊喝下午茶，或回市區逛 Hobby Square，晚上一樣是青葉橫丁。'},
  {n:3,date:'2/12',wd:'五',title:'租車一日：清水・三保',sub:'上午日晴農場採草莓，接著逛小丸子樂園與ドリームプラザ，下午走去河岸の市吃鮪魚丼，傍晚三保松原看夕陽，晚上車停 Airbnb、走去站前吃晚餐',stay:'靜岡 Airbnb（續住）',
-  map:{pts:['shizuoka','hibare','maruko','shimizu','miho'],legs:[{a:'shizuoka',b:'hibare',mode:'car'},{a:'hibare',b:'maruko',mode:'car'},{a:'maruko',b:'shimizu',mode:'walk'},{a:'maruko',b:'miho',mode:'car'},{a:'miho',b:'yunoki',mode:'car',curve:.25},{a:'yunoki',b:'shizuoka',mode:'car'}],labels:{shizuoka:'l',ichigo:'b',shimizu:'t',maruko:'r',miho:'r',yunoki:'t'},minSpan:.1},
-  cards:['hibare','maruko','shimizu','miho'],
+  map:{pts:['shizuoka','hibare','maruko','shimizu','miho','lalanumazu'],legs:[{a:'shizuoka',b:'hibare',mode:'car'},{a:'hibare',b:'maruko',mode:'car'},{a:'maruko',b:'shimizu',mode:'walk'},{a:'maruko',b:'miho',mode:'car'},{a:'miho',b:'yunoki',mode:'car',curve:.25},{a:'yunoki',b:'shizuoka',mode:'car'}],labels:{shizuoka:'l',ichigo:'b',shimizu:'t',maruko:'r',miho:'r',yunoki:'t'},minSpan:.1},
+  cards:['hibare','maruko','shimizu','miho','yunoki','markis','shinkai','lalanumazu','surugaya'],
   rain:'<b>雨備</b>　上午到下午幾乎都在室內，照跑：日晴農場先問是不是溫室，ドリームプラザ 與河岸の市 都有屋頂（兩邊之間走路 12 分要撐傘）。會泡湯的只有傍晚的三保夕陽 —— 看不到就跳過，提早回 Airbnb 停車、站前晚餐提早。不租車的話：JR 到清水站，走路 5 分到河岸の市，再搭東口的免費接駁巴士去ドリームプラザ（約 10 分）。'},
  {n:4,date:'2/13',wd:'六',title:'靜岡 → 熱海',sub:'睡晚一點，開車去日本平動物園看小熊貓，開車去吃午餐，13:30 還車，下午搭新幹線こだま到熱海，搭飯店接駁車先放行李再逛熱海銀座，晚上糸川夜櫻、土曜夜市晚餐，再搭計程車去來宮神社看點燈',stay:'La Vista 熱海 Terrace',
   map:{pts:['shizuoka','zoo','lavista','ginza','itogawa','yoichi','kinomiya'],legs:[{a:'shizuoka',b:'zoo',mode:'car',line:'租車'},{a:'zoo',b:'shizuoka',mode:'car',line:'租車',curve:.3},{a:'shizuoka',b:'atami',mode:'rail',line:'JR 東海道本線',via:['shimizu','satta','numazuStn','mishima']},{a:'atami',b:'lavista',mode:'taxi'},{a:'lavista',b:'kiunkaku',mode:'taxi'},{a:'lavista',b:'ginza',mode:'walk'},{a:'ginza',b:'itogawa',mode:'walk'},{a:'itogawa',b:'yoichi',mode:'walk'},{a:'yoichi',b:'lavista',mode:'walk',curve:.3},{a:'lavista',b:'kinomiya',mode:'taxi',line:'夜晚選項'}],labels:{shizuoka:'l',zoo:'b',kiunkaku:'l',lavista:'b',ginza:'t',itogawa:'r',yoichi:'b',kinomiya:'t'},minSpan:.16},
@@ -2733,8 +2756,11 @@ const STOPS={
  {t:'12:00',i:'🍽',n:'靜岡市區午餐',k:'美食',d:'取車、裝好行李、設好導航再去吃，靜岡站周邊找一家',dur:'45 分',go:[{at:'12:45',i:'🚗',t:'開車前往日本平',gd:'開車 → 日本平山頂　約 25 分・パークウェイ免費・山頂免費停車'}]},
  {t:'13:10',i:'🗻',n:'日本平夢テラス・久能山東照宮（纜車往返）',k:'景點',d:'這段時間彈性，只要顧好纜車時間：夢テラス看富士山與駿河灣（屋外迴廊 24 小時開放），想待多久都可以；日本平纜車往返久能山東照宮（單程約 5 分・來回 ¥1,400，纜車站走到社殿是一段石階），參拜國寶社殿與博物館，冬季 16:00 截止拜觀，纜車末班時間出發前再查。15:40 前後回停車場開車',card:'yume',cx:['toshogu'],dur:'2 小時 30 分',go:[{at:'14:00',i:'🚡',t:'搭纜車前往久能山',to:'toshogu',fold:'hide'},{at:'15:20',i:'🚡',t:'搭纜車回日本平',to:'yume',fold:'hide'}]},
  {t:'選項',i:'🍰',n:'日本平飯店 下午茶',k:'選項',d:'14:00–17:00・30 公尺全景窗看富士山',card:'ndhotel',go:[{at:'15:40',i:'🚗',t:'開車回 Airbnb',gd:'開車回 Airbnb（馬渕）　約 25 分'}]},
+ {t:'選項',i:'🛍',n:'雨天改去 MARK IS 靜岡',k:'選項',d:'雨大看不到富士山就不上日本平：東靜岡站旁的購物中心，停車前 3 小時免費，逛完可以去旁邊的柚木の郷泡湯',card:'markis',ol:[['toyotars','markis','car']]},
+ {t:'選項',i:'🎮',n:'雨天改去 駿河屋 本店',k:'選項',d:'二手動漫、遊戲、模型的大樓，10:00–22:00；沒有停車場，車停 Airbnb 再走過去約 20 分',card:'surugaya',ol:[['shizuhotel','surugaya','walk']]},
  {t:'16:10',i:'🛏',n:'Airbnb check-in，停好車',k:'住宿',d:'Airbnb 16:00 起可入住，車停 1 樓車庫（免費，要事先跟房東說）。晚上要喝酒，車停好就別再動：日本酒駕零容忍，同車的人也會被追究',card:'shizuhotel',go:[{at:'18:40',i:'🚶',t:'步行約 20 分',gd:'走路去青葉橫丁　約 20 分（或計程車約 5 分）'}]},
- {t:'19:00',i:'🍢',n:'青葉橫丁 晚餐（靜岡おでん）',k:'美食',d:'靜岡おでん，黑高湯串燒關東煮',card:'aoba'}
+ {t:'19:00',i:'🍢',n:'青葉橫丁 晚餐（靜岡おでん）',k:'美食',d:'靜岡おでん，黑高湯串燒關東煮',card:'aoba'},
+ {t:'選項',i:'🧸',n:'飯後逛 靜岡鑑定團 八幡店',k:'選項',d:'二手模型、玩具、卡牌，營業到 24:00；搭計程車約 5–10 分（估的）',card:'kanteidan',ol:[['aoba','kanteidan','taxi'],['kanteidan','shizuhotel','taxi']]}
 ],
 3:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，前一晚在站前超商或麵包店買好',go:[{at:'09:15',i:'🚗',t:'開車出發',gd:'開車 → 日晴農場（清水區折戸）　約 40 分（估）'}]},
@@ -2742,8 +2768,12 @@ const STOPS={
  {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'車停 P2 停車場。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
  {t:'13:45',i:'🦐',n:'まぐろ館午餐・いちば館買東西',k:'美食',d:'中午人潮散了比較不用排；まぐろ館各店時間不同（みやもと到 16:00、漁師めし 岸家到 20:00），いちば館 9:30–17:30、週三休。吃完買干物、櫻花蝦',card:'shimizu',dur:'1 小時 15 分',go:[{at:'15:00',i:'🚶',t:'走回 P2 停車場',gd:'清水河岸の市 → ドリームプラザ P2　步行約 12 分',to:'maruko'},{at:'15:30',i:'🚗',t:'開車前往三保松原',gd:'ドリームプラザ → 三保松原　約 20 分'}]},
  {t:'15:50',i:'🌲',n:'三保松原・看夕陽（日沒 17:25）',k:'景點',d:'先走御穗神社的神の道（500 公尺松林參道），再到羽衣の松看夕陽：2/12 日沒約 17:25，富士山會被夕照染色',card:'miho',cx:['mihoshrine'],dur:'1 小時 55 分',go:[{at:'17:45',i:'🚗',t:'開車回 Airbnb',gd:'三保 → 靜岡 Airbnb　開車約 40 分（估；車續租到 2/13，不用還）'}]},
+ {t:'選項',i:'♨',n:'改去 柚木の郷 泡湯',k:'選項',d:'東靜岡站旁的天然溫泉，有岩風呂、三溫暖、岩盤浴；從清水開車約 25 分（估的），旁邊就是 MARK IS',card:'yunoki',ol:[['shimizu','yunoki','car']]},
+ {t:'選項',i:'🛍',n:'改去 MARK IS 靜岡',k:'選項',d:'靜岡市最大的購物中心，停車前 3 小時免費，和柚木の郷相鄰',card:'markis',ol:[['shimizu','markis','car']]},
+ {t:'選項',i:'🐟',n:'改去 沼津：ららぽーと＋深海水族館',k:'選項',d:'從清水開車約 50 分（估的）；水族館最後入館 17:30，先去水族館再逛ららぽーと，晚上開回靜岡約 1 小時',card:'shinkai',cx:['lalanumazu'],ol:[['shimizu','shinkai','car'],['shinkai','lalanumazu','car'],['lalanumazu','shizuhotel','car']]},
  {t:'18:30',i:'🏠',n:'回 Airbnb 停車、休息一下',k:'住宿',d:'車停在 Airbnb 就不再開，晚上可以喝酒',at:'shizuhotel',dur:'30 分',go:[{at:'19:00',i:'🚶',t:'步行約 13 分',gd:'Airbnb → 靜岡站南口　步行約 13 分'}]},
- {t:'19:15',i:'🍺',n:'靜岡站南口吃晚餐',k:'美食',d:'車停在 Airbnb，可以喝酒；南口居酒屋、站內 ASTY 靜岡・パルシェ都近（店家待選）',dur:'1 小時 30 分',go:[{at:'20:45',i:'🚶',t:'走回 Airbnb',gd:'靜岡站南口 → Airbnb　步行約 13 分'}]}
+ {t:'19:15',i:'🍺',n:'靜岡站南口吃晚餐',k:'美食',d:'車停在 Airbnb，可以喝酒；南口居酒屋、站內 ASTY 靜岡・パルシェ都近（店家待選）',dur:'1 小時 30 分',go:[{at:'20:45',i:'🚶',t:'走回 Airbnb',gd:'靜岡站南口 → Airbnb　步行約 13 分'}]},
+ {t:'選項',i:'🎮',n:'飯後逛 駿河屋 本店',k:'選項',d:'二手動漫、遊戲、模型的大樓，開到 22:00；靜岡站北口走約 5 分，逛完搭計程車回 Airbnb（或去鑑定團，開到 24:00）',card:'surugaya',ol:[['shizuoka','surugaya','walk']]}
 ],
 4:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，這天可以睡晚一點'},
@@ -2812,8 +2842,11 @@ const RAIN_STOPS={
  {t:'13:10',i:'🗻',n:'日本平夢テラス・久能山東照宮（纜車往返）',k:'景點',d:'富士山看不到，夢テラス只進館內展示室與咖啡座；纜車照開，久能山東照宮的社殿與博物館照去，石階撐傘慢慢走。冬季 16:00 截止拜觀，纜車末班時間出發前再查',card:'yume',cx:['toshogu'],dur:'2 小時 20 分',go:[{at:'13:40',i:'🚡',t:'搭纜車前往久能山',to:'toshogu',fold:'hide'},{at:'15:00',i:'🚡',t:'搭纜車回日本平',to:'yume',fold:'hide'}]},
  {t:'選項',i:'🍰',n:'日本平飯店 下午茶',k:'選項',d:'下山前坐下來喝茶，14:00–17:00；去的話約 1 小時，check-in 晚一點',card:'ndhotel',go:[{at:'15:30',i:'🚗',t:'開車回 Airbnb',gd:'開車回 Airbnb（馬渕）　約 25 分'}]},
  {t:'選項',i:'🛍',n:'或回市區逛 Hobby Square',k:'選項',d:'不喝下午茶的話，下山直接回市區',card:'hobby'},
+ {t:'選項',i:'🛍',n:'雨天改去 MARK IS 靜岡',k:'選項',d:'雨大看不到富士山就不上日本平：東靜岡站旁的購物中心，停車前 3 小時免費，逛完可以去旁邊的柚木の郷泡湯',card:'markis',ol:[['toyotars','markis','car']]},
+ {t:'選項',i:'🎮',n:'雨天改去 駿河屋 本店',k:'選項',d:'二手動漫、遊戲、模型的大樓，10:00–22:00；沒有停車場，車停 Airbnb 再走過去約 20 分',card:'surugaya',ol:[['shizuhotel','surugaya','walk']]},
  {t:'16:00',i:'🛏',n:'Airbnb check-in，停好車',k:'住宿',d:'Airbnb 16:00 起可入住，車停 1 樓車庫（免費，要事先跟房東說）。晚上要喝酒，車停好就別再動：日本酒駕零容忍，同車的人也會被追究',card:'shizuhotel',go:[{at:'18:40',i:'🚶',t:'步行約 20 分（或計程車）',gd:'走路去青葉橫丁　約 20 分（或計程車約 5 分）'}]},
- {t:'19:00',i:'🍢',n:'青葉橫丁 晚餐（靜岡おでん）',k:'美食',d:'靜岡おでん，黑高湯串燒關東煮',card:'aoba'}
+ {t:'19:00',i:'🍢',n:'青葉橫丁 晚餐（靜岡おでん）',k:'美食',d:'靜岡おでん，黑高湯串燒關東煮',card:'aoba'},
+ {t:'選項',i:'🧸',n:'飯後逛 靜岡鑑定團 八幡店',k:'選項',d:'二手模型、玩具、卡牌，營業到 24:00；搭計程車約 5–10 分（估的）',card:'kanteidan',ol:[['aoba','kanteidan','taxi'],['kanteidan','shizuhotel','taxi']]}
 ],
 3:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，前一晚在站前超商或麵包店買好',go:[{at:'09:15',i:'🚗',t:'開車出發',gd:'開車 → 日晴農場（清水區折戸）　約 40 分（估）'}]},
@@ -2821,8 +2854,12 @@ const RAIN_STOPS={
  {t:'11:30',i:'🎪',n:'小丸子樂園・ドリームプラザ逛街',k:'景點',d:'雨天照逛（室內）。車停 P2 停車場。小丸子樂園在 3F（10:00–20:00，不休息）；商場、摩天輪、海側平台看富士山。剛吃完草莓先逛，餓了就出發去午餐；真的很餓也可以在館內清水すし横丁吃',card:'maruko',dur:'2 小時',go:[{at:'13:30',i:'🚶',t:'走路去河岸の市',gd:'ドリームプラザ → 清水河岸の市　步行約 12 分（約 900 m）；車留在 P2',to:'shimizu'}]},
  {t:'13:45',i:'🦐',n:'まぐろ館午餐・いちば館買東西',k:'美食',d:'有屋頂；吃完買干物、櫻花蝦',card:'shimizu',dur:'1 小時 15 分',go:[{at:'15:00',i:'🚶',t:'走回ドリームプラザ',gd:'清水河岸の市 → ドリームプラザ　步行約 12 分（撐傘；雨大可以叫計程車）',to:'maruko'},{at:'17:00',i:'🚗',t:'開車回 Airbnb',gd:'回ドリームプラザ館內多待一會，17:00 開車 → 靜岡 Airbnb　約 35 分（估）'}]},
  {t:'選項',i:'🌲',n:'三保松原（雨停再去）',k:'選項',d:'看不到夕陽就跳過',card:'miho'},
+ {t:'選項',i:'♨',n:'改去 柚木の郷 泡湯',k:'選項',d:'東靜岡站旁的天然溫泉，有岩風呂、三溫暖、岩盤浴；從清水開車約 25 分（估的），旁邊就是 MARK IS',card:'yunoki',ol:[['shimizu','yunoki','car']]},
+ {t:'選項',i:'🛍',n:'改去 MARK IS 靜岡',k:'選項',d:'靜岡市最大的購物中心，停車前 3 小時免費，和柚木の郷相鄰',card:'markis',ol:[['shimizu','markis','car']]},
+ {t:'選項',i:'🐟',n:'改去 沼津：ららぽーと＋深海水族館',k:'選項',d:'從清水開車約 50 分（估的）；水族館最後入館 17:30，先去水族館再逛ららぽーと，晚上開回靜岡約 1 小時',card:'shinkai',cx:['lalanumazu'],ol:[['shimizu','shinkai','car'],['shinkai','lalanumazu','car'],['lalanumazu','shizuhotel','car']]},
  {t:'17:35',i:'🏠',n:'回 Airbnb 停車、休息一下',k:'住宿',d:'車停好就不再開，晚上可以喝酒',at:'shizuhotel',dur:'1 小時 10 分',go:[{at:'18:45',i:'🚶',t:'步行約 13 分',gd:'Airbnb → 靜岡站南口　步行約 13 分（雨大就叫計程車）'}]},
- {t:'19:00',i:'🍺',n:'靜岡站南口吃晚餐',k:'美食',d:'車停在 Airbnb，可以喝酒；站內 ASTY 靜岡・パルシェ不用淋雨',dur:'1 小時 30 分',go:[{at:'20:30',i:'🚶',t:'走回 Airbnb',gd:'靜岡站南口 → Airbnb　步行約 13 分'}]}
+ {t:'19:00',i:'🍺',n:'靜岡站南口吃晚餐',k:'美食',d:'車停在 Airbnb，可以喝酒；站內 ASTY 靜岡・パルシェ不用淋雨',dur:'1 小時 30 分',go:[{at:'20:30',i:'🚶',t:'走回 Airbnb',gd:'靜岡站南口 → Airbnb　步行約 13 分'}]},
+ {t:'選項',i:'🎮',n:'飯後逛 駿河屋 本店',k:'選項',d:'二手動漫、遊戲、模型的大樓，開到 22:00；靜岡站北口走約 5 分，逛完搭計程車回 Airbnb（或去鑑定團，開到 24:00）',card:'surugaya',ol:[['shizuoka','surugaya','walk']]}
 ],
 4:[
  {t:'08:30',i:'🍳',n:'早餐（Airbnb）',k:'美食',d:'Airbnb 整棟自理，這天可以睡晚一點'},
@@ -5313,9 +5350,10 @@ function spotStatus(k){let sched=null,opt=null,rain=null;
    skip:true 的子區不納入父層的對焦範圍，進父層時先對焦到其他子區，縮小才看得到它（目前沒有這種子區）。 */
 const SPOT_TREE=[
  {name:'靜岡',sub:'含清水・三保・日本平',col:'#56633f',kids:[
-   {name:'靜岡市區',sub:'靜岡站周邊・青葉橫丁',col:'#56633f',lab:'t',keys:['aoba','hobby']},
+   {name:'靜岡市區',sub:'靜岡站周邊・青葉橫丁',col:'#56633f',lab:'t',keys:['aoba','hobby','surugaya','kanteidan','markis','yunoki']},
    {name:'日本平',sub:'夢テラス・久能山・草莓園・動物園',col:'#3f7a6a',lab:'b',keys:['zoo','yume','ndhotel','toshogu','ichigo']},
-   {name:'清水・三保',sub:'河岸の市・小丸子・三保松原',col:'#2f6f8f',lab:'t',keys:['hibare','shimizu','kinnoji','maruko','cruise','mihoshrine','miho']}
+   {name:'清水・三保',sub:'河岸の市・小丸子・三保松原',col:'#2f6f8f',lab:'t',keys:['hibare','shimizu','kinnoji','maruko','cruise','mihoshrine','miho']},
+   {name:'沼津',sub:'ららぽーと・深海水族館（雨天備案）',col:'#6a5a8f',lab:'t',skip:true,keys:['lalanumazu','shinkai']}
  ]},
  {name:'熱海・河津',sub:'含伊豆高原',col:'#b2622d',lab:'r',kids:[
    {name:'熱海',sub:'梅園・來宮神社・糸川・商店街',col:'#b2622d',lab:'r',keys:['baien','kinomiya','itogawa','kiunkaku','ginza','yoichi','beach','moa']},
