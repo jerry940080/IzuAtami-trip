@@ -1635,6 +1635,14 @@ html.dk .dk-tl{padding:0 0 30px}
 /* ===== 電腦版每日頁：簡易／規劃兩個版本（變更（一百八十三）；簡易＝地圖＋右側照片牆 E、規劃＝現行版面＋推開地圖的看板 F） ===== */
 html.dk.dk-vs .dk-tl,html.dk.dk-vp .dk-gal{display:none}
 .dk-optab{display:none}
+.ma-op{display:flex;gap:6px;margin:10px 0 6px;padding:4px;background:#efe3d0;border-radius:12px}
+.ma-op button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font:700 13.5px/1.2 inherit;font-family:inherit;color:#6b5a48}
+#mapp .ma-op button.on{background:#fff;color:#2b1d12;box-shadow:0 1px 4px rgba(60,40,20,.18)}
+#mapp .ma-op button[data-mop="1"].on{background:#5a6b3f;color:#fff}
+.ma-op b{display:inline-block;min-width:18px;padding:0 5px;margin-left:3px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11.5px}
+.ma-optctx{margin:14px 4px 2px;font-size:12px;color:#7a6a58}.ma-optctx.none{padding:30px 0;text-align:center;font-size:14px}
+.mm-op{position:absolute;left:50%;transform:translateX(-50%);top:76px;z-index:5;width:min(260px,70%)}
+.mm-op .ma-op{margin:0;box-shadow:0 4px 14px rgba(0,0,0,.18)}.mm-op .ma-op button{padding:6px 4px;font-size:12.5px}
 html.dk.dk-vp .dk-optab{display:flex;gap:6px;position:sticky;top:46px;z-index:4;margin:10px 16px 4px;padding:4px;background:#efe3d0;border-radius:12px}
 html.dk.dk-vp .dk-optab button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font:600 13.5px/1.2 inherit;font-family:inherit;color:#6b5a48;cursor:pointer}
 html.dk.dk-vp .dk-optab button.on{background:#fff;color:#2b1d12;box-shadow:0 1px 4px rgba(60,40,20,.18)}
@@ -2873,6 +2881,11 @@ function routeInfo(d,S0){
 /* 當天地圖設定：原本的點＋所有停留點的位置，編號用 routeInfo */
 function dayMapCfg(d,S0){const R=routeInfo(d,S0),keys=Object.keys(R.nums),labels=Object.assign({},d.map.labels),lm=lodgingAt(d.n);if(lm&&!keys.includes(lm))keys.push(lm);keys.forEach(k=>{if(!labels[k])labels[k]='b';});
   return Object.assign({},d.map,{pts:d.map.pts.concat(keys.filter(k=>!d.map.pts.includes(k))),nums:R.nums,labels,legs:autoLegs(d,S0),auto:1});}
+/* 正式行程用的地圖設定：選項站拿掉位置與 ol（索引不變），只屬於選項的點也拿掉（變更（一百九十四）） */
+function dayMapCfgF(d,S0){const S1=S0.map(x=>x.k==='選項'?{t:x.t,n:x.n,k:x.k}:x),cfg=dayMapCfg(d,S1),keep=new Set(S1.map(locOf).filter(Boolean)),lm=lodgingAt(d.n),drop=new Set();
+  S0.forEach(x=>{if(x.k==='選項'){const L=locOf(x);if(L)drop.add(L);(x.ol||[]).forEach(([a,b])=>{drop.add(a);drop.add(b);});}});if(lm)keep.add(lm);(cfg.legs||[]).forEach(l=>{keep.add(l.a);keep.add(l.b);});
+  cfg.pts=cfg.pts.filter(k=>keep.has(k)||!drop.has(k));return cfg;}
+const optCtx=(S,si)=>{let j=si-1;while(j>=0&&S[j].k==='選項')j--;const m=S[j];return m?`接在 <b>${/^\d/.test(m.t)?m.t+' ':''}${m.n}</b> 之後`:'一早';};
 /* ================= 地圖路線：由行程（STOPS 的 go）自動產生，依交通方式畫 =================
    每段交通從「目前所在地」畫到下一個有位置的正式站（選項／提醒站不算）；go 可加 to:'P 的 key' 指定中途落點。
    沒有座標的站（午餐、烤肉）視為還在原地；選項站要畫線就在站上加 ol:[[起,訖,交通方式],…]，畫成淡色。 */
@@ -5486,12 +5499,13 @@ function renderPlan(){
   const isCur=(i,gi)=>!!(NT&&NT.cur&&NT.cur.i===i&&(NT.cur.gi==null?gi==null:NT.cur.gi===gi));
   const isNx=(i,gi)=>!!(NT&&NT.nxt&&NT.nxt.i===i&&(NT.nxt.gi==null?gi==null:NT.nxt.gi===gi));
   const nxTag=()=>`<span class="nxc">下一個・${leftTxt(NT.nxt.m-NT.n)}</span>`;
-  const FG=foldGos(S),RD=RN&&d.rainStops?rainDiff(d):null;
+  const FG=foldGos(S),RD=RN&&d.rainStops?rainDiff(d):null,OP=!!APP.op,NO=S.filter(x=>x.k==='選項').length;
   const rows=S.map((s,i)=>{
+    if((s.k==='選項')!==OP)return '';const ctx=OP&&(i===0||S[i-1].k!=='選項')?`<div class="ma-optctx">${optCtx(S,i)}</div>`:'';
     const c=KSTY[s.k]||KSTY['景點'],last=i===S.length-1,G=s.go||[],hasGo=G.some((g,gi)=>!FG.has(i,gi)),isT=/^\d/.test(s.t),gn=FG.notes[i]||[];
     const jp=s.card&&CARDS[s.card]&&CARDS[s.card].jp&&CARDS[s.card].jp!==s.n?CARDS[s.card].jp:'';
     const xc=s.card&&CARDS[s.card]?s.card:'',hx=!!(s.d||xc||gn.length),xk=xpKey(i),xo=hx&&APP.xp.has(xk),gu=xc?gUrl(xc):'';
-    return `<div class="ma-row${isT?'':' opt'}${isCur(i)?' now':''}${hx?' hx':''}${xo?' xo':''}" data-stop="${i}" role="button" tabindex="0"${hx?` aria-expanded="${xo}"`:''}>
+    return ctx+`<div class="ma-row${isT?'':' opt'}${isCur(i)?' now':''}${hx?' hx':''}${xo?' xo':''}" data-stop="${i}" role="button" tabindex="0"${hx?` aria-expanded="${xo}"`:''}>
       <div class="ma-r${s.card&&CARDS[s.card]&&!isCheckin(s)&&!stayTBD(s.card)?' th':''}"><div class="ma-tm"><b class="${isT?'':'tx'}">${s.t}</b>${s.dur?`<span>${s.dur}</span>`:''}</div>
       <div class="ma-ax"><i class="ln" style="top:${i===0?'24px':'0'};bottom:${last&&!hasGo?'calc(100% - 24px)':'0'}"></i><i class="dt" style="background:${c[2]}"></i></div>
       <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu?`<div class="xa">${xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
@@ -5500,12 +5514,16 @@ function renderPlan(){
   $a('maPlan').innerHTML=`
   <div class="ma-area"><div><b>${d.title}${RN&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b>${DAY_RG[d.n]?`<span class="ma-stj" data-stj="${DAY_RG[d.n]}" role="button">${ico('bed',14)}今晚住 ${stayName(DAY_RG[d.n])} ›</span>`:`<span>${ico('bed',14)}${d.stay}</span>`}</div><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣，點一下看降雨機率">${wxTiles(d)}</button></div>
   <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
-  ${RN?rainSumHTML(d,'ma-rainnote rsum'):''}
-  ${rows}
+  ${mopHTML(NO)}
+  ${RN&&!OP?rainSumHTML(d,'ma-rainnote rsum'):''}
+  ${rows||(OP?'<div class="ma-optctx none">這天沒有備案</div>':'')}
   ${jrPlanHTML(APP.day)}
   <div class="ma-hint">點有 ⌄ 的列看說明 · 左右滑動切換日期</div>`;
   if(NT&&APP.nowScrolled!==APP.day&&APP.tab==='plan'){const el=$a('maPlan').querySelector('.ma-row.now,.ma-go.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
 }
+function mopHTML(N){return `<div class="ma-op" role="tablist"><button role="tab" data-mop="0" class="${APP.op?'':'on'}" aria-selected="${!APP.op}">📋 正式行程</button><button role="tab" data-mop="1" class="${APP.op?'on':''}" aria-selected="${!!APP.op}">🔀 備案 <b>${N}</b></button></div>`;}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||!MOB)return;e.stopPropagation();e.preventDefault();const v=b.dataset.mop==='1';if(v===!!APP.op)return;APP.op=v;APP.xp.clear();
+  if(APP.tab==='map')renderMap();else{renderPlan();const pl=$a('maPlan'),sc=pl&&pl.closest('.ma-scr');if(sc)sc.scrollTop=0;}},true);
 function stopFor(k){
   const S=actStops(DAYS[APP.day]),st=S.find(s=>locOf(s)===k)||S.find(s=>s.card===k);if(st)return st;
   if(!CARDS[k])return {t:'',n:(NAMES[k]||[k])[0],k:'交通'};
@@ -5824,19 +5842,20 @@ const MC_H=86; // 卡片列高度（px）；變更（一百三十四）起是矮
 function renderMap(){
   const d=DAYS[APP.day],AS=actStops(d),R=routeInfo(d,AS),box=$a('maMap');
   box.innerHTML=`<div class="mm-svg"></div>
+  <div class="mm-op">${mopHTML(AS.filter(x=>x.k==='選項').length)}</div>
   <div class="mm-pill"><button data-prev ${APP.day===0?'disabled':''} aria-label="前一天">${ico('left')}</button><div><b>Day ${d.n} · ${d.title}</b><span>${d.date} 週${d.wd}</span></div><button data-next ${APP.day===DAYS.length-1?'disabled':''} aria-label="後一天">${ico('right')}</button></div>
   <div class="mm-zoom"><button data-mz="in" aria-label="放大">${ico('plus',18)}</button><button data-mz="out" aria-label="縮小"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-mz="reset" aria-label="還原" class="rs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>`;
-  const cfg=dayMapCfg(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
-  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:60,padB:Math.round((MC_H+20)*sc)});
+  const OP=!!APP.op,NO=AS.filter(x=>x.k==='選項').length,cfg=OP?dayMapCfg(d,AS):dayMapCfgF(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
+  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:100,padB:Math.round((MC_H+20)*sc)});
   const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);if(MZ.sbar){MZ.sbar.y-=(MC_H+14)*sc;MZ.apply();}addZones(svg,d);addWxBadges(svg,d);
   const items=[],FG=foldGos(AS),pv=DAYS[APP.day-1],nx=DAYS[APP.day+1];if(pv)items.push({nav:-1,d:pv});items.push({ov:1});
-  AS.forEach((s,i)=>{if(s.k==='提醒')return;items.push({s,i});(s.go||[]).forEach((g,gi)=>{if(!FG.has(i,gi))items.push({s,i,gi,g});});});if(nx)items.push({nav:1,d:nx});
+  AS.forEach((s,i)=>{if(s.k==='提醒'||(s.k==='選項')!==OP)return;items.push({s,i});(s.go||[]).forEach((g,gi)=>{if(!FG.has(i,gi))items.push({s,i,gi,g});});});if(nx)items.push({nav:1,d:nx});
   $a('maRoute').innerHTML=items.map(it=>{
     /* 變更（一百三十四）：小卡＝左邊 56px 方圖（照片或圖示＋號碼）、右邊時間・名稱・分類 */
     if(it.nav)return `<div class="mc-card mc2 nav${it.nav<0?' prev':''}" data-nav="${it.nav}"><span class="mc2-ph mc2-na">${it.nav<0?'‹':'›'}</span><div class="mc2-t"><small>${it.nav<0?'前一天':'下一天'} · ${it.d.date} 週${it.d.wd}</small><b>Day ${it.d.n} ${it.d.title}</b><em class="mc-nh">${it.nav<0?'再往右滑一次，或點一下':'再往左滑一次，或點一下'}</em></div></div>`;
-    if(it.ov)return `<div class="mc-card mc2 ov on" data-ov="1"><span class="mc2-ph mc2-ovi">🗺</span><div class="mc2-t"><small>DAY ${d.n} · 全天路線</small><b>${Object.keys(R.nums).length} 個地點</b><em>${nx?'往左滑一站一站看 ›':'往左滑一站一站看 ›'}</em></div></div>`;
+    if(it.ov)return `<div class="mc-card mc2 ov on" data-ov="1"><span class="mc2-ph mc2-ovi">🗺</span><div class="mc2-t"><small>DAY ${d.n} · 全天路線</small><b>${OP?NO+' 個備案':Object.keys(cfg.nums).length+' 個地點'}</b><em>${nx?'往左滑一站一站看 ›':'往左滑一站一站看 ›'}</em></div></div>`;
     if(it.g){const g=it.g;return `<div class="mc-card mc2 go" data-i="${it.i}" data-gi="${it.gi}"><span class="mc2-ph" style="--c:#7a8a5e"><i>${g.i}</i></span><div class="mc2-t"><small>${g.at?g.at+' 出發':'交通'}</small><b>${g.t}</b><em>${g.gd||''}</em></div></div>`;}
-    const s=it.s,k=locOf(s),tbd=stayTBD(s.card),c=s.card&&CARDS[s.card],img=c&&!tbd?cardImg(s.card):'',num=k?R.nums[k]:'',col=(KSTY[s.k]||KSTY['景點'])[2],opt=!/^\d/.test(s.t),tm=opt?s.t:s.t+(s.dur?' · '+s.dur:'');
+    const s=it.s,k=locOf(s),tbd=stayTBD(s.card),c=s.card&&CARDS[s.card],img=c&&!tbd?cardImg(s.card):'',num=k?cfg.nums[k]:'',col=(KSTY[s.k]||KSTY['景點'])[2],opt=!/^\d/.test(s.t),tm=opt?s.t:s.t+(s.dur?' · '+s.dur:'');
     return `<div class="mc-card mc2" data-i="${it.i}" style="--c:${col}"><span class="mc2-ph">${img?`<img src="${img}" alt="" loading="lazy">`:`<i>${s.i||'📍'}</i>`}${num?`<b class="mc2-num">${num}</b>`:''}</span><div class="mc2-t"><small>${tm}</small><b>${s.n}</b><em>${s.k}</em></div><button class="mc2-go" data-detail="${it.i}" aria-label="詳情">${ico('right',16)}</button></div>`;}).join('');
   const tr=$a('maRoute'),cards=[...tr.querySelectorAll('.mc-card:not(.nav)')],st=APP._mcEnd?cards[cards.length-1]:tr.querySelector('.mc-card.ov');APP._mcEnd=0;
   APP._mc=st;requestAnimationFrame(()=>{tr.scrollLeft=st.offsetLeft-(tr.clientWidth-st.offsetWidth)/2;if(!st.dataset.ov)mcFocus(st);});
@@ -5848,7 +5867,7 @@ function mcSettle(){const tr=$a('maRoute');if(!tr||APP.tab!=='map')return;const 
   if(best&&best!==APP._mc){APP._mc=best;mcFocus(best);}}
 function mcFocus(c,o){const d=DAYS[APP.day],S=actStops(d);$a('maRoute').querySelectorAll('.mc-card.on').forEach(x=>x.classList.remove('on'));c.classList.add('on');
   const bh=$a('maMap').clientHeight||640,MH=MZ.BH,k=MH/bh; // 可見區＝扣掉上方膠囊與下方卡片列；對焦點落在可見區中央
-  const top=76*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
+  const top=116*k,bot=(MC_H+20)*k,vh=MH-top-bot,fy=(top+vh/2)/MH;
   if(c.dataset.ov){APP.pin=null;mapFocus(MZ,d,S,0,null,{overview:1});return;}
   const i=+c.dataset.i,gi=c.dataset.gi==null?null:+c.dataset.gi;
   mapFocus(MZ,d,S,i,gi,Object.assign({vw:330,vh,fy,fx:.58},o||{})); // 變更（一百五十二）：滑到哪一張，地圖就移到哪一站（同一區固定視角、跨區縮到整段路線）APP.pin=gi==null?(locOf(S[i])||null):null;
@@ -6406,9 +6425,7 @@ function deskInit(){
     const col=lay.querySelector('.dk-tl'),otab=document.createElement('div');otab.className='dk-optab';otab.setAttribute('role','tablist');otab.innerHTML=`<button type="button" role="tab" data-dkop="0">📋 正式行程</button><button type="button" role="tab" data-dkop="1">🔀 備案 <b class="n"></b></button>`;col.append(dkHead(d,head),otab,tlw);head.remove();if(pn)pn.remove();
     body.remove();if(cards)cards.classList.add('dk-old');wrap.prepend(lay);});
   function dkMapBuild(n,o={}){const d=DAYS[n-1],box=document.querySelector(`.dk-map[data-day="${n}"]`);if(!box)return;const Wd=box.clientWidth,Hd=box.clientHeight;if(!Wd||!Hd)return;
-    const S0=actStops(d),fm=DKVM==='p'&&!DKOP,S1=fm?S0.map(x=>x.k==='選項'?{t:x.t,n:x.n,k:x.k}:x):S0;const cfg=dayMapCfg(d,S1);
-    if(fm){const keep=new Set(S1.map(locOf).filter(Boolean)),lm=lodgingAt(d.n),ok=new Set(),drop=new Set();S0.forEach(x=>{if(x.k==='選項'){const L=locOf(x);if(L)drop.add(L);(x.ol||[]).forEach(([a,b])=>{drop.add(a);drop.add(b);});}});if(lm)keep.add(lm);(cfg.legs||[]).forEach(l=>{keep.add(l.a);keep.add(l.b);});cfg.pts=cfg.pts.filter(k=>keep.has(k)||!drop.has(k));}
-    d._mcfg=cfg;const sv=box.querySelector('.dk-msvg');sv.innerHTML=buildMap(cfg,{W:Wd,H:Hd,aria:'第'+n+'天路線圖',pad:60});
+    const S0=actStops(d),cfg=DKVM==='p'&&!DKOP?dayMapCfgF(d,S0):dayMapCfg(d,S0);d._mcfg=cfg;const sv=box.querySelector('.dk-msvg');sv.innerHTML=buildMap(cfg,{W:Wd,H:Hd,aria:'第'+n+'天路線圖',pad:60});
     const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg._grow=1;dkPins(svg);try{layoutLabels(svg);}catch(_){}if(!o.quiet)animateMap(svg);
     const Z=DZ[n]||(DZ[n]=makeZoom(Wd,Hd));Z.zmax=800;Z.init(svg,Wd,Hd);DKW[n]=Wd+'x'+Hd;
     const lay=box.closest('.dk-dayl');if(lay._sel&&!o.nofocus)dkFocusMap(n,{noAnim:1});}
