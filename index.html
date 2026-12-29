@@ -4530,9 +4530,7 @@ function rsGParse(txt){const o={},u=(txt||'').match(/https?:\/\/\S+/);if(u)o.url
   return o;}
 /* 新增（電腦版）：同一個面板。v＝"天|餐"（從格子帶入）或空白。要登入記帳；主辦人加的直接進名單，家人加的先進待收錄 */
 async function rsAddOpen(v){if(!RSP.can){rsToast('要先登入記帳才能推薦，帶你去登入');setTimeout(()=>{location.hash='#acct';},900);return;}
-  if(/^shop:/.test(v||'')){const [k,mm]=v.slice(5).split('|');rsEdit('',{d:0,m:RS_MEALS.includes(mm)?mm:'晚餐',sr:SHOP_RG.some(x=>x.k===k)?k:'',shop:1,ms:RS_MEALS.includes(mm)?[mm]:[]});return;}
-  const [dn,m]=String(v||'').split('|'),R=+dn&&SHOP_RG.find(x=>x.sl.includes(dn+'|'+m)); // 變更（二百二十二）：新增只列進地區候選，不排日期；日期餐別到一週表選
-  return rsAddOpen('shop:'+(R?R.k:'')+'|'+(RS_MEALS.includes(m)?m:''));}
+  rsEdit('',{d:0,m:'晚餐',sr:'',shop:1,ms:[]});} // 變更（二百二十四）：所有新增都不帶地區、餐別、日期，能排進哪一區哪一餐只看自動查資料的結果（座標、營業時間） // 變更（二百二十四）：一週表／依日期的新增不綁地區或時段
 function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{const w=document.getElementById('rseAiW'),E=document.getElementById('rsEd');if(w)w.innerHTML=rsAiBox(!!(E&&E.classList.contains('s1')));});}if(!add){const x=rsFind(id);if(x&&x.base)id=x.base;}const r=add?{n:'',c:'',p:'',v:'',g:'',note:'',tm:'',d:add.d,m:add.m,phs:[],gr:null,tb:null,hr:'',cl:[],ci:false,rk:'',rv:'',ms:(add.ms||[]).slice(),sr:add.sr||''}:rsFind(id);if(!r||(!add&&!r.doc))return;
   const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let el=document.getElementById('rsEd');if(!el){el=document.createElement('div');el.id='rsEd';el.className='rsd rse';el.hidden=true;document.body.appendChild(el);
@@ -5362,7 +5360,7 @@ function renderResto(){
     {const n={ok:0,pend:0,none:0};DAYS.forEach(d=>RS_MEALS.forEach(m=>{const c=cell(d.n,m);if(!c.s&&!c.A.length)return;n[c.A.some(r=>r.st==='in')?'ok':c.A.length||c.P.length?'pend':'none']++;}));
      h+=`<div class="rs-lg"><span class="ok"><i></i>已確定 <b>${n.ok}</b></span><span class="pend"><i></i>待定・有候選 <b>${n.pend}</b></span><span class="none"><i></i>沒有候選 <b>${n.none}</b></span><span class="x"><i></i>不用排</span></div>`;}
     h+=`<table class="rs-wk"><colgroup><col class="h">${DAYS.map(()=>'<col>').join('')}</colgroup><thead><tr><th></th>${DAYS.map(d=>`<th title="${esc(d.title)}">Day ${d.n} <small>${d.date}（${d.wd}）</small></th>`).join('')}</tr></thead><tbody>${RS_MEALS.map(m=>`<tr><th><i class="rs-dot" style="background:${RS_COL[m]}"></i>${m}</th>${DAYS.map(d=>{const {s:sl,A,P}=cell(d.n,m);
-      const add=rsCanAdd(A)?`<button class="rs-cadd" data-rsadd="${d.n}|${m}" title="推薦一家到 ${d.date} ${m}" aria-label="推薦一家到 ${d.date} ${m}">＋</button>`:'';
+      const add='';
       if(!sl&&!A.length)return `<td class="x${d.n===dn&&m===mm?' on':''}" data-rscell="${d.n}|${m}">${add}不用排</td>`;const IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in').concat(IN.length?[]:P),pri=C.find(rsIsPri),t=sl&&/^\d/.test(sl.t||'')?sl.t:'';
       const tip=[`${d.date} ${m}${t?' '+t:''}${rsArea(d.n,m)?'・在 '+rsArea(d.n,m)[1]:''}`].concat(IN.map(r=>'✓ '+r.n),C.map(r=>(rsIsPri(r)?'★ ':'')+r.n+(P.includes(r)?'（可選）':'')),!A.length&&!P.length&&sl&&sl.n?[sl.n]:[]).join('\n');
       const S=IN.length?'ok':C.length?'pend':'none';
@@ -5390,7 +5388,7 @@ function renderResto(){
   let n=0;const pts=[];
   const body=groups.map(g=>{const rows=g.A.map(r=>{const ll=rsLL(r);let num=0;if(ll){num=++n;pts.push({num,ll,m:r.m,n:r.n,card:r.card&&CARDS[r.card]?r.card:''});}return rsRow(r,g.wd,num);}).join('');
     const nd=RSP.own&&g.dn&&g.m&&!g.A.length?(rsSlots(g.dn).find(x=>x.m===g.m)?`<button class="rs-need" data-rsneed="${g.dn}|${g.m}" title="這一餐不用找餐廳，表格上改成「—」">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${g.dn}|${g.m}" title="這一餐要找餐廳，表格上顯示「待排」">這餐要排</button>`):'';
-    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.ar?`<p class="rs-area">📍 這一餐在 <b>${g.ar[1]}</b> 吃，推薦附近的店</p>`:''}${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="${g.dn}|${g.m}">＋ 推薦一家到 ${DAYS[g.dn-1].date}（${DAYS[g.dn-1].wd}）${g.m}</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
+    return `<div class="rs-slot"${g.m?` data-rsm="${g.m}"`:''}><h4><span><i class="rs-dot" style="background:${RS_COL[g.m]||'#9a8b7a'}"></i>${g.head}</span>${g.A.length?`<em>${g.A.length} 家</em>`:''}${nd}</h4>${g.ar?`<p class="rs-area">📍 這一餐在 <b>${g.ar[1]}</b> 吃，推薦附近的店</p>`:''}${g.dn&&g.m&&rsCanAdd(g.A)?`<button class="rs-sadd" data-rsadd="">＋ 新增店家</button>`:''}${rows}${g.A.length?'':'<p class="rs-empty">還沒有候選</p>'}</div>`;}).join('');
   h+=`<div class="rs-split${n?'':' nomap'}"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div>
     <div class="rs-leg"><span><i style="background:${RS_COL.午餐}"></i>午餐</span><span><i style="background:${RS_COL.晚餐}"></i>晚餐</span><span><i style="background:${RS_COL.早餐}"></i>早餐</span></div></div>
     <div class="rs-lst"><div class="rs-grid">${body||'<p class="rs-empty">這天沒有安排在外用餐（移動日／機場）。</p>'}${typeof rsSkipH==='string'?rsSkipH:''}</div></div></div>`;
@@ -5445,10 +5443,10 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
 function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in').concat(rsPool(dn,m,A,sl));
   const stt=IN.length?`<em class="wk-st ok">✓ 已定：${rsEsc(IN.map(r=>r.n).join('、'))}</em>`:C.length?`<em class="wk-st pend">？${C.length} 家候選，還沒定</em>`:`<em class="wk-st none">！還沒有候選</em>`;
   const need=RSP.own&&!A.length?(rsSlots(dn).find(x=>x.m===m)?`<button class="rs-need" data-rsneed="${dn}|${m}">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${dn}|${m}">這餐要排</button>`):'';
-  let h=`<div class="wk-low" id="wkLow"><div class="wk-hd"><b>${rsDayLab(dn)}${m}</b><span>🕘 預計 ${W.t}${ar?`・📍 ${rsEsc(ar[1])}`:''}</span>${stt}<span class="sp"></span>${need}${W.lock?'':`<button class="wk-add" data-rsadd="${dn}|${m}" title="新增的店會列進這一區的候選；要排進這一餐，回來按「✓ 選這家」">＋ 新增店家到這一區</button>`}</div>`;
+  let h=`<div class="wk-low" id="wkLow"><div class="wk-hd"><b>${rsDayLab(dn)}${m}</b><span>🕘 預計 ${W.t}${ar?`・📍 ${rsEsc(ar[1])}`:''}</span>${stt}<span class="sp"></span>${need}${W.lock?'':`<button class="wk-add" data-rsadd="">＋ 新增店家</button>`}</div>`;
   if(W.lock){h+=`<p class="wk-note">這一餐在飯店吃（${rsEsc(IN.map(r=>r.n).join('、'))}），不用另外找店。</p>`;}
   const N=W.top.length+W.no.length;
-  if(!N){h+=`<p class="wk-note">${R?`${R.n}還沒有店家。按「＋ 新增店家到這一區」貼 Google 地圖連結加一家。`:'這一餐沒有對應的地區（移動日、機場或自理）。'}</p></div>`;return h;}
+  if(!N){h+=`<p class="wk-note">${R?`${R.n}還沒有店家。按「＋ 新增店家」貼 Google 地圖連結加一家。`:'這一餐沒有對應的地區（移動日、機場或自理）。'}</p></div>`;return h;}
   h+=`<div class="wk-cols"><div class="wk-l"><p class="wk-cap">${R?`${R.n} ${N} 家`:''}・依 ${W.t} 有沒有開排好${RSP.own?'；按「✓ 選這家」就排進這一餐，上面一週表跟著變':''}</p>
    <div class="wk-g">${W.top.map(x=>rsWkCard(x,W)).join('')||'<p class="wk-note">這個時間沒有開的店。</p>'}</div>
    ${W.no.length?`<details class="wk-nod"><summary>這個時間不開、或已定在別餐的 ${W.no.length} 家 ▾</summary><div class="wk-g no">${W.no.map(x=>rsWkCard(x,W)).join('')}</div></details>`:''}</div>
@@ -5546,7 +5544,7 @@ function rsMobDay(ps,h,rsOrd){const dn=APP.rday||1,OFF=rsOff(),esc=t=>String(t||
     return `<div class="tk-row"><div class="tk-rm"${act}>${rsThumb(r)}<div class="tk-rt"><b>${pri?'<em class="tk-pri">★ 優先</em>':''}${esc(r.n)}</b><small>${[esc(r.c),pr?esc(pr):''].filter(Boolean).join(' · ')}</small><small>${hr?'🕐 '+esc(hr):''}${tag?` <i class="tg ${tag[1]}">${tag[0]}</i>`:r.gr!=null&&isFinite(r.gr)?' · ⭐ '+r.gr:''}${r.fam&&r.by?' · '+esc(r.by)+' 推薦':''}</small></div></div>
       ${trip&&RSP.own&&r.doc?(r.pool?`<button class="tk-pick" data-wkfix="${r.id}" data-k="${r.d}|${r.m}">選這家</button>`:`<button class="tk-pick" data-rsa="fix" data-id="${r.id}">選這家</button>`):''}${RSP.can&&r.d&&!trip?`<button class="tk-star${pri?' on':''}" data-rspri="${r.d}|${r.m}|${r.id}" aria-pressed="${pri}" aria-label="${pri?'取消優先':'設為優先'}">${pri?'★':'☆'}</button>`:''}${RSP.own&&r.doc?`<button class="tk-more" data-rsa="edit" data-id="${r.id}" aria-label="編輯">⋯</button>`:''}</div>`;};
   const mapBox=c=>APP.rmmap===c.k?`<div class="rs-mapw rmc-map"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div></div>`:'';
-  const body=cards.map(c=>{const mk=RS_MK2[c.m]||'L',add=c.m&&rsCanAdd(c.A)?`<button class="tk-add" data-rsadd="${c.k}">＋ 推薦一家</button>`:'',ar=c.ar?`<span class="tk-ar">📍 ${esc(c.ar[0])}</span>`:'',hasLL=c.A.some(r=>rsLL(r));
+  const body=cards.map(c=>{const mk=RS_MK2[c.m]||'L',add=c.m&&rsCanAdd(c.A)?`<button class="tk-add" data-rsadd="">＋ 新增店家</button>`:'',ar=c.ar?`<span class="tk-ar">📍 ${esc(c.ar[0])}</span>`:'',hasLL=c.A.some(r=>rsLL(r));
     if(c.past)return `<div class="tkt ${mk} past" data-rmk="${c.k}"><span>${RS_EMO[c.m]} ${c.m} ${c.t}</span><b>${c.IN.length?'✓ '+esc(c.IN[0].n):'沒有記錄'}</b><em>已吃過</em></div>`;
     const nowc=nxt===c?' nx':'';
     if(c.S==='ok'){const r=c.IN[0],tag=rsOpenTag(r,c.m,dn,now),hr=shopHrOf(r,c.m)||r.hr,pr=shopPrOf(r,c.m)||r.p,rv=[{need:'要訂位',no:'不用訂',cant:'不能訂・排隊'}[r.rk]||'',r.rv].filter(Boolean).join('・');
