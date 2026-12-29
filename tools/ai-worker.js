@@ -83,12 +83,15 @@ const month = () => jst().slice(0, 7);
 /* ---------- Google Places ---------- */
 
 // 每個計價項目各自一個月計數（ts＝文字搜尋、pd＝店家詳細資料、ph＝照片）。打之前先 +1，超過上限就不打。
-async function gTake(env, sku) {
-  if (!env.AIQ) return false;
+// 變更（二百二十九）：一次預留 want 個，只寫一次 KV。Cloudflare KV 同一個 key 每秒只能寫一次，
+// 原本每抓一張照片就寫一次 g:月份:ph，連寫 10 次會被拒絕、整次查詢失敗；計數寫入失敗也不再讓查詢失敗。
+async function gTake(env, sku, want = 1) {
+  if (!env.AIQ) return 0;
   const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = sku === 'ph' ? (+env.MONTHLY_PHOTOS || 900) : (+env.MONTHLY_GOOGLE || 500);
-  if (n >= L) return false;
-  await env.AIQ.put(k, String(n + 1), { expirationTtl: 40 * 86400 });
-  return true;
+  const take = Math.max(0, Math.min(want, L - n));
+  if (!take) return 0;
+  await env.AIQ.put(k, String(n + take), { expirationTtl: 40 * 86400 }).catch(() => { });
+  return take;
 }
 async function gLeft(env) {
   if (!env.AIQ) return null;
@@ -183,8 +186,8 @@ async function google(env, q) {
   if (p.servesLunch) meals.push('午餐');
   if (p.servesDinner) meals.push('晚餐');
   const photos = [], photoBy = [];
-  for (const ph of q.photos ? (p.photos || []).slice(0, G_CAND) : []) {
-    if (!await gTake(env, 'ph')) break;
+  const room = q.photos && (p.photos || []).length ? await gTake(env, 'ph', Math.min(G_CAND, p.photos.length)) : 0;
+  for (const ph of (p.photos || []).slice(0, room)) {
     const r = await fetch(GP + ph.name + '/media?maxWidthPx=480&maxHeightPx=480&key=' + encodeURIComponent(key)).catch(() => null);
     if (!r || !r.ok) continue;
     const ty = (r.headers.get('Content-Type') || '').split(';')[0];
@@ -344,7 +347,7 @@ async function ytQuery(env, q) {
   if (env.AIQ) {
     const k = 'y:' + today(), n = +(await env.AIQ.get(k)) || 0, L = +env.DAILY_YOUTUBE || 90;
     if (n >= L) return null;
-    await env.AIQ.put(k, String(n + 1), { expirationTtl: 3 * 86400 });
+    await env.AIQ.put(k, String(n + 1), { expirationTtl: 3 * 86400 }).catch(() => { });
   }
   const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&regionCode=JP&relevanceLanguage=ja&q=' + encodeURIComponent(q) + '&key=' + env.YOUTUBE_KEY;
   const r = await fetch(u); if (!r.ok) return null;
@@ -433,7 +436,7 @@ async function bump(env, uid) {
   if (nu >= LU) throw { status: 429, msg: `你這個月已經查了 ${nu} 次（每人每月上限 ${LU} 次），下個月 1 日再試` };
   if (na >= LA) throw { status: 429, msg: `大家這個月已經查了 ${na} 次（每月上限 ${LA} 次），下個月 1 日再試` };
   const opt = { expirationTtl: 40 * 86400 };
-  await Promise.all([env.AIQ.put(ku, String(nu + 1), opt), env.AIQ.put(ka, String(na + 1), opt)]);
+  await Promise.all([env.AIQ.put(ku, String(nu + 1), opt), env.AIQ.put(ka, String(na + 1), opt)]).catch(() => { });
   return { user: nu + 1, userMax: LU };
 }
 

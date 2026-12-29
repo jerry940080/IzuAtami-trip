@@ -4916,11 +4916,13 @@ async function shopFillPh(r,quiet){const b=rsBase(r)||r;if(!RSP.ai){rsToast('還
     if(add>0){await rsDocReq(b.doc,'PATCH',{photos:{arrayValue:{values:out.map(u=>({stringValue:u}))}}},['photos'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>(x.id===b.id||x.base===b.id)?{...x,phs:out}:x));}
     if(!quiet)rsToast(add>0?`已補 ${add} 張：${b.n}（現在 ${out.length} 張${j.name&&j.name!==b.n?'，Google 上的店名是「'+j.name+'」':''}）`:`${b.n}：Google 上沒有更多照片`);
     return add;}
-  catch(e){if(!quiet)rsErr(e);return -1;}finally{delete PHFILL[b.id];rsRefresh();}}
+  catch(e){PHERR[b.id]=(e&&(e.m||e.message))||String(e);if(!quiet)rsErr(e);return -1;}finally{delete PHFILL[b.id];rsRefresh();}}
+var PHERR={};
 async function shopFillAll(){const L=shopPhShort();if(!L.length)return rsToast('每一家都有 10 張照片了');
   if(!confirm(`有 ${L.length} 家照片不到 10 張：\n${L.map(r=>'・'+r.n+'（'+shopPhList(r).length+' 張）').join('\n')}\n\n要從 Google 地圖補到 10 張嗎？每家會用掉 1 次查詢額度。`))return;
-  let ok=0,fail=0,tot=0;for(let i=0;i<L.length;i++){rsToast(`補照片中 ${i+1}/${L.length}：${L[i].n}`);const a=await shopFillPh(L[i],true);if(a>0){ok++;tot+=a;}else if(a<0)fail++;}
-  rsToast(`補好了：${ok} 家共 ${tot} 張`+(fail?`，${fail} 家沒成功（可以點那家再試）`:''));setTimeout(()=>rsFetchFam(),600);}
+  let ok=0,tot=0;const F=[],Z=[];for(let i=0;i<L.length;i++){rsToast(`補照片中 ${i+1}/${L.length}：${L[i].n}`);if(i)await new Promise(r=>setTimeout(r,1500));const a=await shopFillPh(L[i],true);if(a>0){ok++;tot+=a;}else if(a<0)F.push(L[i]);else Z.push(L[i]);}
+  rsToast(`補好了：${ok} 家共 ${tot} 張`+(F.length?`，${F.length} 家沒成功`:''));
+  if(F.length||Z.length)alert(`補照片結果：${ok} 家補好（共 ${tot} 張）`+(F.length?`\n\n沒成功的 ${F.length} 家：\n`+F.map(r=>'・'+r.n+'：'+(PHERR[r.id]||'原因不明')).join('\n'):'')+(Z.length?`\n\nGoogle 上沒有更多照片的 ${Z.length} 家：\n`+Z.map(r=>'・'+r.n).join('\n'):''));setTimeout(()=>rsFetchFam(),600);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shfill]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.shfill;if(id){const r=rsFind(id);if(r)shopFillPh(r);}else shopFillAll();},true);
 function shopFillBtn(){if(!RSP.own||!RSP.ai)return '';const n=shopPhShort().length;return n?`<button class="sh-fillph" data-shfill="" title="從 Google 地圖補到每家 10 張">📷 補照片（${n} 家不到 10 張）</button>`:'';}
 function shopFillOne(r,adm){const b=rsBase(r)||r;if(!adm||!RSP.ai||!b.doc||b.card==='yokocho')return '';const n=shopPhList(b).length;if(n>=PH_NEED)return '';return PHFILL[b.id]?`<button class="sh-fillph" disabled>補照片中…</button>`:`<button class="sh-fillph" data-shfill="${b.id}">📷 補到 10 張（現在 ${n} 張）</button>`;}
@@ -5468,7 +5470,7 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
   const tag=x.st==='fix'?'<em class="wc-tg fx">✓ 已定</em>':x.st==='pri'?'<em class="wc-tg pr">★ 優先</em>':x.st==='c'?'<em class="wc-tg cd">候選</em>':x.st==='a'?'<em class="wc-tg cd a" title="那一區適合這一餐、這個時間有開的店，自動算進候選">可選</em>':'';
   const info=`data-rsx="o:${id}"`;
   let bt='';
-  if(own){if(!x.st||x.st==='a'||(x.st==='pri'&&x.row&&x.row.pool))bt=`<button class="go" data-wkfix="${id}">✓ 選這家</button>`;
+  if(own){if(!x.st||x.st==='a'||(x.st==='pri'&&x.row&&x.row.pool))bt=`<button class="go" data-wkfix="${id}">✓ 選這家</button><button data-wkcand="${id}" title="排進這一格當候選，不換掉已定的店">＋ 加入候選</button>`;
     else if(x.st==='fix')bt=`<button data-wkunfix="${id}">改回候選</button><button data-wkrm="${id}">拿掉</button>`;
     else bt=`<button class="go" data-wkfix="${id}">✓ 選這家</button><button data-wkrm="${id}">拿掉</button>`;}
   if(RSP.can&&x.row&&x.st!=='fix'){const p=x.st==='pri';bt+=`<button class="rs-pri${p?' on':''}" data-rspri="${W.dn}|${W.m}|${x.row.id}" title="${p?'取消優先':'設為優先考慮'}">${p?'★':'☆'}</button>`;}
@@ -5520,16 +5522,17 @@ function rsWkHov(low,num,fromMap){low.querySelectorAll('.wc.hov').forEach(c=>c.c
     t.innerHTML=`<b>${x?x.textContent:''}</b>${R.self?`📍 就是行程裡的「${rsEsc(R.n)}」`:`${md[0]} 離 ${rsEsc(R.n)} ${md[1]}${R.est?'約':''} <b>${R.min} 分</b>・${nearKm(R.m)}${R.est?'<small>（估的）</small>':''}`}`;
     const [px,py]=G.pt(ll[0],ll[1]),pt=svg.createSVGPoint();pt.x=px;pt.y=py;const M=svg.getScreenCTM();if(!M)return;const sp=pt.matrixTransform(M),bb=box.getBoundingClientRect();
     t.hidden=false;const tw=t.offsetWidth;t.style.left=Math.max(6,Math.min(bb.width-tw-6,sp.x-bb.left-tw/2))+'px';t.style.top=Math.max(6,sp.y-bb.top-t.offsetHeight-34)+'px';});}
-async function rsWkFix(id,on,k){const [dn,m]=k?[+k.split('|')[0],k.split('|')[1]]:[APP.rday,APP.rmeal],b=rsBase(rsFind(id));if(!b)return;
+async function rsWkFix(id,on,k,cand){const [dn,m]=k?[+k.split('|')[0],k.split('|')[1]]:[APP.rday,APP.rmeal],b=rsBase(rsFind(id));if(!b)return;
   if(!RSP.own||!b.doc){rsToast('只有主辦人、共辦人可以排進行程');return;}
   if(on){if(shopOff(b,dn)&&!confirm(`${b.n} ${shopClTxt(b)}，${rsDayLab(dn)}那天公休。還是要選它？`))return;
     const others=rsOff().filter(x=>x.d===dn&&x.m===m&&x.st==='in'&&(x.base||x.id)!==b.id);
     if(others.length&&!confirm(`${rsDayLab(dn)}${m}已經定了「${others.map(x=>x.n).join('、')}」。換成「${b.n}」？（原本的改回候選）`))return;
     for(const o of others){const ob=rsBase(o),A=shopSlotsOf(ob).map(x=>({...x}));A.forEach(x=>{if(x.d===dn&&x.m===m)x.fix=false;});await shopSetSlots(ob,A);}}
   const A=shopSlotsOf(b).map(x=>({...x})),x=A.find(y=>y.d===dn&&y.m===m);if(x)x.fix=on;else A.push({d:dn,m,fix:on});
-  shopSetSlots(b,A,on?`已選定：${b.n}（${rsDayLab(dn)}${m}）`:`已改回候選：${b.n}`);}
+  shopSetSlots(b,A,on?`已選定：${b.n}（${rsDayLab(dn)}${m}）`:cand?`已加入候選：${b.n}（${rsDayLab(dn)}${m}）`:`已改回候選：${b.n}`);}
 function rsWkClick(t){let el;
   if(el=t.closest('[data-wkfix]')){rsWkFix(el.dataset.wkfix,true,el.dataset.k);return true;}
+  if(el=t.closest('[data-wkcand]')){rsWkFix(el.dataset.wkcand,false,el.dataset.k,1);return true;} // 變更（二百二十九）：已有排定的格子也能把其他店加進候選
   if(el=t.closest('[data-wkll]')){const id=el.dataset.wkll;rsEdit(id);const ed=document.getElementById('rsEd');if(ed){if(!RSP.ai){rsToast('主辦人還沒設定自動查資料，請在編輯裡貼 Google 地圖完整連結');return true;}rsAi(ed,ed.querySelector('[data-rseai]'));}return true;}
   if(el=t.closest('[data-wkunfix]')){rsWkFix(el.dataset.wkunfix,false);return true;}
   if(el=t.closest('[data-wkadd]')){shopPick(el.dataset.wkadd,APP.rday,APP.rmeal,true);return true;}
