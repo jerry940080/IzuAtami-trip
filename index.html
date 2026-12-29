@@ -1029,6 +1029,7 @@ svg>.tiles{opacity:.82}
 .shz-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:46px;color:#9d8c77;text-align:center}
 .shz-empty b{font-size:18px;color:#2b2118}.shz-empty span{font-size:13.5px;max-width:420px}.shz-empty .shzy-ad{flex-direction:row}
 .shz-mv{display:flex;gap:8px;margin-top:10px}
+.shzy-q,.rse-vq{font-size:12.5px;color:#56633f;margin:0 0 2px;font-weight:700}.shzy-q.no,.rse-vq.no{color:#b33a2c}.shz-empty .shzy-ad{flex-wrap:wrap;justify-content:center}.shz-empty .shzy-q{flex-basis:100%}
 #resto .shz-vb{border:0;background:#2b2118;color:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
 #resto .shz-vb.v{background:#d23a2a}
 .shz-ytt{}.sh-ytt{font-size:12.5px;color:#5a4a38;margin:4px 0 12px}.sh-ytl{display:block;margin:6px 0;font-size:13px}
@@ -4237,7 +4238,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',vs:[].concat(g('videos')||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,8),gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':rsMemName(g('by')),g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',vq:g('vsearch')||'',vs:[].concat(g('videos')||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,8),gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':rsMemName(g('by')),g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -4410,6 +4411,13 @@ async function rsAdm(kind,id,val){const r=rsFind(id);if(!r||!r.doc)return;
 const RSE={id:'',d:0,m:'',phs:[],vs:[],dirty:0,sid:0};var RSEQ=0;
 /* 店家影片（變更 211）：restos 的 videos＝['網址|標題',…]（最多 8 支），video＝第一支（舊欄位，記帳工具也讀）。rsVids(r)＝[{u,t,id}]，id＝YouTube 影片代號 */
 function rsVids(r){const o=[],seen=new Set();[].concat((r&&r.vs)||[],r&&r.v?[r.v]:[]).forEach(x=>{const i=String(x).indexOf('|'),u=(i>0?String(x).slice(0,i):String(x)).trim(),t=i>0?String(x).slice(i+1):'';if(!/^https:\/\/[^\s"<>]+$/.test(u))return;const id=ytId(u),k=id||u;if(seen.has(k))return;seen.add(k);o.push({u,t,id});});return o.slice(0,8);}
+/* 找影片紀錄（變更 213）：restos 的 vsearch＝'ISO 時間|找到幾支|來源'，每找一次就記；畫面上顯示「已經找過、沒找到」，再按要先確認，避免重複浪費查詢。VFIND＝正在找的店 id */
+var VFIND=new Set();
+function rsVq(r){const x=String((r&&r.vq)||'').split('|');if(!x[0])return null;const d=new Date(x[0]);if(isNaN(d))return null;return {d,n:+x[1]||0,via:x[2]||''};}
+function rsVqTxt(q){if(!q)return '';const t=new Date(q.d.getTime()+(new Date().getTimezoneOffset()+480)*6e4),hm=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;return q.n?`上次找影片（${hm}）找到 ${q.n} 支`:`已經找過影片（${hm}），沒找到`;}
+async function rsVqSave(id,n,via){const r=rsFind(id);if(!r||!r.doc)return;const v=new Date().toISOString()+'|'+n+'|'+String(via||'').replace(/\|/g,'');
+  rsLocal(L=>L.map(x=>(x.base||x.id)===(r.base||r.id)?{...x,vq:v}:x));try{await rsDocReq(r.doc,'PATCH',{vsearch:{stringValue:v}},['vsearch'],'currentDocument.exists=true');}catch(e){}}
+function rsVqOk(r){const q=rsVq(r);if(!q||q.n)return true;return confirm(`「${r.n}」${rsVqTxt(q)}。\n再找一次會再用一次查詢額度，通常結果一樣。確定要再找？`);}
 const rsVStr=v=>v.u+(v.t?'|'+String(v.t).replace(/\|/g,'／').slice(0,120):'');
 const rsFind=id=>rsOff().find(x=>x.id===id)||((typeof RSFP==='object'&&RSFP.list)||[]).find(x=>x.id===id);
 function rsGParse(txt){const o={},u=(txt||'').match(/https?:\/\/\S+/);if(u)o.url=u[0].replace(/[)）\]」]+$/,''); // 貼上的 Google 地圖連結：讀店名與座標（和記帳工具同一套）
@@ -4456,13 +4464,13 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
     ${sec('rsv','📞','訂位',`<div class="ch" data-g="rk">${[['need','要訂位'],['no','不用訂'],['cant','不能訂（排隊）']].map(([k,t])=>`<button data-v="${k}" class="${r.rk===k?'on':''}">${t}</button>`).join('')}</div>
       <input id="rseRv" value="${esc(r.rv)}" placeholder="怎麼訂：電話 0557-xx-xxxx、Tabelog、官網…" style="margin-top:8px">`)}
     ${sec('info','⭐','評分・介紹・影片',`<div class="r2">${inp('Gr','Google 評分',num(r.gr),'例：4.3')}${inp('Tb','Tabelog 評分',num(r.tb),'例：3.52')}</div>
-      <div class="f"><label for="rseT">${add?'推薦原因・介紹':'介紹・備註'}</label><textarea id="rseT">${esc(r.note)}</textarea></div><div class="f"><label for="rseV">影片（可以放好幾支，第一支當主影片）</label><div id="rseVs" class="rse-vs"></div><div class="rse-va"><input id="rseV" placeholder="貼 YouTube 網址" inputmode="url"><button type="button" data-rsevadd>加入</button><button type="button" data-rsevfind>🔍 幫我找影片</button></div></div>`)}
+      <div class="f"><label for="rseT">${add?'推薦原因・介紹':'介紹・備註'}</label><textarea id="rseT">${esc(r.note)}</textarea></div><div class="f"><label for="rseV">影片（可以放好幾支，第一支當主影片）</label><div id="rseVs" class="rse-vs"></div><p id="rseVq" class="rse-vq" hidden></p><div class="rse-va"><input id="rseV" placeholder="貼 YouTube 網址" inputmode="url"><button type="button" data-rsevadd>加入</button><button type="button" data-rsevfind>🔍 幫我找影片</button></div></div>`)}
     ${sec('sch','📅',add&&add.shop?'排進行程（可以先不排）':'排程',`<p class="rs-area" id="rseAr"></p><div class="ch" data-g="d">${DAYS.map(d=>`<button data-v="${d.n}" class="${r.d===d.n?'on':''}">${d.date}（${d.wd}）</button>`).join('')}<button data-v="0" class="${r.d?'':'on'}">未定</button></div>
       <div class="ch" data-g="m" style="margin-top:6px">${RS_MEALS.map(m=>`<button data-v="${m}" class="${r.m===m?'on':''}">${m}</button>`).join('')}</div>
       <div class="tmr"><label for="rseTm">時間</label><input id="rseTm" type="time" step="300" value="${esc(r.tm)}"><button type="button" data-rsetm>清除</button><small>例：訂位 18:30。空白＝照行程的時間</small></div>`)}
     ${add?`<div class="bt"><button class="sv" data-rses>${RSP.own?'加進名單':'送出推薦'}</button><button data-rsex>取消</button></div><p class="rse-n">${RSP.own?'你是主辦人，加的店直接出現在表上（候選）。':'送出後先放在「家人推薦」的待收錄，主辦人收錄後才會出現在表上。'}</p>`
       :`<div class="bt"><button class="sv" data-rses>儲存</button>${r.status==='in'||!r.status?`<button data-rsef>${r.st==='in'?'改回候選':'✓ 設為已定'}</button>`:''}<button class="dl" data-rsedel>刪除</button></div>`}</div></div>`;
-  rsEdPh();rsEdVs();rsEdArea();rsEdSr();rsEsSum(el);el.hidden=false;document.body.style.overflow='hidden';const fz=el.querySelector('#rseG');if(add&&fz)fz.focus();
+  rsEdPh();rsEdVs();rsEdVq(el);rsEdArea();rsEdSr();rsEsSum(el);el.hidden=false;document.body.style.overflow='hidden';const fz=el.querySelector('#rseG');if(add&&fz)fz.focus();
   if(add)el.querySelector('#rseG').addEventListener('input',e=>{const o=rsGParse(e.target.value),N=el.querySelector('#rseN'),gp=el.querySelector('#rseGp');if(o.name&&!N.value)N.value=o.name;if(o.ll)RSE.ll=o.ll;rsEdSr();
     if(o.url&&o.url!==e.target.value.trim())e.target.value=o.url;
     gp.hidden=!o.url;gp.innerHTML=o.url?(o.name||o.ll?`<b>✓ 讀到了</b>　${esc(o.name||N.value||'')}${o.ll?'　📍 有位置，會畫在地圖上':''}`:'短網址讀不到店名和位置，按「自動查資料」就會查出來'):'';gp.classList.toggle('w',!!o.url&&!o.name&&!o.ll);});}
@@ -4530,7 +4538,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
     if(S.google_maps_url&&/^https:\/\//.test(S.google_maps_url))put('G',S.google_maps_url,'Google 地圖連結');
     const gph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000);
     if(gph.length&&wantPh){RSE.phs=await Promise.all(gph.slice(0,6).map(u=>rsShrink(u)));rsEdPh();filled.push('照片');}
-    {const gv=(S.videos||[]);if(gv.length){const nv=rsVAdd(gv);if(nv){rsEdVs();filled.push(nv+' 支影片');}}}
+    {const gv=(S.videos||[]);if(gv.length){const nv=rsVAdd(gv);if(nv){rsEdVs();filled.push(nv+' 支影片');}}if(!RSE.add&&RSE.id&&Array.isArray(S.videos))rsVqSave(RSE.id,gv.length,S.videos_via).then(()=>rsEdVq(el));}
     const pk=S.photo_kinds,phTxt=filled.includes('照片')?`照片 ${RSE.phs.length} 張`+(pk?'（'+[['food','料理'],['storefront','店面'],['interior','店內']].filter(x=>pk[x[0]]).map(x=>x[1]+' '+pk[x[0]]).join('、')+'）':''):'';
     RSE.dirty=1;const src=(S.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,5);
     box.className='gp aip'+(S.found?'':' w');
@@ -4561,6 +4569,7 @@ async function rsBgDone(Q,j){const S=j.shop,nm=String(S.name||Q.q||'').trim()||'
   ['L','D'].forEach(k2=>{const x=ss(k2);Object.assign(cur,{['hours'+k2]:x.hr,['lo'+k2]:x.lo,['price'+k2]:x.p,['menu'+k2]:x.mn,['rsv'+k2]:x.rv});});
   const LAB={name:'店名',cuisine:'料理',hours:'營業時間',closed:'公休',cirr:'不定休',rsvk:'訂位',rsv:'怎麼訂',meals:'適合哪一餐',sreg:'地區',price:'價格',url:'Google 地圖連結',note:'介紹',grating:'Google 評分',tabelog:'Tabelog',photos:'照片',videos:'影片'};
   const P2={},got=[];for(const key in cur){if(F[key]&&emp(cur[key])&&has(F[key])){P2[key]=F[key];const l=LAB[key]||(/^(hours|lo|price|menu|rsv)[LD]$/.test(key)?'午晚時段':'');if(l&&!got.includes(l))got.push(l);}}
+  if(F.vsearch&&F.vsearch.stringValue)P2.vsearch=F.vsearch;
   if(r.hr&&(P2.hoursL||P2.hoursD)){['hours','lo','price','menu'].forEach(a=>{delete P2[a+'L'];delete P2[a+'D'];});const i=got.indexOf('午晚時段');if(i>=0)got.splice(i,1);} // 原本是「一段」營業時間就不另外塞午晚時段
   if(!r.ll&&ll){P2.ll={arrayValue:{values:ll.map(z=>({doubleValue:z}))}};got.unshift('位置');}
   if(!Object.keys(P2).length)return rsToast(`查完了：${nm2}，沒有空白欄位要補`);
@@ -4575,13 +4584,15 @@ function rsEdArea(){const p=document.getElementById('rseAr');if(!p)return;const 
 function rsEdVs(){const b=document.getElementById('rseVs');if(!b)return;const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   b.innerHTML=RSE.vs.length?RSE.vs.map((v,i)=>`<div class="rse-v${i?'':' main'}">${v.id?`<span class="th" style="background-image:url('https://i.ytimg.com/vi/${v.id}/mqdefault.jpg')"></span>`:'<span class="th none">▶</span>'}<span class="tt"><b>${esc(v.t)||(v.id?'YouTube 影片':'影片連結')}</b><small>${i?'':'主影片・'}${esc(v.u.replace(/^https:\/\/(www\.)?/,'').slice(0,40))}</small></span>${i?`<button type="button" data-rsevup="${i}" title="設為主影片">⬆</button>`:''}<button type="button" data-rsevrm="${i}" aria-label="拿掉這支">✕</button></div>`).join(''):'<p class="rse-vn">還沒有影片。貼 YouTube 網址，或按「🔍 幫我找影片」。</p>';}
 function rsVAdd(list){let n=0;for(const v of list){const u=String(v.url||v.u||v).trim(),id=ytId(u);if(!/^https:\/\/[^\s"<>]+$/.test(u))continue;if(RSE.vs.some(x=>(id&&x.id===id)||x.u===u))continue;if(RSE.vs.length>=8)break;RSE.vs.push({u:id?'https://www.youtube.com/watch?v='+id:u,t:String(v.title||v.t||'').slice(0,120),id});n++;}return n;}
-async function rsVFind(el,b){const q=el.querySelector('#rseN').value.trim();if(!q)return rsToast('先填店名');if(!RSP.ai)return rsToast('主辦人還沒設定自動查資料的網址');
+async function rsVFind(el,b){const q=el.querySelector('#rseN').value.trim();if(!q)return rsToast('先填店名');if(!RSP.ai)return rsToast('主辦人還沒設定自動查資料的網址');const r0=RSE.add?null:rsFind(RSE.id);if(r0&&VFIND.has(r0.id))return rsToast('這家正在找，等一下就好');if(r0&&!rsVqOk(r0))return;if(r0)VFIND.add(r0.id);
   const R=shopRG(RSE.sr||shopRegLL(RSE.ll));b.disabled=true;const o=b.textContent;b.textContent='找影片中…（可以先關掉，找到會自動存）';
   const sid=RSE.sid,id=RSE.add?'':RSE.id; // 找的時候可以關掉面板、去看別家：回來時面板已經不是同一家，就直接存進那家店
   try{const j=await rsAiReq({q,area:R?R.n:'',only:'videos'});
+    if(id)VFIND.delete(id);
     if(el.hidden||RSE.sid!==sid){if(id)shzVSave(id,j.videos||[],j.via);else rsToast((j.videos||[]).length?`找到影片了，但「${q}」還沒加進名單，請重新新增一次`:'沒找到這家店的影片');return;}
-    const n=rsVAdd(j.videos||[]);if(n){RSE.dirty=1;rsEdVs();rsEsSum(el);rsEdAuto(el);}rsToast(n?`找到 ${n} 支影片${j.via&&j.via!=='youtube'?'（AI 網路搜尋）':''}`:'沒找到這家店的影片，可以自己貼網址');}
-  catch(e){rsToast('找影片失敗：'+(e.m||e.message||e));}finally{b.disabled=false;b.textContent=o;}}
+    if(id)rsVqSave(id,(j.videos||[]).length,j.via);const n=rsVAdd(j.videos||[]);if(n){RSE.dirty=1;rsEdVs();rsEsSum(el);rsEdAuto(el);}rsToast(n?`找到 ${n} 支影片${j.via&&j.via!=='youtube'?'（AI 網路搜尋）':''}`:'沒找到這家店的影片，已經記下來，下次會提醒你找過了');rsEdVq(el);}
+  catch(e){if(id)VFIND.delete(id);rsToast('找影片失敗：'+(e.m||e.message||e));}finally{b.disabled=false;b.textContent=o;}}
+function rsEdVq(el){const x=el&&el.querySelector('#rseVq');if(!x)return;const r=RSE.add?null:rsFind(RSE.id),q=rsVq(r);x.textContent=q?'🔍 '+rsVqTxt(q):'';x.className='rse-vq'+(q&&!q.n?' no':'');x.hidden=!q;}
 function rsEdPh(){const b=document.getElementById('rsePh');if(!b)return;
   b.innerHTML=RSE.phs.map((u,i)=>`<div class="ph${i?'':' cv'}"><img src="${u}" alt="" data-rsecv="${i}" title="${i?'設為封面':'封面'}">${i?'<span class="cvh">★ 設為封面</span>':'<i>封面</i>'}<button data-rsep="${i}" aria-label="拿掉這張">✕</button></div>`).join('')+(RSE.phs.length<6?'<label class="phadd" title="加照片">＋<input type="file" accept="image/*" multiple hidden></label>':'');
   const h=document.getElementById('rseHero'),c=RSE.phs[0]||(RSE.card&&CARDS[RSE.card]?cardImg(RSE.card):'');if(h){h.style.backgroundImage=c?`url("${String(c).replace(/"/g,'%22')}")`:'';h.classList.toggle('none',!c);}}
@@ -4947,7 +4958,8 @@ function shzPhHTML(r){const esc=shzEsc,G=shopGalPhs(r);if(!G.length)return `<div
       ${G.length>1?`<button class="nv l" data-shzph="${i-1}" aria-label="上一張">‹</button><button class="nv r" data-shzph="${i+1}" aria-label="下一張">›</button>`:''}<span class="ct">${i+1} / ${G.length}　點照片看全螢幕</span></div>
     <div class="shzv-t">${G.map((u,k)=>`<button class="${k===i?'on':''}" data-shzph="${k}" style="background-image:url('${esc(u)}')" aria-label="第 ${k+1} 張"></button>`).join('')}</div></div></div>`;}
 function shzVdHTML(r){const esc=shzEsc,V=rsVids(r),adm=RSP.own&&r.doc;
-  const tools=adm?`<div class="shzy-ad"><button data-shzvfind="${esc(r.id)}">🔍 幫我找 YouTube 影片</button><button data-shzvadd="${esc(r.id)}">＋ 貼影片連結</button></div>`:'';
+  const q=rsVq(r),busy=VFIND.has(r.id),qt=q?`<p class="shzy-q${q.n?'':' no'}">🔍 ${rsVqTxt(q)}</p>`:'';
+  const tools=adm?`<div class="shzy-ad">${qt}<button data-shzvfind="${esc(r.id)}"${busy?' disabled':''}>${busy?'找影片中…（找到會自動存）':q&&!q.n?'🔍 再找一次（上次沒找到）':'🔍 幫我找 YouTube 影片'}</button><button data-shzvadd="${esc(r.id)}">＋ 貼影片連結</button></div>`:qt;
   if(!V.length)return `<div class="shzd-pg" data-pg="vd"><div class="shz-empty">▶<b>還沒有影片</b><span>${adm?'可以讓 AI 幫忙找介紹這家店的 YouTube 影片，或自己貼網址。':'主辦人加影片後會出現在這裡。'}</span>${tools}</div></div>`;
   const i=Math.min(SHZV[r.id]||0,V.length-1),v=V[i];
   const main=v.id?`<button class="shzy-cv" data-shzplay="${v.id}|${ytStart(v.u)}" style="background-image:url('https://i.ytimg.com/vi/${v.id}/hqdefault.jpg')" aria-label="播放"><span>▶</span></button>`
@@ -4966,8 +4978,8 @@ function shzPage(b,pg){const d=b.querySelector('.shzd');if(!d)return;const ix=SH
 function shzStopVid(b){const f=b.querySelector('.shzy-f iframe');if(f){const r=rsFind(b.dataset.shsel);if(r){const pg=b.querySelector('.shzd-pg[data-pg="vd"]');pg.outerHTML=shzVdHTML(r);shzPage(b,b.dataset.pg||'info');}}}
 function shzRepl(b,pg){const r=rsFind(b.dataset.shsel);if(!r)return;const o=b.querySelector(`.shzd-pg[data-pg="${pg}"]`);if(!o)return;const t=document.createElement('div');t.innerHTML=pg==='ph'?shzPhHTML(r):pg==='vd'?shzVdHTML(r):shzInfoHTML(r);o.replaceWith(t.firstElementChild);shzPage(b,b.dataset.pg||pg);
   const n=b.querySelector(`.shzd-tab [data-shzpg="${pg}"] em`);if(n)n.textContent=pg==='ph'?shopGalPhs(r).length:rsVids(r).length;}
-async function shzVSave(id,add,via){const r=rsFind(id);if(!r||!r.doc)return;const cur=rsVids(r);let n=0;for(const v of add){const u=String(v.url||v).trim(),yid=ytId(u);if(!/^https:\/\/[^\s"<>]+$/.test(u)||cur.some(x=>(yid&&x.id===yid)||x.u===u)||cur.length>=8)continue;cur.push({u:yid?'https://www.youtube.com/watch?v='+yid:u,t:String(v.title||'').slice(0,120),id:yid});n++;}
-  if(!n)return rsToast(`${r.n}：`+(add.length?'這些影片已經在清單裡了':'沒找到影片，可以自己貼網址'));
+async function shzVSave(id,add,via){const r=rsFind(id);if(!r||!r.doc)return;await rsVqSave(id,(add||[]).length,via);const cur=rsVids(r);let n=0;for(const v of add){const u=String(v.url||v).trim(),yid=ytId(u);if(!/^https:\/\/[^\s"<>]+$/.test(u)||cur.some(x=>(yid&&x.id===yid)||x.u===u)||cur.length>=8)continue;cur.push({u:yid?'https://www.youtube.com/watch?v='+yid:u,t:String(v.title||'').slice(0,120),id:yid});n++;}
+  if(!n){const b0=document.querySelector(`#resto .shz-b.op[data-shsel="${CSS.escape(id)}"]`);if(b0)shzRepl(b0,'vd');return rsToast(`${r.n}：`+(add.length?'這些影片已經在清單裡了':'沒找到影片，已經記下來，下次會提醒你找過了'));}
   const vs=cur.map(rsVStr),S=x=>({stringValue:x});
   try{await rsDocReq(r.doc,'PATCH',{video:S(cur[0].u),videos:{arrayValue:{values:vs.map(S)}}},['video','videos'],'currentDocument.exists=true');
     rsLocal(L=>L.map(x=>x.id===r.id?{...x,v:cur[0].u,vs}:x));rsToast(`${r.n}：加了 ${n} 支影片${via&&via!=='youtube'?'（AI 網路搜尋找到的）':''}`);
@@ -4986,8 +4998,8 @@ function shzClick(t){const b=t.closest('.shz-b');if(!b)return false;let el;
   if(el=t.closest('[data-shzv]')){shzStopVid(b);SHZV[b.dataset.shsel]=+el.dataset.shzv;shzRepl(b,'vd');return true;}
   if(el=t.closest('[data-shzplay]')){const [v,st]=el.dataset.shzplay.split('|');const f=document.createElement('iframe');f.src=`https://www.youtube.com/embed/${v}?autoplay=1&playsinline=1&rel=0${+st?'&start='+st:''}`;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title='推薦影片';el.replaceWith(f);return true;}
   if(el=t.closest('[data-shzvadd]')){const u=prompt('貼上影片網址（YouTube 或其他 https:// 連結）');if(u&&u.trim()){if(!/^https:\/\//.test(u.trim()))rsToast('要貼 https:// 開頭的網址');else shzVSave(el.dataset.shzvadd,[u.trim()]);}return true;}
-  if(el=t.closest('[data-shzvfind]')){const r=rsFind(el.dataset.shzvfind);if(!r)return true;if(!RSP.ai){rsToast('主辦人還沒設定自動查資料的網址');return true;}const R=shopRG(shopReg(r));el.disabled=true;el.textContent='找影片中…（約 10–30 秒）';
-    rsAiReq({q:r.n,area:R?R.n:'',only:'videos'}).then(j=>shzVSave(r.id,j.videos||[],j.via),e=>rsToast('找影片失敗：'+(e.m||e.message||e))).finally(()=>{el.disabled=false;el.textContent='🔍 幫我找 YouTube 影片';});return true;}
+  if(el=t.closest('[data-shzvfind]')){const r=rsFind(el.dataset.shzvfind);if(!r)return true;if(!RSP.ai){rsToast('主辦人還沒設定自動查資料的網址');return true;}if(VFIND.has(r.id)){rsToast('這家正在找，等一下就好');return true;}if(!rsVqOk(r))return true;const R=shopRG(shopReg(r));VFIND.add(r.id);shzRepl(b,'vd');
+    rsAiReq({q:r.n,area:R?R.n:'',only:'videos'}).then(j=>{VFIND.delete(r.id);return shzVSave(r.id,j.videos||[],j.via);},e=>{VFIND.delete(r.id);rsToast('找影片失敗：'+(e.m||e.message||e));const b2=document.querySelector(`#resto .shz-b.op[data-shsel="${CSS.escape(r.id)}"]`);if(b2)shzRepl(b2,'vd');});return true;}
   if(el=t.closest('[data-shzfull]')){shopSheet(el.dataset.shzfull);return true;}
   if(el=t.closest('[data-shzed]')){rsEdit(el.dataset.shzed);return true;}
   if(b.classList.contains('op')){if(t.closest('[data-ph]')||t.closest('a'))return 'pass';return true;}
@@ -5068,7 +5080,7 @@ function shdFields(k){const D=SHD[k],S=D.j.shop,P=shdParts(k),Sv=x=>({stringValu
   const url=/^https:\/\//.test(S.google_maps_url||'')?S.google_maps_url:D.url;
   const F={name:Sv(S.name),cuisine:Sv(S.cuisine),hours:Sv(S.hours),closed:{arrayValue:{values:cl.map(i=>({integerValue:String(i)}))}},cirr:{booleanValue:!!S.closed_irregular},
     rsvk:Sv(rk),rsv:Sv(rk&&/^(不能訂|不用訂|要訂位|不接受訂位)$/.test(String(rv).trim())?'':rv),meals:{arrayValue:{values:ms.map(Sv)}},sreg:Sv(P.sr||shopRegLL(ll)||''),
-    price:Sv(S.price),video:Sv(((S.videos||[]).find(v=>/^https:\/\//.test(v.url||''))||{}).url||''),videos:{arrayValue:{values:(S.videos||[]).filter(v=>/^https:\/\/[^\s"<>]+$/.test(v.url||'')).slice(0,8).map(v=>Sv(rsVStr({u:v.url,t:v.title||''})))}},url:Sv(/^https:\/\/[^\s"<>]+$/.test(url)?url:''),note:Sv(S.intro),day:Sv(P.d?rsIso(P.d):''),meal:Sv(P.m||'晚餐'),time:Sv(''),
+    vsearch:Sv(Array.isArray(S.videos)?new Date().toISOString()+'|'+S.videos.length+'|':''),price:Sv(S.price),video:Sv(((S.videos||[]).find(v=>/^https:\/\//.test(v.url||''))||{}).url||''),videos:{arrayValue:{values:(S.videos||[]).filter(v=>/^https:\/\/[^\s"<>]+$/.test(v.url||'')).slice(0,8).map(v=>Sv(rsVStr({u:v.url,t:v.title||''})))}},url:Sv(/^https:\/\/[^\s"<>]+$/.test(url)?url:''),note:Sv(S.intro),day:Sv(P.d?rsIso(P.d):''),meal:Sv(P.m||'晚餐'),time:Sv(''),
     grating:num(S.google_rating,5,1),tabelog:num(S.tabelog,5,2),photos:{arrayValue:{values:(S.photos||[]).map(Sv)}}};
   for(const [k2,x] of ses)Object.assign(F,{['hours'+k2]:Sv(sp?x.hours:''),['lo'+k2]:Sv(sp?x.last_order:''),['price'+k2]:Sv(sp?x.price:''),['menu'+k2]:Sv(sp?x.menu:''),['rsv'+k2]:Sv(x.reservation)});
   return {F,ll};}
