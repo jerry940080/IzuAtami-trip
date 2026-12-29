@@ -933,6 +933,19 @@ html.app .rse .rsd-box{height:auto;max-height:92%;border-radius:22px 22px 0 0;an
 .wk-tip{position:absolute;z-index:6;background:#2b2118;color:#fff;border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.5;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.25);max-width:280px}
 .wk-tip b{color:#f3d3b2}.wk-tip>b:first-child{display:block;color:#fff;font-size:14px}.wk-tip small{opacity:.75}
 .wk-tip:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#2b2118}
+/* 變更（二百零五）：店家列壓扁，照片只當小縮圖 */
+.wk-g{gap:8px}.wc{border-radius:12px}
+.wc-ph{flex:0 0 92px;min-height:0;align-self:stretch}
+.wc-ph span{font-size:12px}
+.wc-n{width:20px;height:20px;font-size:11px;right:5px;top:5px;border-width:1.5px}
+.wc-tg{left:5px;top:auto;bottom:5px;font-size:10.5px;padding:1px 6px;border-radius:6px}
+.wc-b{padding:7px 12px 8px}
+.wc-h{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}.wc-t{font-size:15.5px}.wc-f{margin:0;font-size:11.5px;padding:2px 7px}
+.wc-4{gap:5px;margin-top:6px}.wc-c{padding:3px 8px;border-radius:8px}.wc-c small{font-size:10.5px}.wc-c b{font-size:14px}
+.wc-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;margin-top:5px}
+.wc-s{margin:0;font-size:11px;flex:1;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wc-s span{margin-right:10px}.wc-a{margin:0;padding:0;gap:5px;flex-wrap:nowrap}
+#resto .wc-a button{padding:3px 10px;font-size:12px}
+.wk-g.no .wc-ph{flex-basis:64px}.wk-g.no .wc-ft .wc-s{display:none}.wk-g.no .wc-ft{margin-top:3px}
 .rbm-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;background:#fffaf2;border-radius:14px;padding:11px 16px;margin:4px 0 12px;box-shadow:0 1px 3px rgba(60,40,20,.12)}
 .rbm-bar>b{font-size:15px}.rbm-bar>small{color:#7a6a58;font-size:13px}.rbm-bar .sp{flex:1}.rbm-left{font-size:13px;color:#7a6a58}.rbm-left b{color:#c94a3a}.rbm-left.ok{color:#3d5a22}
 #resto .rbm-bar button{border:1.5px solid #e2d4bf;background:#fff;border-radius:999px;padding:5px 14px;font:inherit;font-size:13px;cursor:pointer}#resto .rbm-bar.on button{background:#2b2118;color:#fff;border-color:#2b2118}
@@ -4929,10 +4942,10 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
   const cells=[['類型',esc(r.c)||'<i>還沒填</i>','ty'],['每人',esc(prs)||'<i>還沒填</i>','pr'],['評分',rate||'<i>還沒有</i>','rt'],['交通',x.ll?'<i>計算中…</i>':'<i>沒有位置</i>','tr']];
   return `<div class="wc f-${f[0]}${x.st?' s-'+x.st:''}"${x.num?` data-wcn="${x.num}"`:''} data-wcid="${id}"${x.ll?` data-ll="${x.ll.join(',')}"`:''}>
    <div class="wc-ph" ${info}>${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${esc((r.n||'').slice(0,4))}</span>`}${tag}${x.num?`<i class="wc-n" style="background:${x.st==='fix'?RS_FITC.fix:RS_FITC[f[0]]}">${x.num}</i>`:''}</div>
-   <div class="wc-b"><b class="wc-t">${esc(r.n)}</b><span class="wc-f">${{ok:'✓ ',warn:'△ ',no:'✕ ',unk:'？ '}[f[0]]}${esc(f[1])}</span>
+   <div class="wc-b"><div class="wc-h"><b class="wc-t">${esc(r.n)}</b><span class="wc-f">${{ok:'✓ ',warn:'△ ',no:'✕ ',unk:'？ '}[f[0]]}${esc(f[1])}</span></div>
    <div class="wc-4">${cells.map(c=>`<div class="wc-c ${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
-   <p class="wc-s"><span class="wc-nr">${x.ll?'':'在地圖上沒有位置，算不出交通'}</span>${rsub?`<span>${rsub}</span>`:''}${shopClTxt(r)?`<span>📅 ${shopClTxt(r)}</span>`:''}</p>
-   <div class="wc-a">${bt}</div></div></div>`;}
+   <div class="wc-ft"><p class="wc-s"><span class="wc-nr">${x.ll?'':'在地圖上沒有位置，算不出交通'}</span>${rsub?`<span>${rsub}</span>`:''}${shopClTxt(r)?`<span>📅 ${shopClTxt(r)}</span>`:''}</p>
+   <div class="wc-a">${bt}</div></div></div></div>`;}
 function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in');
   const stt=IN.length?`<em class="wk-st ok">✓ 已定：${rsEsc(IN.map(r=>r.n).join('、'))}</em>`:C.length?`<em class="wk-st pend">？${C.length} 家候選，還沒定</em>`:`<em class="wk-st none">！還沒有候選</em>`;
   const need=RSP.own&&!A.length?(rsSlots(dn).find(x=>x.m===m)?`<button class="rs-need" data-rsneed="${dn}|${m}">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${dn}|${m}">這餐要排</button>`):'';
