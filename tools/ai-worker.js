@@ -361,9 +361,10 @@ async function ytClaude(env, name, area) {
 async function findVideos(env, name, area, fromClaude) {
   const api = await ytApi(env, name, area).catch(() => null);
   if (api && api.length) return { list: api, via: 'youtube' };
-  let raw = fromClaude || null;
-  if (!raw && env.ANTHROPIC_API_KEY) raw = await ytClaude(env, name, area).catch(() => []);
-  return { list: await ytCheck(raw || []), via: env.YOUTUBE_KEY ? 'claude（YouTube 搜尋沒找到）' : 'claude' };
+  let list = await ytCheck(fromClaude || []);
+  // 查店家資料時 Claude 的搜尋次數多半花在營業時間上，沒順便找到影片就另外專門找一次
+  if (!list.length && env.ANTHROPIC_API_KEY) list = await ytCheck(await ytClaude(env, name, area).catch(() => []));
+  return { list, via: env.YOUTUBE_KEY ? 'claude（YouTube 搜尋沒找到）' : 'claude' };
 }
 // Google 的事實蓋過 Claude 查到的同一欄
 const EMPTY_SESS = { hours: '', last_order: '', price: '', menu: '', reservation: '' };

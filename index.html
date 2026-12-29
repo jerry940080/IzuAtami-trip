@@ -1029,6 +1029,7 @@ svg>.tiles{opacity:.82}
 .shz-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:46px;color:#9d8c77;text-align:center}
 .shz-empty b{font-size:18px;color:#2b2118}.shz-empty span{font-size:13.5px;max-width:420px}.shz-empty .shzy-ad{flex-direction:row}
 .shz-mv{display:flex;gap:8px;margin-top:10px}
+.shd-vd{display:block;font-size:12px;color:#56633f;font-weight:700}.shd-vd.no{color:#9a8b7a;font-weight:400}
 .shzy-q,.rse-vq{font-size:12.5px;color:#56633f;margin:0 0 2px;font-weight:700}.shzy-q.no,.rse-vq.no{color:#b33a2c}.shz-empty .shzy-ad{flex-wrap:wrap;justify-content:center}.shz-empty .shzy-q{flex-basis:100%}
 #resto .shz-vb{border:0;background:#2b2118;color:#fff;border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
 #resto .shz-vb.v{background:#d23a2a}
@@ -4413,6 +4414,8 @@ const RSE={id:'',d:0,m:'',phs:[],vs:[],dirty:0,sid:0};var RSEQ=0;
 function rsVids(r){const o=[],seen=new Set();[].concat((r&&r.vs)||[],r&&r.v?[r.v]:[]).forEach(x=>{const i=String(x).indexOf('|'),u=(i>0?String(x).slice(0,i):String(x)).trim(),t=i>0?String(x).slice(i+1):'';if(!/^https:\/\/[^\s"<>]+$/.test(u))return;const id=ytId(u),k=id||u;if(seen.has(k))return;seen.add(k);o.push({u,t,id});});return o.slice(0,8);}
 /* 找影片紀錄（變更 213）：restos 的 vsearch＝'ISO 時間|找到幾支|來源'，每找一次就記；畫面上顯示「已經找過、沒找到」，再按要先確認，避免重複浪費查詢。VFIND＝正在找的店 id */
 var VFIND=new Set();
+// 自動查資料回來的影片狀態：舊版後端沒有 videos 欄位
+function rsVidTxt(S){if(!S||!Array.isArray(S.videos))return '影片：後端還是舊版沒有找（要重新貼 ai-worker.js）';const n=S.videos.length;return n?`▶ 找到 ${n} 支影片`:'影片：沒找到';}
 function rsVq(r){const x=String((r&&r.vq)||'').split('|');if(!x[0])return null;const d=new Date(x[0]);if(isNaN(d))return null;return {d,n:+x[1]||0,via:x[2]||''};}
 function rsVqTxt(q){if(!q)return '';const t=new Date(q.d.getTime()+(new Date().getTimezoneOffset()+480)*6e4),hm=`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`;return q.n?`上次找影片（${hm}）找到 ${q.n} 支`:`已經找過影片（${hm}），沒找到`;}
 async function rsVqSave(id,n,via){const r=rsFind(id);if(!r||!r.doc)return;const v=new Date().toISOString()+'|'+n+'|'+String(via||'').replace(/\|/g,'');
@@ -4542,7 +4545,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
     const pk=S.photo_kinds,phTxt=filled.includes('照片')?`照片 ${RSE.phs.length} 張`+(pk?'（'+[['food','料理'],['storefront','店面'],['interior','店內']].filter(x=>pk[x[0]]).map(x=>x[1]+' '+pk[x[0]]).join('、')+'）':''):'';
     RSE.dirty=1;const src=(S.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,5);
     box.className='gp aip'+(S.found?'':' w');
-    box.innerHTML=(S.found?`<b>✓ 查完了</b>，填了 ${filled.length} 欄${phTxt?'・'+e(phTxt):''}，黃色的是新填的`:'<b>⚠ 不確定有沒有找對店</b>，請自己核對')
+    box.innerHTML=(S.found?`<b>✓ 查完了</b>，填了 ${filled.length} 欄${phTxt?'・'+e(phTxt):''}・${e(rsVidTxt(S))}，黃色的是新填的`:'<b>⚠ 不確定有沒有找對店</b>，請自己核對')
       +'<details class="aid"><summary>看查詢細節</summary>'+(filled.length?'填了：'+e(filled.join('、')):'')+(j.google?'<br>📍 店名、地址、營業時間、公休、Google 評分來自 Google 地圖；Tabelog、最後點餐、介紹來自 Claude 網路搜尋':j.googleSkip?`<br>Google 地圖這次沒查（${e(j.googleSkip)}），全部是 Claude 網路搜尋，準確度差一些`:'')
       +(j.claudeErr?`<br>Claude 這次沒回應（${e(j.claudeErr)}），只有 Google 地圖的資料`:'')
       +((S.photo_by||[]).length&&filled.includes('照片')?`<br><small>照片：Google 地圖（${e(S.photo_by.slice(0,3).join('、'))}）</small>`:'')
@@ -4561,7 +4564,7 @@ async function rsBgDone(Q,j){const S=j.shop,nm=String(S.name||Q.q||'').trim()||'
   const ph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,6);S.photos=Q.wantPh?await Promise.all(ph.map(u=>rsShrink(u))):[];
   const D={st:'done',url:Q.url||'',t0:Date.now(),j,sr:Q.sr,d:Q.d,m:Q.m};
   if(Q.add){
-    if(!SHD.top){SHD.top=D;shdRedraw();rsToast(`查完了：${nm}・草稿在「店家名單」最上面，確認後按「加進名單」`);return;}
+    if(!SHD.top){SHD.top=D;shdRedraw();rsToast(`查完了：${nm}（${rsVidTxt(S)}）・草稿在「店家名單」最上面，確認後按「加進名單」`);return;}
     const k='bg'+Date.now();SHD[k]=D;try{const {F,ll}=shdFields(k);const own=await rsPostNew(F,ll);rsToast(own?`查完了，已加進名單：${nm}`:`查完了，已送出：${nm}，等主辦人收錄`);rsFetchFam();setTimeout(rsFetchFam,800);}catch(e){rsErr(e);}finally{delete SHD[k];}return;}
   const r=rsFind(Q.id);if(!r||!r.doc)return;const nm2=r.n||nm;const k='bg'+Date.now();SHD[k]=D;let F,ll;try{({F,ll}=shdFields(k));}finally{delete SHD[k];}
   const ss=k2=>(r.ss&&r.ss[k2])||{},emp=v=>v==null||v===''||(Array.isArray(v)&&!v.length),has=f=>{const v=f&&('stringValue' in f?String(f.stringValue).trim():'doubleValue' in f?f.doubleValue:'arrayValue' in f?(f.arrayValue.values||[]):'booleanValue' in f?f.booleanValue:null);return !emp(v)&&v!==false;};
@@ -5047,12 +5050,14 @@ function shdHTML(k){const D=SHD[k];if(!D)return '';const esc=t=>String(t==null?'
       <b class="shd-n">${esc(S.name||'（沒有店名）')}</b><small>${[esc(S.cuisine),esc(pr),typeof S.google_rating==='number'?'⭐ '+S.google_rating:''].filter(Boolean).join(' · ')||'&nbsp;'}</small>
       <small class="shd-hr">🕐 ${hr?esc(hr):'營業時間沒查到'}${cl?` <em class="sh-off">${esc(cl)}</em>`:''}</small>${k==='top'||k==='fam'?`<small class="shd-rg">→ 會放在：${reg?reg.n:'還沒分區'}${k==='fam'&&P.d?`・${rsDayLab(P.d).replace(/（.*/,'')} ${P.m}`:''}</small>`:''}
       ${S.found===false?'<small class="shd-w">⚠ 不確定有沒有找對店，按「確認細節」看一下</small>':''}
+      <small class="shd-vd${Array.isArray(S.videos)&&S.videos.length?'':' no'}">${esc(rsVidTxt(S))}</small>
       ${nearBox(typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null,S.name)}
       <div class="shd-acts"><button class="p" data-shdok="${ka}">✓ ${RSP.own?'加進名單':'送出推薦'}</button><button data-shded="${ka}">✎ 確認細節</button><button data-shdx="${ka}" aria-label="不要這家">✕</button></div></div>`;
     return `<div class="sh-card shd-draft" data-shdk="${ka}"><span class="shd-tag">新的・還沒存</span>${ph?`<div class="sh-cph" style="background-image:url('${ph}')"></div>`:'<div class="sh-cph none"><i>🍽</i>沒有照片</div>'}
       <div class="sh-cb"><div class="sh-cn"><b>${esc(S.name||'（沒有店名）')}</b></div><small>${[esc(S.cuisine),esc(pr)].filter(Boolean).join('・')||'&nbsp;'}</small>
       <small class="sh-hr">🕐 ${hr?esc(hr):'營業時間沒查到'}${cl?` <em class="sh-off">${esc(cl)}</em>`:''}</small>${k==='top'?`<small class="shd-rg">→ 會放在：${reg?reg.n:'還沒分區'}</small>`:''}
       ${S.found===false?'<small class="shd-w">⚠ 不確定有沒有找對店，按「確認細節」看一下</small>':''}
+      <small class="shd-vd${Array.isArray(S.videos)&&S.videos.length?'':' no'}">${esc(rsVidTxt(S))}</small>
       ${nearBox(typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null,S.name)}
       <div class="shd-acts"><button class="p" data-shdok="${ka}">✓ ${RSP.own?'加進名單':'送出推薦'}</button><button data-shded="${ka}">✎ 確認細節</button><button data-shdx="${ka}" aria-label="不要這家">✕</button></div></div></div>`;}
   const ai=RSP.ai?`<button class="shd-go" data-shdgo="${ka}">🔍 自動查資料</button>`:`<small class="shd-w">${RSP.st!=='ok'?'登入記帳後才能自動查資料':'主辦人還沒設定自動查資料'}</small>`;

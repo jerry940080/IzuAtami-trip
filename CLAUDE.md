@@ -2550,6 +2550,14 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **`VFIND`**＝正在找的店 id：找的途中按鈕變「找影片中…（找到會自動存）」並停用，重畫後也一樣；同一家再按會提示「這家正在找」。
 - 驗證 scratchpad `shz/nf.js`（假 Worker 回空：找的途中按鈕停用、回來後顯示沒找到並 PATCH vsearch、再按跳確認且取消不送出、編輯面板也顯示）、`v.js`、`bg.js`、`d.js`、`check.js`。
 
+### 2026-12-29 變更（二百一十四）：新增店家時一定會找影片，並顯示找影片的結果
+使用者：新增店家不會自動找影片。程式其實有接（變更（二百一十一）），但兩個原因看起來像沒找：
+1. Worker 查店家資料時請 Claude「順便找影片」，3 次網路搜尋多半花在營業時間上，常常沒找到就回空陣列，而且沒有再另外找。改成 `findVideos`：順便找的結果經 oEmbed 驗證後是空的，就再呼叫一次 `ytClaude` 專門找影片（多一次 Claude 呼叫）。
+2. 畫面上完全沒說影片找了沒有。新增 `rsVidTxt(S)`：草稿卡（手機、電腦）多一行「▶ 找到 N 支影片／影片：沒找到」，編輯面板查完的那一行、背景查完的提示也帶這句；
+   如果回應裡根本沒有 `videos` 欄位＝Cloudflare 上還是舊版 Worker，會寫「影片：後端還是舊版沒有找（要重新貼 ai-worker.js）」。
+- **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare（這次又改了）。
+- 驗證 scratchpad `wk2/t.mjs`（假 Claude 第一次回空影片 → 第二次專門找、假網址被 oEmbed 擋掉、只回 1 支）、`shz/dv.js`（草稿卡三種狀態）、`shz/v.js`、`check.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
