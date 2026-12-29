@@ -2567,6 +2567,14 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **使用者要做**：再貼一次 `tools/ai-worker.js` 到 Cloudflare；之前標「沒找到」的店按「再找一次」。
 - 驗證 scratchpad `wk2/y.mjs`（搜尋字變成「… 静岡」、泛用的「静岡グルメ」影片被濾掉、標題寫 ABE’s 的留下）、`wk2/t.mjs`。
 
+### 2026-12-29 變更（二百一十六）：店家名單以外點店家，一律開同一種店家詳細卡
+使用者：點店家看到的畫面因店而異（有景點卡的店開景點卡、沒有的開餐廳小視窗）。改成每個頁面不分店家都開同一種：電腦＝店家詳細卡「簡介 2」（`shopSheet`）、手機＝C「地圖 App 式」。
+- `rsOpen(r)`（在 `rsFind` 前）：取 `rsBase(r)`（展開的多時段列回到店本身）→ `shopSheet`；找不到才退回 `rsDetail`。一週表卡片「看介紹」、全程大地圖號碼、依日期名單／手機票券、家人推薦（電腦、手機、已收錄列表）原本的 `data-full`／`data-rsx` 判斷全部改成 `data-rsx="o:id"`，`[data-rsx]` 處理改呼叫 `rsOpen`。`rsDetail` 小視窗程式留著，只剩退路。
+- 有景點卡的店：電腦詳細卡本來就有「看介紹 ›」；手機詳細卡的快捷鈕多一顆「📖 介紹」。
+- 順手修：從店家詳細卡打開景點卡時，景點卡被壓在詳細卡下面（`.rsd` z-index 110 > `.modal` 100）。`openCard` 在詳細卡或小視窗開著時給 `.modal` 加 `.over`（z-index 125）；`closeModal` 記 `modal._closedAt`，Esc 第一下只關景點卡、第二下才關詳細卡。
+- 店家名單（電腦照片帶、手機格子）照舊用自己的版面。
+- 驗證：scratchpad `uni/s.js`（電腦 4 個入口、手機 3 個入口都開 shopSheet、無錯誤）、`uni/z.js`（介紹蓋在最上層、Esc 兩段）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
