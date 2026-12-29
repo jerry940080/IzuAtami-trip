@@ -2591,6 +2591,18 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare；想改數字就在 Variables 加 `MONTHLY_USER`／`MONTHLY_ALL`（Text），舊的 `DAILY_USER`／`DAILY_ALL` 可以刪掉。
 - 驗證：scratchpad `wk2/q.mjs`（每人 3／全部 5 的上限：第 4 次被擋、換人後全部上限擋下、KV key 是月份）。
 
+### 2026-12-29 變更（二百一十九）：新增店家防重複
+使用者問同一家不小心再新增會怎樣（原本會照樣查一次、名單多一筆），要求加防呆；並提醒 Google 地圖「分享」給的都是短網址。
+- **比對**（`rsDupFind(o,self)`，在 `rsPostNew` 前）：名單（`shopList()`）＋待收錄／已婉拒的推薦（`RSFP.list`），符合任一項就算重複：
+  同一個 Google 地圖連結（`rsUrlKey`：網址裡的地點代碼 `0x…:0x…`、`cid`／`place_id`、`/maps/place/店名`，短網址比網址路徑）、店名去空白符號後相同（`rsDNorm`，NFKC）、座標 50 m 內（`rsDistM`）。編輯既有的店會排除自己。
+  **`rsNorm` 這個名字原本就有人用（`rsFam` 比對 RESTO 用），新的叫 `rsDNorm`**。
+- **查之前**（`rsAi` 編輯／新增面板、`shdGo` 店家名單與家人推薦的原地新增）：先 `rsDupPre`——短網址交給 Worker 展開（`GET <aiurl>?resolve=短網址`，Worker 只追轉址、讀店名與座標，**不呼叫付費 API、不算次數**，只接受 `maps.app.goo.gl`／`goo.gl`／`g.co`），
+  再用店名＋座標＋展開後的網址比對；按鈕暫時顯示「檢查有沒有重複…」。重複就跳 `rsDupAsk`（`#rsDup`，z-index 145）：列出最多 3 家（縮圖、地區・排程或「待收錄的推薦」、符合原因）、「打開這家」（`rsDupOpen` 開店家詳細卡，暫時 z-index 125 蓋在面板上）、「還是要查」、「取消」。
+  舊版 Worker 不認得 `resolve`，GET 只回狀態訊息，網站就當沒展開（只能比對完全相同的短網址），**不會因此多查一次**。
+- **加進名單之前**（`rsPostNew(F,ll,skip)`）：用查到的店名、座標、連結再比一次（短網址查完才知道店名的情況），重複就問「還要再加一筆嗎？」；查之前已經按過「還是要查」的那幾家（`dupOk`，存在 `RSE`／`SHD[k]`／背景查詢的 `Q`）不再問。取消或打開這家時丟 `{dup}`，`rsErr` 不顯示錯誤。
+- Worker（`tools/ai-worker.js`）：`gParseUrl` 多回傳展開後的 `url`；GET 狀態多 `resolve:true`。**使用者要重新貼 `tools/ai-worker.js` 到 Cloudflare**，短網址才能在查之前比對。
+- 驗證：scratchpad `wk2/r.mjs`（Worker 展開短網址、拒絕非 Google 網址、狀態有 resolve）、`dup/t.js`（電腦＋手機各 10 項：短網址查之前就跳出且還沒送查詢、取消、還是要查後加進名單不再問、新店不問、查完才發現同名在加之前問、打開這家開詳細卡且沒送出、編輯面板查之前問、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

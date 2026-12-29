@@ -115,7 +115,7 @@ async function gParseUrl(url) {
   if (!c) { try { const q = new URL(u).searchParams.get('q') || ''; c = q.match(/^(-?\d+\.\d+),\s*(-?\d+\.\d+)$/); if (!c && q && !name) name = q; } catch (e) { } }
   if (c) { lat = +c[1]; lng = +c[2]; }
   if (/^-?\d+\.\d+,\s*-?\d+\.\d+$/.test(name)) name = '';
-  return { name, lat, lng };
+  return { name, lat, lng, url: u };
 }
 
 const hm = o => String(o.hour || 0).padStart(2, '0') + ':' + String(o.minute || 0).padStart(2, '0');
@@ -442,7 +442,16 @@ export default {
     const allow = (env.ALLOW_ORIGIN || 'https://jerry940080.github.io').split(',').map(s => s.trim());
     const cors = allow.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
-    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ, youtube: !!env.YOUTUBE_KEY }, 200, cors);
+    // 只展開 Google 地圖短網址、讀出店名與座標（新增店家前先檢查名單上有沒有重複用）：不呼叫任何付費 API、不算查詢次數
+    if (req.method === 'GET' && cors['Access-Control-Allow-Origin']) {
+      const ru = new URL(req.url).searchParams.get('resolve') || '';
+      if (ru) {
+        if (!/^https:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\//.test(ru)) return json({ error: '只接受 Google 地圖短網址' }, 400, cors);
+        const p = await gParseUrl(ru.slice(0, 600)).catch(() => ({}));
+        return json({ ok: true, resolved: true, name: p.name || '', lat: p.lat, lng: p.lng, url: /^https:\/\/[^\s"<>]+$/.test(p.url || '') ? p.url : '' }, 200, cors);
+      }
+    }
+    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ, youtube: !!env.YOUTUBE_KEY, resolve: true }, 200, cors);
     if (!cors['Access-Control-Allow-Origin']) return json({ error: '不允許的來源' }, 403);
     if (!env.ANTHROPIC_API_KEY && !env.GOOGLE_PLACES_KEY) return json({ error: '後端還沒設定金鑰' }, 500, cors);
     try {
