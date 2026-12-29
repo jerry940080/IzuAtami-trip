@@ -4332,7 +4332,7 @@ const rsVal=v=>!v?null:'booleanValue' in v?v.booleanValue:'stringValue' in v?v.s
 function rsMapDoc(D){const val=rsVal,t0=new Date('2027-02-10T12:00:00');const f=D.fields||{},g=k=>val(f[k]);const day=g('day'),ll=g('ll');
       const d=day?Math.round((new Date(day+'T12:00:00')-t0)/864e5)+1:0,okll=Array.isArray(ll)&&ll.length===2?ll:null;
       const doc=D.name.split('/').pop(),seed=g('seed')===true,cd=g('card');
-      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',vq:g('vsearch')||'',vs:[].concat(g('videos')||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,8),gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,6),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':rsMemName(g('by')),g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
+      return {id:seed?doc:'f'+doc,doc,seed:seed?1:0,n:g('name')||'',d:d>=1&&d<=DAYS.length?d:0,m:g('meal')==='點心'?'點心':RS_MEALS.includes(g('meal'))?g('meal'):'晚餐',reg:RS_REGS.includes(g('reg'))?g('reg'):rsRegOf(okll),card:cd&&CARDS[cd]?cd:'',q:g('q')||'',c:g('cuisine')||'',p:g('price')||'',v:g('video')||'',vq:g('vsearch')||'',vs:[].concat(g('videos')||[]).filter(u=>typeof u==='string'&&/^https:\/\//.test(u)).slice(0,8),gr:g('grating'),tb:g('tabelog'),phs:[].concat(g('photos')||[],g('photo')||[]).filter(u=>typeof u==='string'&&(/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u)||/^\/IzuAtami-trip\/img\/[\w.-]+\.(webp|jpe?g)$/.test(u))).slice(0,10),note:g('note')||'',tm:/^([01]\d|2[0-3]):[0-5]\d$/.test(g('time')||'')?g('time'):'',by:seed?'':rsMemName(g('by')),g:g('url')||'',ll:okll,st:g('fix')===true?'in':'c',status:g('status')||'',byId:g('by')||'',fam:seed?0:1,at:g('at')||0,hr:g('hours')||'',cl:[].concat(g('closed')||[]).map(Number).filter(x=>Number.isInteger(x)&&x>=0&&x<=6),ci:g('cirr')===true,rv:g('rsv')||'',rk:['need','no','cant'].includes(g('rsvk'))?g('rsvk'):'',ms:[].concat(g('meals')||[]).filter(x=>RS_MEALS.includes(x)),sr:SHOP_RG.some(x=>x.k===g('sreg'))?g('sreg'):'',ord:typeof g('ord')==='number'?g('ord'):null,ss:Object.fromEntries(['L','D'].map(k=>[k,{hr:g('hours'+k)||'',lo:g('lo'+k)||'',p:g('price'+k)||'',mn:g('menu'+k)||'',rv:g('rsv'+k)||''}])),xs:[].concat(g('xslots')||[]).map(x=>{const [dd,mm,fx]=String(x).split('|'),n=dd?Math.round((new Date(dd+'T12:00:00')-t0)/864e5)+1:0;return n>=1&&n<=DAYS.length&&RS_MEALS.includes(mm)?{d:n,m:mm,fix:fx==='1'}:null;}).filter(Boolean)};}
 function rsFetchFam(){
   if(!window.fetch||navigator.onLine===false)return;
   fetch(TT.q,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'restos'}],where:{fieldFilter:{field:{fieldPath:'status'},op:'EQUAL',value:{stringValue:'in'}}}}})})
@@ -4386,7 +4386,7 @@ async function rsPriLoad(){if(RSP.st==='loading')return;RSP.st='loading';
     if(RSP.own){rsScrub(tok);rsUnslot(tok);}}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';if(Object.keys(RSP.mem).length){RSP.mem={};lsSet('izu-mem',{});rsFetchFam();}}
   RSP.t=Date.now();rsRefresh();}
 function rsAiUrl(a){a=String(a||'').trim().replace(/^["'\s]+|["'\s]+$/g,'');if(a&&!/^https?:\/\//i.test(a))a='https://'+a;return /^https:\/\/[^\s"<>]+$/.test(a)?a:'';}
-function rsAiBox(s1){if(RSP.ai)return `<div class="aib${s1?' big':''}"><button type="button" data-rseai>🔍 自動查資料</button><small>${s1?'從 Google 地圖抓營業時間、公休、評分、6 張照片（招牌菜當封面），再上網補 Tabelog、招牌菜、價位，約 20–60 秒':'從 Google 地圖和網路補資料，只會填空白的欄位'}</small></div><div class="gp aip" id="rseAi" hidden></div>`;
+function rsAiBox(s1){if(RSP.ai)return `<div class="aib${s1?' big':''}"><button type="button" data-rseai>🔍 自動查資料</button><small>${s1?'從 Google 地圖抓營業時間、公休、評分、最多 10 張照片（招牌菜當封面），再上網補 Tabelog、招牌菜、價位，約 20–60 秒':'從 Google 地圖和網路補資料，只會填空白的欄位'}</small></div><div class="gp aip" id="rseAi" hidden></div>`;
   const why=RSP.st==='loading'?'讀取登入狀態中…':RSP.st!=='ok'?'登入記帳後才能用「🔍 自動查資料」':RSP.aiRaw?'「aiurl」的網址格式不對（要是 https:// 開頭的 Worker 網址）':'主辦人還沒在 Firebase 的行程文件填「aiurl」（Worker 網址），所以還不能自動查資料';
   return `<div class="aib off"><small>🔍 ${why}</small></div>`;}
 async function rsPriSet(dn,m,id){const k=rsKey(dn,m),was=RSP.map[k],nv=was===id?'':id;
@@ -4572,7 +4572,7 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
       <div class="ee"><div class="r2">${inp('N','店名',r.n)}${inp('C','料理',r.c,'例：海鮮丼・金目鯛')}</div>
         <div class="f"><label>地區</label><div class="ch" data-g="sr">${SHOP_RG.map(x=>`<button data-v="${x.k}" class="${r.sr===x.k?'on':''}">${x.n}</button>`).join('')}<button data-v="" class="${r.sr?'':'on'}">自動（看位置）</button></div><small class="rse-h" id="rseSrH"></small></div>
         <div id="rseGslot">${add?'':gw}</div></div></div>
-    <div class="f ephw"><div class="phs phrow" id="rsePh"></div><small class="rse-h">點照片＝設為封面（第一張）・✕ 拿掉・最多 6 張</small></div>
+    <div class="f ephw"><div class="phs phrow" id="rsePh"></div><small class="rse-h">點照片＝設為封面（第一張）・✕ 拿掉・最多 10 張</small></div>
     ${sec('hrs','🕐','營業',hrEd)}
     ${sec('rsv','📞','訂位',`<div class="ch" data-g="rk">${[['need','要訂位'],['no','不用訂'],['cant','不能訂（排隊）']].map(([k,t])=>`<button data-v="${k}" class="${r.rk===k?'on':''}">${t}</button>`).join('')}</div>
       <input id="rseRv" value="${esc(r.rv)}" placeholder="怎麼訂：電話 0557-xx-xxxx、Tabelog、官網…" style="margin-top:8px">`)}
@@ -4664,7 +4664,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
   const e=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(!pre&&!q&&!url)return rsToast('先填店名或貼 Google 地圖連結');
   if(!pre){const g=rsGParse(url);b.disabled=true;const bt0=b.textContent;b.textContent='檢查有沒有重複…';const D=await rsDupPre(url,q||g.name,RSE.ll||g.ll,RSE.id);b.disabled=false;b.textContent=bt0;if(D.length){const v=await rsDupAsk(D,'q');if(v==='open'&&RSE.add)rsEdClose(1);if(v!=='go')return;RSE.dupOk=new Set(D.map(x=>x.r.id));}}
-  const wantPh=!!pre||!RSE.phs.length||confirm(`這家已經有 ${RSE.phs.length} 張照片。要順便從 Google 地圖重抓照片（料理 4、店面 1、店內 1）取代嗎？\n按「取消」＝照片不動，只查其他資料。`);
+  const wantPh=!!pre||!RSE.phs.length||confirm(`這家已經有 ${RSE.phs.length} 張照片。要順便從 Google 地圖重抓照片（最多 10 張：料理 6、店面 2、店內 2）取代嗎？\n按「取消」＝照片不動，只查其他資料。`);
   const R=shopRG(RSE.sr||shopRegLL(RSE.ll)),ar=RSE.d?rsArea(RSE.d,RSE.m):null,area=R?R.n:ar?ar[1]:'';
   b.disabled=true;const bt=b.textContent;b.textContent='查詢中…';box.hidden=false;box.className='gp aip';const t0=Date.now();
   const tick=()=>{if(box.isConnected&&b.disabled)box.innerHTML=`<div class="aipg"><b>查詢中・${Math.round((Date.now()-t0)/1000)} 秒</b><ol><li>Google 地圖：營業時間、公休、評分、照片</li><li>上網補 Tabelog、最後點餐、招牌菜、價位</li><li>挑照片（招牌菜當封面）</li></ol><small>大約 20–60 秒・可以先填別的欄位；也可以直接關掉，會在背景查完自動存</small></div>`;};tick();const tmr=setInterval(tick,1000);
@@ -4690,7 +4690,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
     if(!RSE.ll&&typeof S.lat==='number'&&typeof S.lng==='number'&&Math.abs(S.lat-36)<10&&Math.abs(S.lng-138)<10){RSE.ll=[+S.lat.toFixed(5),+S.lng.toFixed(5)];filled.push('位置');rsEdSr();}
     if(S.google_maps_url&&/^https:\/\//.test(S.google_maps_url))put('G',S.google_maps_url,'Google 地圖連結');
     const gph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000);
-    if(gph.length&&wantPh){RSE.phs=await Promise.all(gph.slice(0,6).map(u=>rsShrink(u)));rsEdPh();filled.push('照片');}
+    if(gph.length&&wantPh){RSE.phs=await Promise.all(gph.slice(0,PH_MAX).map(u=>rsShrink(u)));rsEdPh();filled.push('照片');}
     {const gv=(S.videos||[]);if(gv.length){const nv=rsVAdd(gv);if(nv){rsEdVs();filled.push(nv+' 支影片');}}if(!RSE.add&&RSE.id&&Array.isArray(S.videos))rsVqSave(RSE.id,gv.length,S.videos_via).then(()=>rsEdVq(el));}
     const pk=S.photo_kinds,phTxt=filled.includes('照片')?`照片 ${RSE.phs.length} 張`+(pk?'（'+[['food','料理'],['storefront','店面'],['interior','店內']].filter(x=>pk[x[0]]).map(x=>x[1]+' '+pk[x[0]]).join('、')+'）':''):'';
     RSE.dirty=1;const src=(S.sources||[]).filter(u=>/^https:\/\//.test(u)).slice(0,5);
@@ -4711,7 +4711,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
    已經在名單上的店→只把原本空白的欄位（含座標）寫進去。都不碰面板的 DOM（面板可能已經關掉或拿去編輯別家） */
 var RSQ=null;
 async function rsBgDone(Q,j){const S=j.shop,nm=String(S.name||Q.q||'').trim()||'這家店';
-  const ph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,6);S.photos=Q.wantPh?await Promise.all(ph.map(u=>rsShrink(u))):[];
+  const ph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,PH_MAX);S.photos=Q.wantPh?await Promise.all(ph.map(u=>rsShrink(u))):[];
   const D={st:'done',url:Q.url||'',t0:Date.now(),j,sr:Q.sr,d:Q.d,m:Q.m,dupOk:Q.dupOk};
   if(Q.add){
     if(!SHD.top){SHD.top=D;shdRedraw();rsToast(`查完了：${nm}（${rsVidTxt(S)}）・草稿在「店家名單」最上面，確認後按「加進名單」`);return;}
@@ -4727,11 +4727,13 @@ async function rsBgDone(Q,j){const S=j.shop,nm=String(S.name||Q.q||'').trim()||'
   if(!r.ll&&ll){P2.ll={arrayValue:{values:ll.map(z=>({doubleValue:z}))}};got.unshift('位置');}
   if(!Object.keys(P2).length)return rsToast(`查完了：${nm2}，沒有空白欄位要補`);
   try{await rsDocReq(r.doc,'PATCH',P2,Object.keys(P2),'currentDocument.exists=true');rsToast(`查完了，已存好：${nm2}（補了 ${got.join('、')}）`);if(ll&&!r.ll)rsLocal(L=>L.map(x=>x.id===r.id?{...x,ll}:x));setTimeout(rsFetchFam,600);}catch(e){rsErr(e);}}
-// Google 照片重新壓成 WebP（長邊 640 以內、每張約 100 KB 以內），6 張加起來才不會超過 Firestore 一份文件 1 MB 的上限
+// Google 照片重新壓成 WebP（長邊 640 以內、每張約 85,000 字元以內），10 張加起來才不會超過 Firestore 一份文件 1 MB 的上限
 async function rsShrink(u){try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
   const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
   let q=.8,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
-  while(d.length>100*1024*4/3&&q>.35){q-=.1;d=cv.toDataURL(ty,q);}return d.length<u.length?d:u;}catch(e){return u;}}
+  while(d.length>PH_CAP&&q>.35){q-=.1;d=cv.toDataURL(ty,q);}if(d.length>PH_CAP){const k2=.75;const c2=document.createElement('canvas');c2.width=Math.round(cv.width*k2);c2.height=Math.round(cv.height*k2);c2.getContext('2d').drawImage(cv,0,0,c2.width,c2.height);q=.6;d=c2.toDataURL(ty,q);while(d.length>PH_CAP&&q>.35){q-=.1;d=c2.toDataURL(ty,q);}}return d.length<u.length?d:u;}catch(e){return u;}}
+const PH_MAX=10,PH_CAP=85000; // 變更（二百二十八）：每家最多 10 張，每張壓到約 85,000 字元（10 張約 850 KB，不超過 Firestore 一份文件 1 MB）
+async function rsPhFit(L){L=L.slice(0,PH_MAX);if(L.reduce((a,u)=>a+u.length,0)<=900000)return L;return Promise.all(L.map(u=>/^data:/.test(u)&&u.length>PH_CAP?rsShrink(u):u));}
 function rsEdSr(){const p=document.getElementById('rseSrH');if(!p)return;const k=RSE.sr||shopRegLL(RSE.ll),R=shopRG(k);p.textContent=RSE.sr?'':R?`看位置是「${R.n}」`:'沒有位置：貼 Google 地圖完整連結會自動判斷，或直接選一區';}
 function rsEdArea(){const p=document.getElementById('rseAr');if(!p)return;const ar=RSE.d?rsArea(RSE.d,RSE.m):null;p.hidden=!ar;p.innerHTML=ar?`📍 ${rsDayLab(RSE.d)}${RSE.m}大約在 <b>${ar[1]}</b>，推薦這一帶的店`:'';}
 function rsEdVs(){const b=document.getElementById('rseVs');if(!b)return;const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4747,9 +4749,9 @@ async function rsVFind(el,b){const q=el.querySelector('#rseN').value.trim();if(!
   catch(e){if(id)VFIND.delete(id);rsToast('找影片失敗：'+(e.m||e.message||e));}finally{b.disabled=false;b.textContent=o;}}
 function rsEdVq(el){const x=el&&el.querySelector('#rseVq');if(!x)return;const r=RSE.add?null:rsFind(RSE.id),q=rsVq(r);x.textContent=q?'🔍 '+rsVqTxt(q):'';x.className='rse-vq'+(q&&!q.n?' no':'');x.hidden=!q;}
 function rsEdPh(){const b=document.getElementById('rsePh');if(!b)return;
-  b.innerHTML=RSE.phs.map((u,i)=>`<div class="ph${i?'':' cv'}"><img src="${u}" alt="" data-rsecv="${i}" title="${i?'設為封面':'封面'}">${i?'<span class="cvh">★ 設為封面</span>':'<i>封面</i>'}<button data-rsep="${i}" aria-label="拿掉這張">✕</button></div>`).join('')+(RSE.phs.length<6?'<label class="phadd" title="加照片">＋<input type="file" accept="image/*" multiple hidden></label>':'');
+  b.innerHTML=RSE.phs.map((u,i)=>`<div class="ph${i?'':' cv'}"><img src="${u}" alt="" data-rsecv="${i}" title="${i?'設為封面':'封面'}">${i?'<span class="cvh">★ 設為封面</span>':'<i>封面</i>'}<button data-rsep="${i}" aria-label="拿掉這張">✕</button></div>`).join('')+(RSE.phs.length<PH_MAX?'<label class="phadd" title="加照片">＋<input type="file" accept="image/*" multiple hidden></label>':'');
   const h=document.getElementById('rseHero'),c=RSE.phs[0]||(RSE.card&&CARDS[RSE.card]?cardImg(RSE.card):'');if(h){h.style.backgroundImage=c?`url("${String(c).replace(/"/g,'%22')}")`:'';h.classList.toggle('none',!c);}}
-async function rsEdFiles(inp){const fs=[...inp.files].slice(0,6-RSE.phs.length);inp.value='';
+async function rsEdFiles(inp){const fs=[...inp.files].slice(0,PH_MAX-RSE.phs.length);inp.value='';
   for(const f of fs){try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f);});
     const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
     let q=.8,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
@@ -4786,7 +4788,7 @@ async function rsEdSave(el,b,auto){{const r=RSE.add?{}:rsFind(RSE.id);if(!r)retu
     if(!n){rsEsOpen(el,'base',true);return rsToast('店名不能空白');}const tmv=v('Tm');if(tmv&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(tmv))return rsToast('時間要是 24 小時制，例如 18:30');if(!url(v('V'))||!url(v('G')))return rsToast('連結要用 https:// 開頭的網址');
     const sc=(k,mx,dp)=>{const x=v(k).replace('，','.');if(!x)return null;const z=+x;return isFinite(z)&&z>=0&&z<=mx?Math.round(z*10**dp)/10**dp:NaN;},gr=sc('Gr',5,1),tb=sc('Tb',5,2);
     if(Number.isNaN(gr)||Number.isNaN(tb))return rsToast('評分要是 0 到 5 的數字');const NUM=z=>z==null?{nullValue:null}:{doubleValue:z};
-    const S=x=>({stringValue:x}),sreg=RSE.sr||shopRegLL(RSE.ll||(r&&rsLL(r)))||'',F={hours:S(v('Hr')),closed:{arrayValue:{values:RSE.cl.slice().sort((a,b)=>a-b).map(i=>({integerValue:String(i)}))}},cirr:{booleanValue:!!RSE.ci},rsvk:S(RSE.rk),rsv:S(el.querySelector('#rseRv').value.trim()),meals:{arrayValue:{values:RSE.ms.map(S)}},sreg:S(sreg),name:S(n),cuisine:S(v('C')),price:S(v('P')),video:S(RSE.vs[0]?RSE.vs[0].u:''),videos:{arrayValue:{values:RSE.vs.map(x=>S(rsVStr(x)))}},url:S(v('G')),note:S(el.querySelector('#rseT').value.trim()),day:S(rsIso(RSE.d)),meal:S(RSE.m),time:S(tmv),grating:NUM(gr),tabelog:NUM(tb),photos:{arrayValue:{values:RSE.phs.map(S)}}};const ss={};for(const k of ['L','D']){ss[k]=RSE.sp?{hr:v('Hr'+k),lo:v('Lo'+k),p:v('P'+k),mn:v('Mn'+k),rv:v('Rv'+k)}:{hr:'',lo:'',p:'',mn:'',rv:v('Rv'+k)};Object.assign(F,{['hours'+k]:S(ss[k].hr),['lo'+k]:S(ss[k].lo),['price'+k]:S(ss[k].p),['menu'+k]:S(ss[k].mn),['rsv'+k]:S(ss[k].rv)});}
+    const S=x=>({stringValue:x}),sreg=RSE.sr||shopRegLL(RSE.ll||(r&&rsLL(r)))||'',F={hours:S(v('Hr')),closed:{arrayValue:{values:RSE.cl.slice().sort((a,b)=>a-b).map(i=>({integerValue:String(i)}))}},cirr:{booleanValue:!!RSE.ci},rsvk:S(RSE.rk),rsv:S(el.querySelector('#rseRv').value.trim()),meals:{arrayValue:{values:RSE.ms.map(S)}},sreg:S(sreg),name:S(n),cuisine:S(v('C')),price:S(v('P')),video:S(RSE.vs[0]?RSE.vs[0].u:''),videos:{arrayValue:{values:RSE.vs.map(x=>S(rsVStr(x)))}},url:S(v('G')),note:S(el.querySelector('#rseT').value.trim()),day:S(rsIso(RSE.d)),meal:S(RSE.m),time:S(tmv),grating:NUM(gr),tabelog:NUM(tb),photos:{arrayValue:{values:(RSE.phs=await rsPhFit(RSE.phs)).map(S)}}};const ss={};for(const k of ['L','D']){ss[k]=RSE.sp?{hr:v('Hr'+k),lo:v('Lo'+k),p:v('P'+k),mn:v('Mn'+k),rv:v('Rv'+k)}:{hr:'',lo:'',p:'',mn:'',rv:v('Rv'+k)};Object.assign(F,{['hours'+k]:S(ss[k].hr),['lo'+k]:S(ss[k].lo),['price'+k]:S(ss[k].p),['menu'+k]:S(ss[k].mn),['rsv'+k]:S(ss[k].rv)});}
     if(!auto){b.disabled=true;b.textContent=RSE.add?'送出中…':'儲存中…';}
     if(RSE.add){try{const own=await rsPostNew(F,RSE.ll,RSE.dupOk);
         rsEdClose(1);rsToast(own?`已加進名單：${n}`:`已送出：${n}，等主辦人收錄`);if(own&&RSE.d&&!MOB){APP.rday=RSE.d;APP.rmeal=RSE.m;}rsFetchFam();rsFamLoad();setTimeout(rsFetchFam,800);}
@@ -4898,30 +4900,30 @@ const shopWarn=r=>shopSlotsOf(r).some(x=>shopOff(r,x.d));
 const shopClTxt=r=>{const c=shopCl(r);return c.length?'週'+c.slice().sort((a,b)=>a-b).map(i=>SHOP_WD[i]).join('・')+'休'+(shopCi(r)?'・不定休':''):shopCi(r)?'不定休':'';};
 function shopTag(r){const SL=shopSlotsOf(r);if(!SL.length)return '<span class="sh-t no">還沒排</span>';
   return `<span class="sh-tags">${SL.map(x=>{const lab=`${DAYS[x.d-1].date}（${DAYS[x.d-1].wd}）${x.m}`;return shopOff(r,x.d)?`<span class="sh-t wn">⚠ ${lab} 公休</span>`:`<span class="sh-t ${x.fix?'in':'pk'}">${x.fix?'✓ ':''}${lab}</span>`;}).join('')}</span>`;}
-/* 變更（二百二十七）：照片不到 6 張的店可以補照片（Worker only:'photos'：Google 找店抓照片、Claude 挑 6 張）。原本的照片留在前面，只補缺的張數。 */
-const PH_NEED=6;
+/* 變更（二百二十七）：照片不到 10 張的店可以補照片（Worker only:'photos'：Google 找店抓照片、Claude 挑 10 張）。原本的照片留在前面，只補缺的張數。 */
+const PH_NEED=10; // 變更（二百二十八）：改成 10 張
 function shopPhList(r){const a=rsPhs(r);if(a.length)return a;return r.card?[].concat(IMG[r.card]||[]).map(u=>/^img\//.test(u)?'/IzuAtami-trip/'+u:u):[];}
 function shopPhShort(){return shopList().filter(r=>r.doc&&r.card!=='yokocho'&&shopPhList(r).length<PH_NEED);} // 居酒屋橫丁地點還沒定，不補
 var PHFILL={};
 async function shopFillPh(r,quiet){const b=rsBase(r)||r;if(!RSP.ai){rsToast('還沒設定「自動查資料」的後端，不能補照片');return -1;}if(PHFILL[b.id])return 0;
-  const cur=shopPhList(b),need=PH_NEED-cur.length;if(need<=0){if(!quiet)rsToast(b.n+' 已經有 '+cur.length+' 張照片');return 0;}
+  let cur=shopPhList(b);const need=PH_NEED-cur.length;if(need<=0){if(!quiet)rsToast(b.n+' 已經有 '+cur.length+' 張照片');return 0;}
   PHFILL[b.id]=1;rsRefresh();
   try{const cd=b.card&&CARDS[b.card],ll=rsLL(b),R=shopRG(shopReg(b));
     const j=await rsAiReq({only:'photos',q:(cd&&cd.jp)||b.q||b.n,url:b.g||'',area:R?R.n:'',lat:ll?ll[0]:null,lng:ll?ll[1]:null});
     const got=[];for(const u of (j.photos||(j.shop&&j.shop.photos)||[]))if(/^data:image\/(webp|jpeg|png);base64,/.test(u)){const s2=await rsShrink(u);if(s2)got.push(s2);}
-    const out=cur.slice();for(const u of got){if(out.length>=PH_NEED)break;if(!out.includes(u))out.push(u);}
+    let out=cur.slice();for(const u of got){if(out.length>=PH_NEED)break;if(!out.includes(u))out.push(u);}out=await rsPhFit(out);
     const add=out.length-cur.length;
     if(add>0){await rsDocReq(b.doc,'PATCH',{photos:{arrayValue:{values:out.map(u=>({stringValue:u}))}}},['photos'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>(x.id===b.id||x.base===b.id)?{...x,phs:out}:x));}
     if(!quiet)rsToast(add>0?`已補 ${add} 張：${b.n}（現在 ${out.length} 張${j.name&&j.name!==b.n?'，Google 上的店名是「'+j.name+'」':''}）`:`${b.n}：Google 上沒有更多照片`);
     return add;}
   catch(e){if(!quiet)rsErr(e);return -1;}finally{delete PHFILL[b.id];rsRefresh();}}
-async function shopFillAll(){const L=shopPhShort();if(!L.length)return rsToast('每一家都有 6 張照片了');
-  if(!confirm(`有 ${L.length} 家照片不到 6 張：\n${L.map(r=>'・'+r.n+'（'+shopPhList(r).length+' 張）').join('\n')}\n\n要從 Google 地圖補到 6 張嗎？每家會用掉 1 次查詢額度。`))return;
+async function shopFillAll(){const L=shopPhShort();if(!L.length)return rsToast('每一家都有 10 張照片了');
+  if(!confirm(`有 ${L.length} 家照片不到 10 張：\n${L.map(r=>'・'+r.n+'（'+shopPhList(r).length+' 張）').join('\n')}\n\n要從 Google 地圖補到 10 張嗎？每家會用掉 1 次查詢額度。`))return;
   let ok=0,fail=0,tot=0;for(let i=0;i<L.length;i++){rsToast(`補照片中 ${i+1}/${L.length}：${L[i].n}`);const a=await shopFillPh(L[i],true);if(a>0){ok++;tot+=a;}else if(a<0)fail++;}
   rsToast(`補好了：${ok} 家共 ${tot} 張`+(fail?`，${fail} 家沒成功（可以點那家再試）`:''));setTimeout(()=>rsFetchFam(),600);}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-shfill]');if(!b)return;e.preventDefault();e.stopPropagation();const id=b.dataset.shfill;if(id){const r=rsFind(id);if(r)shopFillPh(r);}else shopFillAll();},true);
-function shopFillBtn(){if(!RSP.own||!RSP.ai)return '';const n=shopPhShort().length;return n?`<button class="sh-fillph" data-shfill="" title="從 Google 地圖補到每家 6 張">📷 補照片（${n} 家不到 6 張）</button>`:'';}
-function shopFillOne(r,adm){const b=rsBase(r)||r;if(!adm||!RSP.ai||!b.doc||b.card==='yokocho')return '';const n=shopPhList(b).length;if(n>=PH_NEED)return '';return PHFILL[b.id]?`<button class="sh-fillph" disabled>補照片中…</button>`:`<button class="sh-fillph" data-shfill="${b.id}">📷 補到 6 張（現在 ${n} 張）</button>`;}
+function shopFillBtn(){if(!RSP.own||!RSP.ai)return '';const n=shopPhShort().length;return n?`<button class="sh-fillph" data-shfill="" title="從 Google 地圖補到每家 10 張">📷 補照片（${n} 家不到 10 張）</button>`:'';}
+function shopFillOne(r,adm){const b=rsBase(r)||r;if(!adm||!RSP.ai||!b.doc||b.card==='yokocho')return '';const n=shopPhList(b).length;if(n>=PH_NEED)return '';return PHFILL[b.id]?`<button class="sh-fillph" disabled>補照片中…</button>`:`<button class="sh-fillph" data-shfill="${b.id}">📷 補到 10 張（現在 ${n} 張）</button>`;}
 function shopList(){return rsOff().filter(r=>r.n&&!r.base&&!RS_LOCK.has(r.id));}
 function shopCell(r,dn,m,R){const A=rsOff().filter(x=>x.d===dn&&x.m===m),hs=shopSlotsOf(r).find(x=>x.d===dn&&x.m===m),here=!!hs,sl=(rsSlots(dn).some(x=>x.m===m)&&rsNeedVal(dn,m)!=='off')||rsNeedVal(dn,m)==='on';
   if(here)return shopOff(r,dn)?{c:'x pk',t:'⚠ 公休（已排）',go:1}:{c:'pk',t:hs.fix?'✓ 已定':'✓ 排這裡',go:1};
@@ -5303,7 +5305,7 @@ async function shdGo(k){const D=SHD[k];if(!D)return;const inp=document.querySele
   {const gb=document.querySelector(`[data-shdgo="${CSS.escape(k)}"]`);if(gb){gb.disabled=true;gb.textContent='檢查有沒有重複…';}const L=await rsDupPre(D.url,g.name,g.ll);if(gb){gb.disabled=false;gb.textContent='🔍 自動查資料';}if(L.length){const v=await rsDupAsk(L,'q');if(v==='open'){delete SHD[k];shdRedraw();}if(v!=='go')return;D.dupOk=new Set(L.map(x=>x.r.id));}}
   const P=shdParts(k),R=shopRG(P.sr||shopRegLL(g.ll||null));D.st='busy';D.t0=Date.now();shdRedraw();if(!SHD_T)SHD_T=setInterval(shdTick,1000);
   try{D.j=await rsAiReq({q:g.name||'',url:D.url,area:R?R.n:'',when:P.m||'',photos:true});
-    const ph=(D.j.shop.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,6);D.j.shop.photos=await Promise.all(ph.map(u=>rsShrink(u)));
+    const ph=(D.j.shop.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,PH_MAX);D.j.shop.photos=await Promise.all(ph.map(u=>rsShrink(u)));
     if(SHD[k]===D){D.st='done';shdRedraw();const S=D.j.shop,ll=typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null;if(ll){const R=await nearInfo(ll);if(R&&R.far&&SHD[k]===D)nearAsk(R,S.name,()=>{delete SHD[k];shdRedraw();rsToast('已刪掉：'+(S.name||''));});}}}
   catch(e){if(SHD[k]===D){D.st='err';D.m=e&&e.m||'網路錯誤，請稍後再試';shdRedraw(k);}}}
 function shdFields(k){const D=SHD[k],S=D.j.shop,P=shdParts(k),Sv=x=>({stringValue:String(x==null?'':x).trim()}),o=x=>x||{};

@@ -31,7 +31,7 @@ const G_FIELDS = 'id,displayName,formattedAddress,location,rating,userRatingCoun
   + 'primaryTypeDisplayName,googleMapsUri,businessStatus,reservable,servesBreakfast,servesLunch,servesDinner,photos';
 const G_CAND = 10;  // 每家最多抓幾張候選照片（每張算一次 Place Photos；Google 一家最多給 10 張）
 // 候選照片由 Claude 看過分類後，挑成這個組合（照這個順序，第一張是封面）
-const PICK = [['food', 4], ['storefront', 1], ['interior', 1]];
+const PICK = [['food', 6], ['storefront', 2], ['interior', 2]]; // 變更（二百二十八）：最多 10 張（Google 一家最多給 10 張候選）
 
 const SESS = {
   type: 'object', additionalProperties: false,
@@ -474,7 +474,7 @@ export default {
         const fv = await findVideos(env, qq.q, qq.area, null);
         return json({ ok: true, videos: fv.list, via: fv.via, quota }, 200, cors);
       }
-      if (q.only === 'photos') { // 只補照片（網站「📷 補照片」）：Google 找店、抓照片、Claude 分類挑 6 張；不整理店家資料、不找影片
+      if (q.only === 'photos') { // 只補照片（網站「📷 補照片」）：Google 找店、抓照片、Claude 分類挑最多 10 張；不整理店家資料、不找影片
         const g2 = await google(env, { ...qq, photos: true }).catch(() => ({ skip: 'Google 查詢失敗' }));
         if (!g2 || !g2.found) throw { status: 502, msg: (g2 && g2.skip) || '查不到這家店' };
         const cand2 = g2.photos || [];
