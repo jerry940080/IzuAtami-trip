@@ -921,7 +921,7 @@ html.app .rse .rsd-box{height:auto;max-height:92%;border-radius:22px 22px 0 0;an
 .f-ok .wc-f{background:#e3ecd6;color:#3d5a22}.f-warn .wc-f{background:#fdecc8;color:#8a5a00}.f-no .wc-f{background:#f9dcd6;color:#a83224}.f-unk .wc-f{background:#ece6dc;color:#6e6255}
 .wc-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
 .wc-c{background:#f6eee2;border-radius:10px;padding:6px 9px;min-width:0}.wc-c small{display:block;font-size:11px;color:#9d8c77}.wc-c b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wc-c b i{font-style:normal;font-weight:400;color:#b3a48f;font-size:13px}
-.wc-c.pr b{color:#8a5a00}.wc-c.rt b{color:#b07a00}
+.wc-c.pr b{color:#8a5a00}#resto .wc-fix{border:1.5px dashed #c67139;background:#fff7ef;color:#b2622d;border-radius:8px;padding:1px 8px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.wc-c.rt b{color:#b07a00}
 .wc.far .wc-c.tr{background:#f9dcd6}
 .wc-s{font-size:11.5px;color:#8a7a66;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:2px 10px}
 .wc-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:9px}
@@ -4330,7 +4330,7 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
     ${add?`<div class="bt"><button class="sv" data-rses>${RSP.own?'加進名單':'送出推薦'}</button><button data-rsex>取消</button></div><p class="rse-n">${RSP.own?'你是主辦人，加的店直接出現在表上（候選）。':'送出後先放在「家人推薦」的待收錄，主辦人收錄後才會出現在表上。'}</p>`
       :`<div class="bt"><button class="sv" data-rses>儲存</button>${r.status==='in'||!r.status?`<button data-rsef>${r.st==='in'?'改回候選':'✓ 設為已定'}</button>`:''}<button class="dl" data-rsedel>刪除</button></div>`}</div></div>`;
   rsEdPh();rsEdArea();rsEdSr();rsEsSum(el);el.hidden=false;document.body.style.overflow='hidden';const fz=el.querySelector('#rseG');if(add&&fz)fz.focus();
-  if(add)el.querySelector('#rseG').addEventListener('input',e=>{const o=rsGParse(e.target.value),N=el.querySelector('#rseN'),gp=el.querySelector('#rseGp');if(o.name&&!N.value)N.value=o.name;RSE.ll=o.ll||null;rsEdSr();
+  if(add)el.querySelector('#rseG').addEventListener('input',e=>{const o=rsGParse(e.target.value),N=el.querySelector('#rseN'),gp=el.querySelector('#rseGp');if(o.name&&!N.value)N.value=o.name;if(o.ll)RSE.ll=o.ll;rsEdSr();
     if(o.url&&o.url!==e.target.value.trim())e.target.value=o.url;
     gp.hidden=!o.url;gp.innerHTML=o.url?(o.name||o.ll?`<b>✓ 讀到了</b>　${esc(o.name||N.value||'')}${o.ll?'　📍 有位置，會畫在地圖上':''}`:'短網址讀不到店名和位置，按「自動查資料」就會查出來'):'';gp.classList.toggle('w',!!o.url&&!o.name&&!o.ll);});}
 /* 新增第一步（只有連結＋自動查資料）→ 第二步（完整編輯頁） */
@@ -4458,8 +4458,9 @@ async function rsEdSave(el,b,auto){{const r=RSE.add?{}:rsFind(RSE.id);if(!r)retu
     if(RSE.add){try{const own=await rsPostNew(F,RSE.ll);
         rsEdClose(1);rsToast(own?`已加進名單：${n}`:`已送出：${n}，等主辦人收錄`);if(own&&RSE.d&&!MOB){APP.rday=RSE.d;APP.rmeal=RSE.m;}rsFetchFam();rsFamLoad();setTimeout(rsFetchFam,800);}
       catch(err){b.disabled=false;b.textContent=RSP.own?'加進名單':'送出推薦';rsErr(err);}return;}
+    if(RSE.ll)F.ll={arrayValue:{values:RSE.ll.map(z=>({doubleValue:z}))}};
     try{await rsDocReq(r.doc,'PATCH',F,Object.keys(F),'currentDocument.exists=true');
-      const d=RSE.d,m=RSE.m,up=x=>x.id===r.id?{...x,hr:v('Hr'),cl:RSE.cl.slice().sort((a,b)=>a-b),ci:!!RSE.ci,rk:RSE.rk,rv:el.querySelector('#rseRv').value.trim(),ms:RSE.ms.slice(),sr:sreg,n,c:v('C'),p:v('P'),v:v('V'),g:v('G'),gr,tb,note:F.note.stringValue,tm:tmv,d,m,phs:RSE.phs.slice(),ss}:x;rsLocal(L=>L.map(up));if(typeof RSFP==='object')RSFP.list=RSFP.list.map(up);
+      const d=RSE.d,m=RSE.m,up=x=>x.id===r.id?{...x,ll:RSE.ll||x.ll,hr:v('Hr'),cl:RSE.cl.slice().sort((a,b)=>a-b),ci:!!RSE.ci,rk:RSE.rk,rv:el.querySelector('#rseRv').value.trim(),ms:RSE.ms.slice(),sr:sreg,n,c:v('C'),p:v('P'),v:v('V'),g:v('G'),gr,tb,note:F.note.stringValue,tm:tmv,d,m,phs:RSE.phs.slice(),ss}:x;rsLocal(L=>L.map(up));if(typeof RSFP==='object')RSFP.list=RSFP.list.map(up);
       if(auto){RSE.dirty=0;rsRefresh();rsToast('✓ 已存');setTimeout(rsFetchFam,600);return true;}
       if(d&&!MOB){APP.rday=d;APP.rmeal=m;}rsEdClose(1);rsRefresh();rsToast(`已儲存：${n}`);setTimeout(rsFetchFam,600);rsFamLoad();}
     catch(err){if(!auto){b.disabled=false;b.textContent='儲存';}rsErr(err);}}}
@@ -4939,12 +4940,12 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
   if(RSP.can&&x.row&&x.st!=='fix'){const p=x.st==='pri';bt+=`<button class="rs-pri${p?' on':''}" data-rspri="${W.dn}|${W.m}|${x.row.id}" title="${p?'取消優先':'設為優先考慮'}">${p?'★':'☆'}</button>`;}
   bt+=`<button ${info}>看介紹</button>`;
   const rate=r.gr!=null&&isFinite(r.gr)?'⭐ '+r.gr:r.tb!=null&&isFinite(r.tb)?'Tabelog '+r.tb:'',rsub=[r.gr!=null&&isFinite(r.gr)?'Google '+r.gr:'',r.tb!=null&&isFinite(r.tb)?'Tabelog '+r.tb:''].filter(Boolean).join('・');
-  const cells=[['類型',esc(r.c)||'<i>還沒填</i>','ty'],['每人',esc(prs)||'<i>還沒填</i>','pr'],['評分',rate||'<i>還沒有</i>','rt'],['交通',x.ll?'<i>計算中…</i>':'<i>沒有位置</i>','tr']];
+  const cells=[['類型',esc(r.c)||'<i>還沒填</i>','ty'],['每人',esc(prs)||'<i>還沒填</i>','pr'],['評分',rate||'<i>還沒有</i>','rt'],['交通',x.ll?'<i>計算中…</i>':own?`<button class="wc-fix" data-wkll="${id}">📍 補位置</button>`:'<i>沒有位置</i>','tr']];
   return `<div class="wc f-${f[0]}${x.st?' s-'+x.st:''}"${x.num?` data-wcn="${x.num}"`:''} data-wcid="${id}"${x.ll?` data-ll="${x.ll.join(',')}"`:''}>
    <div class="wc-ph" ${info}>${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${esc((r.n||'').slice(0,4))}</span>`}${tag}${x.num?`<i class="wc-n" style="background:${x.st==='fix'?RS_FITC.fix:RS_FITC[f[0]]}">${x.num}</i>`:''}</div>
    <div class="wc-b"><div class="wc-h"><b class="wc-t">${esc(r.n)}</b><span class="wc-f">${{ok:'✓ ',warn:'△ ',no:'✕ ',unk:'？ '}[f[0]]}${esc(f[1])}</span></div>
    <div class="wc-4">${cells.map(c=>`<div class="wc-c ${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
-   <div class="wc-ft"><p class="wc-s"><span class="wc-nr">${x.ll?'':'在地圖上沒有位置，算不出交通'}</span>${rsub?`<span>${rsub}</span>`:''}${shopClTxt(r)?`<span>📅 ${shopClTxt(r)}</span>`:''}</p>
+   <div class="wc-ft"><p class="wc-s"><span class="wc-nr">${x.ll?'':(own?'沒有位置：按「📍 補位置」自動查（用一次自動查資料）':'在地圖上沒有位置，算不出交通')}</span>${rsub?`<span>${rsub}</span>`:''}${shopClTxt(r)?`<span>📅 ${shopClTxt(r)}</span>`:''}</p>
    <div class="wc-a">${bt}</div></div></div></div>`;}
 function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in');
   const stt=IN.length?`<em class="wk-st ok">✓ 已定：${rsEsc(IN.map(r=>r.n).join('、'))}</em>`:C.length?`<em class="wk-st pend">？${C.length} 家候選，還沒定</em>`:`<em class="wk-st none">！還沒有候選</em>`;
@@ -4995,6 +4996,7 @@ async function rsWkFix(id,on){const dn=APP.rday,m=APP.rmeal,b=rsBase(rsFind(id))
   shopSetSlots(b,A,on?`已選定：${b.n}（${rsDayLab(dn)}${m}）`:`已改回候選：${b.n}`);}
 function rsWkClick(t){let el;
   if(el=t.closest('[data-wkfix]')){rsWkFix(el.dataset.wkfix,true);return true;}
+  if(el=t.closest('[data-wkll]')){const id=el.dataset.wkll;rsEdit(id);const ed=document.getElementById('rsEd');if(ed){if(!RSP.ai){rsToast('主辦人還沒設定自動查資料，請在編輯裡貼 Google 地圖完整連結');return true;}rsAi(ed,ed.querySelector('[data-rseai]'));}return true;}
   if(el=t.closest('[data-wkunfix]')){rsWkFix(el.dataset.wkunfix,false);return true;}
   if(el=t.closest('[data-wkadd]')){shopPick(el.dataset.wkadd,APP.rday,APP.rmeal,true);return true;}
   if(el=t.closest('[data-wkrm]')){shopPick(el.dataset.wkrm,APP.rday,APP.rmeal);return true;}
@@ -5068,12 +5070,13 @@ function rsMobDay(ps,h,rsOrd){const dn=APP.rday||1,OFF=rsOff(),esc=t=>String(t||
 /* 街道地圖底圖（變更（一百二十九），試做：先用在餐廳地圖）：OpenStreetMap 圖磚當底，我們的標記、路線疊在上面。
    buildMap 把投影參數寫在 svg 的 data-geo（s,k,中心經度,中心緯度,W,H,PADT,PADB）；mapTiles(svg) 依目前 viewBox 與螢幕寬度挑圖磚層級，
    每張圖磚用投影算出四角位置放成 <image>（小範圍內 Web Mercator 和我們的等距投影誤差很小）。縮放停下後再呼叫一次換解析度。離線或載不到就保留原本的海岸線底圖。 */
-const TILE_URL=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+/* 變更（二百零六）：底圖改用 CARTO Voyager（同樣是 OpenStreetMap 資料，但商店、停車場、公車站之類的小圖示少很多），載不到就退回 OSM 標準圖磚 */
+const TILE_URL=(z,x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${window.devicePixelRatio>1?'@2x':''}.png`,TILE_OSM=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 function mapGeo(svg){const g=(svg.dataset.geo||'').split(',').map(Number);if(g.length<8||!g[0])return null;const [s,k,cx,cy,W0,H0,ex,exb]=g;
   return {pt:(la,lo)=>[W0/2+(lo-cx)*k*s,H0/2+(ex-exb)/2-(la-cy)*s],inv:(x,y)=>[cy-(y-H0/2-(ex-exb)/2)/s,cx+(x-W0/2)/(k*s)],s,k};}
 function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>.tiles');if(!G||!layer||navigator.onLine===false)return;
   const vb=svg.viewBox.baseVal,sw=svg.getBoundingClientRect().width;if(!sw||!vb.width)return;
-  const pxDegLon=G.k*G.s*sw/vb.width/G.k,z=Math.max(5,Math.min(19,Math.round(Math.log2(pxDegLon*360/256*(window.devicePixelRatio>1?1.4:1)))));
+  const pxDegLon=G.k*G.s*sw/vb.width/G.k,z=Math.max(5,Math.min(19,Math.round(Math.log2(pxDegLon*360/256))));
   const [la1,lo0]=G.inv(vb.x,vb.y),[la0,lo1]=G.inv(vb.x+vb.width,vb.y+vb.height),n=2**z;
   const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
   const X0=tx(lo0),X1=tx(lo1),Y0=ty(la1),Y1=ty(la0);if((X1-X0+1)*(Y1-Y0+1)>80)return;
@@ -5083,9 +5086,9 @@ function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>
   for(let x=X0;x<=X1;x++)for(let y=Y0;y<=Y1;y++){if(g.querySelector(`[data-t="${x}/${y}"]`))continue;
     const [ax,ay]=G.pt(lat(y),lon(x)),[bx,by]=G.pt(lat(y+1),lon(x+1)),im=document.createElementNS('http://www.w3.org/2000/svg','image');
     im.setAttribute('href',TILE_URL(z,x,y));im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',bx-ax+.02*(bx-ax));im.setAttribute('height',by-ay+.02*(by-ay));
-    im.setAttribute('preserveAspectRatio','none');im.dataset.t=x+'/'+y;pend++;im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',done,{once:true});g.appendChild(im);}
+    im.setAttribute('preserveAspectRatio','none');im.dataset.t=x+'/'+y;pend++;im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',()=>{if(!im._osm){im._osm=1;im.setAttribute('href',TILE_OSM(z,x,y));im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',done,{once:true});}else done();},{once:true});g.appendChild(im);}
   if(!pend)done();layer.appendChild(g);
-  const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap';box.appendChild(a);}}
+  const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap © CARTO';box.appendChild(a);}}
 /* 所有地圖都套用底圖（變更（一百三十））：svg[data-geo] 出現在畫面上（IntersectionObserver）就鋪圖磚；
    電腦版沒有自己縮放功能的地圖（住宿、交通、總覽位置圖、首頁…）自動加一個縮放：拖曳平移、Ctrl／⌘＋滾輪縮放（一般滾輪照常捲頁面） */
 const TILE_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const svg=en.target;
