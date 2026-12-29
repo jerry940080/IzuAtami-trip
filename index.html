@@ -4608,14 +4608,18 @@ function rsEsSum(el){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp
 function rsDNorm(x){return String(x||'').normalize('NFKC').toLowerCase().replace(/[\s・·•.,，、。'’‘"“”「」『』()（）\[\]【】\-－_/／|｜!！?？&＆~〜:：]+/g,'');}
 function rsUrlKey(u){u=String(u||'').trim();if(!u)return '';const m=/0x[0-9a-f]+:0x[0-9a-f]+/i.exec(u);if(m)return m[0].toLowerCase();
   try{const x=new URL(u);if(/maps\.app\.goo\.gl|goo\.gl/.test(x.host))return (x.host+x.pathname).replace(/\/+$/,'').toLowerCase();const c=/[?&](cid|ftid|place_id)=([^&]+)/.exec(x.search);if(c)return c[2].toLowerCase();
-    const p=/\/maps\/place\/([^/@?]+)/.exec(x.pathname);return p?'place:'+rsDNorm(decodeURIComponent(p[1].replace(/\+/g,' '))):(x.host+x.pathname).replace(/\/+$/,'').toLowerCase();}catch(e){return u.toLowerCase();}}
+    const p=/\/maps\/place\/([^/@?]+)/.exec(x.pathname);return p?'place:'+rsDNorm(decodeURIComponent(p[1].replace(/\+/g,' '))):'';}catch(e){return '';}} // 變更（二百二十六）：只認得出是哪一家的連結才算（搜尋頁、同意頁等通用網址不算）
 function rsDistM(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+const RS_GENERIC=/^(google(マップ|maps?|地圖)?|googleマップ|マップ|地圖|map)$/;
+const RS_PLACEW=/(静岡|靜岡|しずおか|清水|三保|日本平|熱海|あたみ|河津|かわづ|伊豆|東京|品川|高輪|港南|駅前|駅|站前|站|南口|北口|東口|西口|中央口|新幹線口|本店|支店|[0-9０-９一二三四五六七八九十]+号店|店)/g;
+function rsNameCore(x){return String(x||'').replace(RS_PLACEW,'');}
+function rsNameSim(a,b){a=rsNameCore(a);b=rsNameCore(b);if(a.length<2||b.length<2)return false;if(a===b)return true;if(a.length>=3&&b.length>=3&&(a.includes(b)||b.includes(a)))return true;for(let i=0;i+3<=a.length;i++)if(b.includes(a.slice(i,i+3)))return true;return false;} // 去掉地名、分店字後：一方包含另一方，或有連續 3 個字相同
 function rsDupFind(o,self){const uks=[].concat(o.url||[]).map(rsUrlKey).filter(Boolean),uk=uks[0]||'',nk=rsDNorm(o.name),ll=Array.isArray(o.ll)&&o.ll.length===2&&isFinite(o.ll[0])?o.ll:null,out=[],seen=new Set();
   const sb=self?((rsFind(self)||{}).base||self):'',pool=[...shopList(),...(((typeof RSFP==='object'&&RSFP.list)||[]).filter(r=>r.status==='pending'||r.status==='no'))];
   for(const r of pool){if(!r||!r.n||r.id===sb||r.id===self||seen.has(r.id))continue;const why=[];
     if(uk&&r.g&&uks.includes(rsUrlKey(r.g)))why.push('同一個 Google 地圖連結');
-    if(nk&&nk.length>=2&&rsDNorm(r.n)===nk)why.push('店名相同');
-    const rl=rsLL(r);if(ll&&rl){const d=rsDistM(ll,rl);if(d<=50)why.push(`位置只差 ${Math.round(d)} 公尺`);}
+    const rn=rsDNorm(r.n),ok=nk&&nk.length>=2&&!RS_GENERIC.test(nk);if(ok&&rn===nk)why.push('店名相同');
+    const rl=rsLL(r);if(ll&&rl&&ok&&rn!==nk&&rsNameSim(nk,rn)){const d=rsDistM(ll,rl);if(d<=50)why.push(`店名相近、位置只差 ${Math.round(d)} 公尺`);} // 只有位置近不算（同一棟、車站旁的店常在 50 公尺內）
     if(why.length){seen.add(r.id);out.push({r,why});}}
   return out;}
 /* 短網址查之前先請 Worker 展開（GET ?resolve=，不花錢、不算次數），拿到店名與座標才比對得到重複。舊版 Worker 不認得就回狀態訊息，等於沒展開 */
