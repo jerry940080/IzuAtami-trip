@@ -323,21 +323,44 @@ async function ytCheck(list) {
 }
 // 店名去掉分店、括號、空白，拿來比對影片標題
 const coreName = n => String(n || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s+|本店|支店|店$/g, '').trim();
-async function ytApi(env, name, area) {
-  if (!env.YOUTUBE_KEY) return null;
+// 比對用：全形半形統一、小寫、拿掉空白與符號
+const norm = t => String(t || '').normalize('NFKC').toLowerCase().replace(/[\s・･\-‐－_.,，。、'’"“”!！?？&＆/／|｜()（）\[\]【】「」『』〈〉《》~〜:：]+/g, '');
+// 太常見、單獨出現不能代表這家店的字
+const GENERIC = new Set(['ラーメン', 'らーめん', '拉麺', '食堂', '寿司', 'すし', '鮨', '居酒屋', '焼肉', 'やきにく', 'カフェ', 'cafe', '本店', '支店', 'そば', 'うどん', '定食', '海鮮', '和食', 'レストラン', 'restaurant', '酒場', 'バー', 'bar', '屋台', '市場', '食事処', 'お食事処', 'うなぎ', 'うなぎの', '熱海', '静岡', '河津', '清水', '東京', '品川', '伊豆', '三保', '日本平']);
+function nameTokens(name) {
+  const raw = String(name || '').normalize('NFKC').replace(/[（(][^）)]*[）)]/g, ' ');
+  const out = new Set();
+  const whole = norm(coreName(raw)); if (whole.length >= 2) out.add(whole);
+  for (const part of raw.split(/[\s・･/／|｜「」『』【】]+/)) { const t = norm(part).replace(/(本店|支店|店)$/, ''); if (t.length >= 2 && !GENERIC.has(t)) out.add(t); }
+  // 再依文字種類切開（例：ラーメンABE's → ラーメン、abes），影片標題常只寫其中一段
+  for (const run of raw.toLowerCase().replace(/['’]/g, '').match(/[\u30a0-\u30ffー]+|[\u3040-\u309f]+|[\u4e00-\u9fff々]+|[a-z0-9]+/g) || []) { const t = run.replace(/(本店|支店)$/, ''); if (!GENERIC.has(t) && (t.length >= 3 || (/[\u4e00-\u9fff]/.test(t) && t.length >= 2))) out.add(t); }
+  return [...out].filter(t => !GENERIC.has(t) && (t.length >= 3 || /[\u4e00-\u9fff]/.test(t)));
+}
+// 網站送來的地區是繁體（靜岡市區、東京・品川），YouTube 要用日文地名
+const jpArea = a => String(a || '').replace(/靜/g, '静').replace(/・.*$/, '').replace(/市區$/, '').trim();
+async function ytQuery(env, q) {
   if (env.AIQ) {
     const k = 'y:' + today(), n = +(await env.AIQ.get(k)) || 0, L = +env.DAILY_YOUTUBE || 90;
     if (n >= L) return null;
     await env.AIQ.put(k, String(n + 1), { expirationTtl: 3 * 86400 });
   }
-  const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&regionCode=JP&relevanceLanguage=ja&q='
-    + encodeURIComponent([name, area].filter(Boolean).join(' ')) + '&key=' + env.YOUTUBE_KEY;
+  const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=15&regionCode=JP&relevanceLanguage=ja&q=' + encodeURIComponent(q) + '&key=' + env.YOUTUBE_KEY;
   const r = await fetch(u); if (!r.ok) return null;
   const j = await r.json().catch(() => ({}));
-  const cn = coreName(name), key = cn.slice(0, Math.min(cn.length, 6));
-  const items = (j.items || []).map(it => ({ url: 'https://www.youtube.com/watch?v=' + it.id.videoId, title: it.snippet.title, channel: it.snippet.channelTitle, d: it.snippet.description || '' }))
-    .filter(v => key.length >= 2 && (v.title + v.d).replace(/\s+/g, '').includes(key));
-  return items.slice(0, 4).map(({ url, title, channel }) => ({ url, title, channel }));
+  return (j.items || []).filter(it => it.id && it.id.videoId).map(it => ({ url: 'https://www.youtube.com/watch?v=' + it.id.videoId, title: it.snippet.title, channel: it.snippet.channelTitle, d: it.snippet.description || '' }));
+}
+async function ytApi(env, name, area) {
+  if (!env.YOUTUBE_KEY) return null;
+  const toks = nameTokens(name), ar = jpArea(area);
+  const hit = v => { const t = norm(v.title + ' ' + v.d + ' ' + v.channel); return toks.some(k => t.includes(k)); };
+  const seen = new Set(), got = [];
+  // 先搜「店名＋地名」，沒有符合的再只搜店名（多用一次額度）
+  for (const q of [[name, ar].filter(Boolean).join(' '), ar ? name : null].filter(Boolean)) {
+    const items = await ytQuery(env, q); if (!items) break;
+    for (const v of items) if (!seen.has(v.url) && hit(v)) { seen.add(v.url); got.push(v); }
+    if (got.length) break;
+  }
+  return got.slice(0, 4).map(({ url, title, channel }) => ({ url, title, channel }));
 }
 const SUBV = {
   name: 'submit_videos', description: '回傳找到的 YouTube 影片網址', strict: true,

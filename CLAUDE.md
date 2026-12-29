@@ -2558,6 +2558,15 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare（這次又改了）。
 - 驗證 scratchpad `wk2/t.mjs`（假 Claude 第一次回空影片 → 第二次專門找、假網址被 oEmbed 擋掉、只回 1 支）、`shz/dv.js`（草稿卡三種狀態）、`shz/v.js`、`check.js`。
 
+### 2026-12-29 變更（二百一十五）：YouTube 官方搜尋的搜尋字與店名比對修正
+使用者設好 `YOUTUBE_KEY`（Worker 網址顯示 `youtube:true`），但找影片仍常常沒找到。原因：
+1. 搜尋字用網站送來的繁體地區名（「靜岡市區」「東京・品川」），日本影片標題寫「静岡」，結果變差 → `jpArea`：靜→静、拿掉「・」後面與「市區」。
+2. 店名比對只認「去空白後的前 6 個字」，例如「ラーメンABE's GYOUZAYA」的影片標題寫「ABE’s」就被濾掉 → `nameTokens`：全形半形統一（`norm`）、依空白與「・」切段、再依文字種類切（ラーメン／abes），
+   太常見的字（ラーメン、寿司、居酒屋…）和地名（熱海、静岡、河津…）單獨出現不算；影片標題、說明、頻道名任一段對到就收。
+3. 「店名＋地名」沒有符合的，再只搜店名一次（多用 100 單位）；每次搜 15 筆。
+- **使用者要做**：再貼一次 `tools/ai-worker.js` 到 Cloudflare；之前標「沒找到」的店按「再找一次」。
+- 驗證 scratchpad `wk2/y.mjs`（搜尋字變成「… 静岡」、泛用的「静岡グルメ」影片被濾掉、標題寫 ABE’s 的留下）、`wk2/t.mjs`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
