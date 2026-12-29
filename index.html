@@ -4373,8 +4373,10 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
   const wantPh=!!pre||!RSE.phs.length||confirm(`這家已經有 ${RSE.phs.length} 張照片。要順便從 Google 地圖重抓照片（料理 4、店面 1、店內 1）取代嗎？\n按「取消」＝照片不動，只查其他資料。`);
   const R=shopRG(RSE.sr||shopRegLL(RSE.ll)),ar=RSE.d?rsArea(RSE.d,RSE.m):null,area=R?R.n:ar?ar[1]:'';
   b.disabled=true;const bt=b.textContent;b.textContent='查詢中…';box.hidden=false;box.className='gp aip';const t0=Date.now();
-  const tick=()=>{if(box.isConnected&&b.disabled)box.innerHTML=`<div class="aipg"><b>查詢中・${Math.round((Date.now()-t0)/1000)} 秒</b><ol><li>Google 地圖：營業時間、公休、評分、照片</li><li>上網補 Tabelog、最後點餐、招牌菜、價位</li><li>挑照片（招牌菜當封面）</li></ol><small>大約 20–60 秒・查完不會自動存，可以先填別的欄位</small></div>`;};tick();const tmr=setInterval(tick,1000);
-  try{const j=pre||await rsAiReq({q,url,area,when:RSE.d?rsDayLab(RSE.d)+(RSE.m||''):'',photos:wantPh});
+  const tick=()=>{if(box.isConnected&&b.disabled)box.innerHTML=`<div class="aipg"><b>查詢中・${Math.round((Date.now()-t0)/1000)} 秒</b><ol><li>Google 地圖：營業時間、公休、評分、照片</li><li>上網補 Tabelog、最後點餐、招牌菜、價位</li><li>挑照片（招牌菜當封面）</li></ol><small>大約 20–60 秒・可以先填別的欄位；也可以直接關掉，會在背景查完自動存</small></div>`;};tick();const tmr=setInterval(tick,1000);
+  const Q={id:RSE.id,add:!!RSE.add,d:RSE.d||0,m:RSE.m||'',sr:RSE.sr||shopRegLL(RSE.ll)||'',url,q,wantPh,busy:!pre,bg:0};RSQ=Q;
+  try{const j=pre||await rsAiReq({q,url,area,when:RSE.d?rsDayLab(RSE.d)+(RSE.m||''):'',photos:wantPh});Q.busy=false;
+    if(Q.bg){clearInterval(tmr);if(RSQ===Q)RSQ=null;return rsBgDone(Q,j);}
     const S=j.shop,filled=[],kept=[];
     const put=(k,v,lab)=>{const i=el.querySelector('#rse'+k);v=v==null?'':String(v).trim();if(!i||!v)return;if(i.value.trim()){if(i.value.trim()!==v)kept.push(lab);return;}i.value=v;i.classList.add('aif');filled.push(lab);};
     const chip=(g,v,on)=>{const x=el.querySelector(`.ch[data-g="${g}"] button[data-v="${v}"]`);if(x){x.classList.toggle('on',on);x.classList.add('aif');}};
@@ -4408,8 +4410,27 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
     if(RSE.ll){box.insertAdjacentHTML('beforeend',nearBox(RSE.ll,el.querySelector('#rseN').value.trim()));nearPaint(box);const NR=await nearInfo(RSE.ll);
       if(NR&&NR.far)nearAsk(NR,el.querySelector('#rseN').value.trim(),RSE.id?(()=>{const d=el.querySelector('[data-rsedel]');if(d)d.click();}):(()=>rsEdClose(1)),RSE.id?'刪除這家店':'不要這家（不存）');}
     rsEdStep2(el);rsEsSum(el);}
-  catch(err){box.className='gp aip w';box.innerHTML='查不到：'+e(err&&err.m||'網路錯誤，請稍後再試')+(el.classList.contains('s1')?'<br>可以再試一次，或按下面「手動填寫」':'');}
-  clearInterval(tmr);b.disabled=false;b.textContent=bt;}
+  catch(err){Q.busy=false;if(RSQ===Q)RSQ=null;if(Q.bg){clearInterval(tmr);rsToast('背景查詢沒成功：'+(err&&err.m||'網路錯誤'));return;}box.className='gp aip w';box.innerHTML='查不到：'+e(err&&err.m||'網路錯誤，請稍後再試')+(el.classList.contains('s1')?'<br>可以再試一次，或按下面「手動填寫」':'');}
+  if(RSQ===Q)RSQ=null;clearInterval(tmr);b.disabled=false;b.textContent=bt;}
+/* 變更（二百零七）：查詢中關掉面板＝在背景繼續查，查完自動處理。新增的店→店家名單最上面的黃框草稿卡（SHD.top，被佔用就直接加進名單）；
+   已經在名單上的店→只把原本空白的欄位（含座標）寫進去。都不碰面板的 DOM（面板可能已經關掉或拿去編輯別家） */
+var RSQ=null;
+async function rsBgDone(Q,j){const S=j.shop,nm=String(S.name||Q.q||'').trim()||'這家店';
+  const ph=(S.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,6);S.photos=Q.wantPh?await Promise.all(ph.map(u=>rsShrink(u))):[];
+  const D={st:'done',url:Q.url||'',t0:Date.now(),j,sr:Q.sr,d:Q.d,m:Q.m};
+  if(Q.add){
+    if(!SHD.top){SHD.top=D;shdRedraw();rsToast(`查完了：${nm}・草稿在「店家名單」最上面，確認後按「加進名單」`);return;}
+    const k='bg'+Date.now();SHD[k]=D;try{const {F,ll}=shdFields(k);const own=await rsPostNew(F,ll);rsToast(own?`查完了，已加進名單：${nm}`:`查完了，已送出：${nm}，等主辦人收錄`);rsFetchFam();setTimeout(rsFetchFam,800);}catch(e){rsErr(e);}finally{delete SHD[k];}return;}
+  const r=rsFind(Q.id);if(!r||!r.doc)return;const nm2=r.n||nm;const k='bg'+Date.now();SHD[k]=D;let F,ll;try{({F,ll}=shdFields(k));}finally{delete SHD[k];}
+  const ss=k2=>(r.ss&&r.ss[k2])||{},emp=v=>v==null||v===''||(Array.isArray(v)&&!v.length),has=f=>{const v=f&&('stringValue' in f?String(f.stringValue).trim():'doubleValue' in f?f.doubleValue:'arrayValue' in f?(f.arrayValue.values||[]):'booleanValue' in f?f.booleanValue:null);return !emp(v)&&v!==false;};
+  const cur={name:r.n,cuisine:r.c,hours:r.hr,closed:shopCl(r),cirr:r.ci||null,rsvk:r.rk,rsv:r.rv,meals:r.ms,sreg:r.sr,price:r.p,url:r.g,note:r.note,grating:r.gr,tabelog:r.tb,photos:Q.wantPh?[]:['keep']};
+  ['L','D'].forEach(k2=>{const x=ss(k2);Object.assign(cur,{['hours'+k2]:x.hr,['lo'+k2]:x.lo,['price'+k2]:x.p,['menu'+k2]:x.mn,['rsv'+k2]:x.rv});});
+  const LAB={name:'店名',cuisine:'料理',hours:'營業時間',closed:'公休',cirr:'不定休',rsvk:'訂位',rsv:'怎麼訂',meals:'適合哪一餐',sreg:'地區',price:'價格',url:'Google 地圖連結',note:'介紹',grating:'Google 評分',tabelog:'Tabelog',photos:'照片'};
+  const P2={},got=[];for(const key in cur){if(F[key]&&emp(cur[key])&&has(F[key])){P2[key]=F[key];const l=LAB[key]||(/^(hours|lo|price|menu|rsv)[LD]$/.test(key)?'午晚時段':'');if(l&&!got.includes(l))got.push(l);}}
+  if(r.hr&&(P2.hoursL||P2.hoursD)){['hours','lo','price','menu'].forEach(a=>{delete P2[a+'L'];delete P2[a+'D'];});const i=got.indexOf('午晚時段');if(i>=0)got.splice(i,1);} // 原本是「一段」營業時間就不另外塞午晚時段
+  if(!r.ll&&ll){P2.ll={arrayValue:{values:ll.map(z=>({doubleValue:z}))}};got.unshift('位置');}
+  if(!Object.keys(P2).length)return rsToast(`查完了：${nm2}，沒有空白欄位要補`);
+  try{await rsDocReq(r.doc,'PATCH',P2,Object.keys(P2),'currentDocument.exists=true');rsToast(`查完了，已存好：${nm2}（補了 ${got.join('、')}）`);if(ll&&!r.ll)rsLocal(L=>L.map(x=>x.id===r.id?{...x,ll}:x));setTimeout(rsFetchFam,600);}catch(e){rsErr(e);}}
 // Google 照片重新壓成 WebP（長邊 640 以內、每張約 100 KB 以內），6 張加起來才不會超過 Firestore 一份文件 1 MB 的上限
 async function rsShrink(u){try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u;});
   const k=Math.min(1,640/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -4426,7 +4447,7 @@ async function rsEdFiles(inp){const fs=[...inp.files].slice(0,6-RSE.phs.length);
     let q=.8,d=cv.toDataURL('image/webp',q);const ty=/^data:image\/webp/.test(d)?'image/webp':'image/jpeg';if(ty!=='image/webp')d=cv.toDataURL(ty,q);
     while(d.length>150*1024*4/3&&q>.35){q-=.1;d=cv.toDataURL(ty,q);}RSE.phs.push(d);RSE.dirty=1;}catch(e){rsToast('這張照片讀不出來');}}
   rsEdPh();rsEdAuto(document.getElementById('rsEd'));}
-function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hidden)return;if(!force&&RSE.dirty&&el.classList.contains('auto')){rsEdAuto(el).then(ok=>{if(ok)rsEdClose(1);});return;}if(!force&&RSE.dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
+function rsEdClose(force){const el=document.getElementById('rsEd');if(!el||el.hidden)return;if(!force&&RSQ&&RSQ.busy){RSQ.bg=1;el.hidden=true;el.innerHTML='';document.body.style.overflow='';rsToast('在背景繼續查，查完會自動存，可以去做別的事');return;}if(!force&&RSE.dirty&&el.classList.contains('auto')){rsEdAuto(el).then(ok=>{if(ok)rsEdClose(1);});return;}if(!force&&RSE.dirty&&!confirm('還沒儲存，確定關閉？'))return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
 async function rsEdClick(e){const el=e.currentTarget,t=e.target;let b;
   if(el.classList.contains('mc')&&!t.closest('[data-rsex]')){const op=el.querySelector('.ec.open');
     if(op&&!t.closest('.ec.open'))return rsEsOpen(el,op.dataset.es,false);
@@ -4750,7 +4771,7 @@ function shopView(ps,h){const L=shopList(),esc=t=>String(t||'').replace(/[&<>"]/
 /* 店家名單「原地新增」（變更 173）：點虛線格子「＋ 加一家…」，那一格變成輸入卡 → 查詢中 → 黃框草稿卡（加進名單／確認細節／✕）。
    SHD[格子 key]＝{st:'in'|'busy'|'done'|'err',url,t0,j,m}；key＝"區|餐"，右上「＋ 新增店家」是 "top"。 */
 var SHD={};
-function shdParts(k){if(k==='top')return {sr:SHD.top&&SHD.top.sr||'',m:''};if(k==='fam'){const F=SHD.fam||{};return {sr:'',m:F.m||'',d:F.d||0};}const [sr,m]=k.split('|');return {sr:SHOP_RG.some(x=>x.k===sr)?sr:'',m:RS_MEALS.includes(m)?m:''};}
+function shdParts(k){const B=SHD[k];if(/^bg/.test(k)&&B)return {sr:B.sr||'',m:B.m||'',d:B.d||0};if(k==='top')return {sr:SHD.top&&SHD.top.sr||'',m:SHD.top&&SHD.top.m||'',d:SHD.top&&SHD.top.d||0};if(k==='fam'){const F=SHD.fam||{};return {sr:'',m:F.m||'',d:F.d||0};}const [sr,m]=k.split('|');return {sr:SHOP_RG.some(x=>x.k===sr)?sr:'',m:RS_MEALS.includes(m)?m:''};}
 function shdHTML(k){const D=SHD[k];if(!D)return '';const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const P=shdParts(k),R=shopRG(P.sr),lab=k==='fam'?(P.d?`推薦一家到 ${rsDayLab(P.d).replace(/（.*/,'')} ${P.m}`:'推薦一家'):k==='top'?'新增店家':`＋ 加一家${P.m||''}到${R?R.n:'這一區'}`,ka=esc(k);
   if(D.st==='busy')return `<div class="shd shd-busy" data-shdk="${ka}"><b class="shd-h">查詢中・<span data-shdt>${Math.round((Date.now()-D.t0)/1000)}</span> 秒</b><p>Google 地圖 → 上網補 Tabelog、招牌菜 → 挑照片（招牌菜當封面）</p><small>大約 20–60 秒，可以先去看別的，查完會出現在這裡</small>${MOB?'<div class="shd-sk"><i></i><span><i></i><i></i><i></i></span></div>':''}</div>`;
