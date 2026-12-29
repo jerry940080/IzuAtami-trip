@@ -2272,6 +2272,12 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 #mapp .hc-more{text-align:center;color:#8a7660;font-size:12.5px;margin:18px 0 8px;line-height:1.8}#mapp .hc-more button{border:0;background:none;color:#c67139;font-weight:800;font-size:13.5px;padding:4px}
 #mapp .sb-list{display:flex;flex-direction:column;gap:12px;margin-top:4px}.sb-v{height:250px!important;touch-action:pan-y}.sb-v.now{box-shadow:0 0 0 3px var(--color-accent,#c67139),0 12px 30px -10px rgba(0,0,0,.4)}.sb-v .sb-bt h2{font-size:22px}.sb-list .sb-go{margin:-4px 6px 0}
 #mapp .sb-full{display:block;width:100%;margin:12px 0 4px;border:0;border-radius:14px;padding:12px;background:var(--color-neutral-900,#2a2420);color:#fff;font:700 14px/1.2 inherit;font-family:inherit}
+.nr-box{margin:10px 0 6px;border:1px solid var(--rule,#e2d6c3);border-radius:14px;background:#fffdf9;overflow:hidden}
+.nr-t{font-size:13px;line-height:1.55;padding:8px 11px;color:#3a2e22}.nr-t b{font-weight:800}.nr-t small{color:#7b6d5c;margin-left:3px}
+.nr-t.far{background:#fdecea}.nr-t em{display:block;font-style:normal;color:#b03a2e;font-weight:800;font-size:12.5px;margin-top:2px}
+.nr-map svg{display:block;width:100%;height:auto}
+.nra{z-index:140}.nra .rsd-box{max-width:380px;text-align:center;padding:22px 20px 18px}.nra-ic{font-size:34px;color:#b03a2e}.nra h3{margin:4px 0 8px;font-size:18px}.nra p{font-size:14px;line-height:1.6;margin:0 0 6px}.nra-s{font-weight:800}
+.nra-b{display:flex;gap:10px;justify-content:center;margin-top:12px}.nra-b button{flex:1;border:1.5px solid #cdbfa8;background:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.nra-b .dl{background:#b03a2e;border-color:#b03a2e;color:#fff}
 </style>
 </head>
 <body>
@@ -4103,8 +4109,9 @@ function rsDetail(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp
   el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true" aria-label="${esc(r.n)}"><button class="rsd-x" data-rsdx aria-label="關閉">×</button>
     ${rsPhs(r).length?`<div class="rsd-gal">${rsPhs(r).map((u,i,A)=>`<div class="rsd-gi"><img src="${u}" alt="${esc(r.n)} ${i+1}">${A.length>1?`<span>${i+1} / ${A.length}</span>`:''}</div>`).join('')}</div>${rsPhs(r).length>1?'<div class="rsd-gh">左右滑看其他照片 ›</div>':''}`:''}<h3>${pri?'<em class="rp p-pri">★ 優先</em> ':''}${esc(r.n)}</h3><div class="rsd-ch">${chips.map(c=>`<span>${c}</span>`).join('')}</div>
     ${vid}${r.note?`<p class="rsd-note">${esc(r.note)}</p>`:''}
+    ${nearBox(rsLL(r),r.n)}
     <div class="rsd-act"><a href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>${RSP.can&&r.d&&r.st!=='in'?`<button data-rspri="${r.d}|${r.m}|${r.id}" data-rsdx>${pri?'★ 取消優先':'☆ 設為優先'}</button>`:''}</div></div>`;
-  el.hidden=false;document.body.style.overflow='hidden';el.querySelector('.rsd-x').focus();}
+  el.hidden=false;document.body.style.overflow='hidden';el.querySelector('.rsd-x').focus();nearPaint(el);}
 function rsDetClose(){const el=document.getElementById('rsDet');if(!el)return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';} // 清掉 iframe，影片才會停
 function rsToast(t){let el=document.getElementById('rsToast');if(!el){el=document.createElement('div');el.id='rsToast';document.body.appendChild(el);}
   el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600);}
@@ -4340,6 +4347,8 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
       +(kept.length?`<br>原本有填的沒改：${e(kept.join('、'))}`:'')+(S.caveats?`<br>⚠ ${e(S.caveats)}`:'')
       +(src.length?`<br>來源：${src.map((u,i)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${i+1}</a>`).join(' ')}`:'')
       +`<br><small>網路上查到的資料可能過時，存之前看一下黃色的欄位${j.quota?`・你今天還能查 ${Math.max(0,j.quota.userMax-j.quota.user)} 次`:''}${j.gquota?`・Google 本月 ${j.gquota.used}/${j.gquota.max}`+(j.gquota.photosMax?`、照片 ${j.gquota.photos}/${j.gquota.photosMax} 張`:''):''}</small></details>`;
+    if(RSE.ll){box.insertAdjacentHTML('beforeend',nearBox(RSE.ll,el.querySelector('#rseN').value.trim()));nearPaint(box);const NR=await nearInfo(RSE.ll);
+      if(NR&&NR.far)nearAsk(NR,el.querySelector('#rseN').value.trim(),RSE.id?(()=>{const d=el.querySelector('[data-rsedel]');if(d)d.click();}):(()=>rsEdClose(1)),RSE.id?'刪除這家店':'不要這家（不存）');}
     rsEdStep2(el);rsEsSum(el);}
   catch(err){box.className='gp aip w';box.innerHTML='查不到：'+e(err&&err.m||'網路錯誤，請稍後再試')+(el.classList.contains('s1')?'<br>可以再試一次，或按下面「手動填寫」':'');}
   clearInterval(tmr);b.disabled=false;b.textContent=bt;}
@@ -4552,6 +4561,7 @@ function shopDetailM(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&
     ${ln('📅',cl||(wk?'沒有固定公休':'公休還沒填'),wk)}
     ${rvg?ln('📞',esc(rvg),tel&&!rvg.includes(tel)?esc(tel):''):ln('📞','訂位還沒填','')}
     ${ns?ln('🚉',ns.txt,''):''}
+    ${nearBox(rsLL(r),r.n)}
     ${ln('🗓',sch,schHint)}
     ${r.by&&r.fam?ln('🙋','推薦人：'+esc(r.by),''):''}
     ${r.note?`<div class="sh-h5">介紹</div><p class="shm-n">${esc(r.note)}</p>`:''}
@@ -4577,7 +4587,7 @@ function shopDetailHTML(r){const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&'
     <div class="sh-sub">${R?`<i style="background:${R.col}"></i>${R.n}`:'還沒分區'}${r.c?'・'+esc(r.c):''}</div>
     ${pills?`<div class="sh2-p">${pills}</div>`:''}
     ${SM.length||one?`<div class="sh-h5">營業</div>${SM.map(ses).join('')}${one}`:''}
-    <dl class="sh2-k">${!SM.length&&!one?row('營業','<span class="tbd">還沒填</span>'):''}${row('訂位',rvs?esc(rvs):'')}${row('車站',ns?ns.txt:'')}
+    <dl class="sh2-k">${!SM.length&&!one?row('營業','<span class="tbd">還沒填</span>'):''}${row('訂位',rvs?esc(rvs):'')}${row('車站',ns?ns.txt:'')}</dl>${nearBox(rsLL(r),r.n)}<dl class="sh2-k">
     ${other.length||!SM.length?row('排程',SL.length?(SM.length?other:SL).map(slt).join(' '):'<span class="sh-t no">還沒排（到一週表排）</span>'):''}
     ${row('推薦人',r.by&&r.fam?esc(r.by):'')}${row('介紹',r.note?`<span style="white-space:pre-line">${esc(r.note)}</span>`:'')}</dl>
     ${vid?`<div class="sh-h5">推薦影片</div><button class="sh-yt" data-shyt="${vid}|${ytStart(r.v)}" style="background-image:url('https://i.ytimg.com/vi/${vid}/hqdefault.jpg')" aria-label="播放影片"><span>▶</span></button>`:''}
@@ -4694,17 +4704,20 @@ function shdHTML(k){const D=SHD[k];if(!D)return '';const esc=t=>String(t==null?'
       <b class="shd-n">${esc(S.name||'（沒有店名）')}</b><small>${[esc(S.cuisine),esc(pr),typeof S.google_rating==='number'?'⭐ '+S.google_rating:''].filter(Boolean).join(' · ')||'&nbsp;'}</small>
       <small class="shd-hr">🕐 ${hr?esc(hr):'營業時間沒查到'}${cl?` <em class="sh-off">${esc(cl)}</em>`:''}</small>${k==='top'||k==='fam'?`<small class="shd-rg">→ 會放在：${reg?reg.n:'還沒分區'}${k==='fam'&&P.d?`・${rsDayLab(P.d).replace(/（.*/,'')} ${P.m}`:''}</small>`:''}
       ${S.found===false?'<small class="shd-w">⚠ 不確定有沒有找對店，按「確認細節」看一下</small>':''}
+      ${nearBox(typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null,S.name)}
       <div class="shd-acts"><button class="p" data-shdok="${ka}">✓ ${RSP.own?'加進名單':'送出推薦'}</button><button data-shded="${ka}">✎ 確認細節</button><button data-shdx="${ka}" aria-label="不要這家">✕</button></div></div>`;
     return `<div class="sh-card shd-draft" data-shdk="${ka}"><span class="shd-tag">新的・還沒存</span>${ph?`<div class="sh-cph" style="background-image:url('${ph}')"></div>`:'<div class="sh-cph none"><i>🍽</i>沒有照片</div>'}
       <div class="sh-cb"><div class="sh-cn"><b>${esc(S.name||'（沒有店名）')}</b></div><small>${[esc(S.cuisine),esc(pr)].filter(Boolean).join('・')||'&nbsp;'}</small>
       <small class="sh-hr">🕐 ${hr?esc(hr):'營業時間沒查到'}${cl?` <em class="sh-off">${esc(cl)}</em>`:''}</small>${k==='top'?`<small class="shd-rg">→ 會放在：${reg?reg.n:'還沒分區'}</small>`:''}
       ${S.found===false?'<small class="shd-w">⚠ 不確定有沒有找對店，按「確認細節」看一下</small>':''}
+      ${nearBox(typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null,S.name)}
       <div class="shd-acts"><button class="p" data-shdok="${ka}">✓ ${RSP.own?'加進名單':'送出推薦'}</button><button data-shded="${ka}">✎ 確認細節</button><button data-shdx="${ka}" aria-label="不要這家">✕</button></div></div></div>`;}
   const ai=RSP.ai?`<button class="shd-go" data-shdgo="${ka}">🔍 自動查資料</button>`:`<small class="shd-w">${RSP.st!=='ok'?'登入記帳後才能自動查資料':'主辦人還沒設定自動查資料'}</small>`;
   return `<div class="shd shd-in" data-shdk="${ka}"><b class="shd-h">${esc(lab)}</b>
     <input data-shdin="${ka}" value="${esc(D.url)}" placeholder="貼上 Google 地圖連結（分享 → 複製連結）" aria-label="Google 地圖連結" inputmode="url" autocomplete="off">
     ${D.st==='err'?`<small class="shd-w">查不到：${esc(D.m)}，可以再試一次或手動填</small>`:''}
     <div class="shd-row">${ai}<button class="shd-l" data-shdman="${ka}">手動填 ›</button><button class="shd-l x" data-shdx="${ka}">取消</button></div></div>`;}
+{const _rr=renderResto;renderResto=function(){const r=_rr.apply(this,arguments);try{nearPaint(document);}catch(e){}return r;};}
 function shdRedraw(focus){renderResto();if(focus){const i=document.querySelector(`#resto [data-shdin="${CSS.escape(focus)}"],#maInfo [data-shdin="${CSS.escape(focus)}"]`)||document.querySelector(`[data-shdin="${CSS.escape(focus)}"]`);if(i){i.focus();i.scrollIntoView({block:'nearest'});}}}
 var SHD_T=0;function shdTick(){const busy=Object.keys(SHD).some(k=>SHD[k].st==='busy');document.querySelectorAll('[data-shdk]').forEach(el=>{const D=SHD[el.dataset.shdk],t=el.querySelector('[data-shdt]');if(D&&t)t.textContent=Math.round((Date.now()-D.t0)/1000);});if(!busy){clearInterval(SHD_T);SHD_T=0;}}
 async function shdGo(k){const D=SHD[k];if(!D)return;const inp=document.querySelector(`[data-shdin="${CSS.escape(k)}"]`);if(inp)D.url=inp.value.trim();
@@ -4712,7 +4725,7 @@ async function shdGo(k){const D=SHD[k];if(!D)return;const inp=document.querySele
   const P=shdParts(k),R=shopRG(P.sr||shopRegLL(g.ll||null));D.st='busy';D.t0=Date.now();shdRedraw();if(!SHD_T)SHD_T=setInterval(shdTick,1000);
   try{D.j=await rsAiReq({q:g.name||'',url:D.url,area:R?R.n:'',when:P.m||'',photos:true});
     const ph=(D.j.shop.photos||[]).filter(u=>typeof u==='string'&&/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<210000).slice(0,6);D.j.shop.photos=await Promise.all(ph.map(u=>rsShrink(u)));
-    if(SHD[k]===D){D.st='done';shdRedraw();}}
+    if(SHD[k]===D){D.st='done';shdRedraw();const S=D.j.shop,ll=typeof S.lat==='number'&&typeof S.lng==='number'?[S.lat,S.lng]:null;if(ll){const R=await nearInfo(ll);if(R&&R.far&&SHD[k]===D)nearAsk(R,S.name,()=>{delete SHD[k];shdRedraw();rsToast('已刪掉：'+(S.name||''));});}}}
   catch(e){if(SHD[k]===D){D.st='err';D.m=e&&e.m||'網路錯誤，請稍後再試';shdRedraw(k);}}}
 function shdFields(k){const D=SHD[k],S=D.j.shop,P=shdParts(k),Sv=x=>({stringValue:String(x==null?'':x).trim()}),o=x=>x||{};
   const ll=typeof S.lat==='number'&&typeof S.lng==='number'&&Math.abs(S.lat-36)<10&&Math.abs(S.lng-138)<10?[+S.lat.toFixed(5),+S.lng.toFixed(5)]:null;
@@ -4751,10 +4764,10 @@ function shopSheet(id){const r=rsFind(id);if(!r)return;let el=document.getElemen
     el.addEventListener('click',e=>{const t=e.target;if(t===el||t.closest('[data-shx]')){shopSheetClose();return;}let q;
       if(q=t.closest('[data-shcv]')){e.preventDefault();e.stopPropagation();shopSetCover(el.dataset.id,+q.dataset.shcv);return;}
       if(q=t.closest('[data-shth]')){SHG[el.dataset.id]=+q.dataset.shth;shopSheetRefresh();return;}const f=t.closest('[data-full]');if(f){e.preventDefault();openCard(f.dataset.full);return;}if(shopClick(t)||rsClick(t))e.preventDefault();});}
-  el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true"><button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}</div>`;shopGalBind(el);el.dataset.id=id;el.hidden=false;document.body.style.overflow='hidden';}
+  el.innerHTML=`<div class="rsd-box" role="dialog" aria-modal="true"><button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}</div>`;shopGalBind(el);nearPaint(el);el.dataset.id=id;el.hidden=false;document.body.style.overflow='hidden';}
 document.addEventListener('keydown',e=>{const el=document.getElementById('shSh');if(!el||el.hidden||document.getElementById('rsEd')?.hidden===false||!lb.hidden||Date.now()-(lb._closedAt||0)<80)return;if(e.key==='Escape')shopSheetClose();});
 function shopSheetClose(){const el=document.getElementById('shSh');if(!el)return;el.hidden=true;el.innerHTML='';document.body.style.overflow='';}
-function shopSheetRefresh(){const el=document.getElementById('shSh');if(el&&!el.hidden){const r=rsFind(el.dataset.id);if(r){el.querySelector('.rsd-box').innerHTML=`<button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}`;shopGalBind(el);}else shopSheetClose();}}
+function shopSheetRefresh(){const el=document.getElementById('shSh');if(el&&!el.hidden){const r=rsFind(el.dataset.id);if(r){el.querySelector('.rsd-box').innerHTML=`<button class="rsd-x" data-shx aria-label="關閉">×</button>${shopDetailHTML(r)}`;shopGalBind(el);nearPaint(el);}else shopSheetClose();}}
 async function shopPick(id,dn,m,noToggle){const r=rsBase(rsFind(id));if(!r)return;
   if(!RSP.own||!r.doc){rsToast(RSP.can?'只有主辦人、共辦人可以排進行程':'要先登入記帳（主辦人或共辦人）才能排');return;}
   const SL=shopSlotsOf(r),i=SL.findIndex(x=>x.d===dn&&x.m===m);
@@ -4914,6 +4927,47 @@ setTimeout(()=>tileWatch(document),0);
 /* 最近的車站與距離（直線 ×1.3 當步行距離、每分鐘 80 m） */
 function nearStation(ll){if(!ll)return null;let best=null;for(const k in P){if(!NAMES[k]||NAMES[k][1]!=='station'||k==='taipei')continue;const q=P[k],dy=(q[0]-ll[0])*111320,dx=(q[1]-ll[1])*111320*Math.cos(ll[0]*Math.PI/180),d=Math.hypot(dx,dy);if(!best||d<best.d)best={k,d,n:NAMES[k][0]};}
   if(!best||best.d>6000)return null;const w=best.d*1.3;return Object.assign(best,{txt:`🚉 ${best.n} ${best.d<1000?Math.round(best.d/10)*10+' m':(best.d/1000).toFixed(1)+' km'}${w<2500?'・走路約 '+Math.max(1,Math.round(w/80))+' 分':''}`});}
+/* 離行程最近的景點／住宿與交通時間（變更（二百零二））：開車、走路照實際道路（OSRM），電車用估的；超過 NEAR_FAR 分鐘算偏離行程 */
+const NEAR_FAR=20,NEAR_SZ={sz:1,nh:1,sm:1};
+var NEAR_C=null,NEAR_M={};try{NEAR_C=JSON.parse(localStorage.getItem('izu-near')||'{}')}catch(e){NEAR_C={};}
+function nearCands(){const o={};DAYS.forEach(d=>[...(d.stops||[]),...(d.rainStops||[])].forEach(s=>{if(s.k==='選項'||s.k==='提醒')return;const L=locOf(s);if(!L||!P[L]||!NAMES[L]||!/^(spot|hotel)$/.test(NAMES[L][1]))return;(o[L]=o[L]||{k:L,n:NAMES[L][0],days:new Set()}).days.add(d.n);}));return Object.values(o);}
+function geoD(a,b){const dy=(a[0]-b[0])*111320,dx=(a[1]-b[1])*111320*Math.cos(a[0]*Math.PI/180);return Math.hypot(dx,dy);}
+async function osrm(a,b,car){const key=(car?'c':'w')+a.map(x=>x.toFixed(4))+b.map(x=>x.toFixed(4));if(NEAR_C[key])return NEAR_C[key];
+  const u=`https://routing.openstreetmap.de/routed-${car?'car':'foot'}/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=simplified&geometries=geojson`;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+  try{const r=await fetch(u,{signal:ac.signal});clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json(),R=j.routes&&j.routes[0];if(!R)throw 0;
+    let g=R.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]);if(g.length>80){const st=Math.ceil(g.length/80);g=g.filter((x,i)=>i%st===0||i===g.length-1);}
+    const v={s:Math.round(R.duration),m:Math.round(R.distance),g};NEAR_C[key]=v;try{localStorage.setItem('izu-near',JSON.stringify(NEAR_C));}catch(e){NEAR_C={};NEAR_C[key]=v;}return v;}
+  catch(e){clearTimeout(tm);return null;}}
+async function nearInfo(ll){if(!ll)return null;const id=ll.join(',');if(NEAR_M[id])return NEAR_M[id];
+  const C=nearCands().map(c=>({...c,d:geoD(ll,P[c.k])})).sort((a,b)=>a.d-b.d),c=C[0];if(!c)return null;const to=P[c.k],rg=shopRegLL(ll),sz=!!NEAR_SZ[rg];
+  let R={k:c.k,n:c.n,days:[...c.days].sort(),d:c.d,rg};if(c.d<60){Object.assign(R,{self:1,min:0,m:0,mode:'walk',far:false});NEAR_M[id]=R;return R;}
+  if(c.d<(sz?1000:1500)){const o=await osrm(ll,to,false);Object.assign(R,{mode:'walk',min:o?Math.max(1,Math.round(o.s/60)):Math.max(1,Math.round(c.d*1.3/80)),m:o?o.m:Math.round(c.d*1.3),g:o?o.g:null,est:!o});}
+  else if(sz){const o=await osrm(ll,to,true);Object.assign(R,{mode:'car',min:o?Math.max(1,Math.round(o.s/60)):Math.round(c.d*1.4/1000/30*60)+3,m:o?o.m:Math.round(c.d*1.4),g:o?o.g:null,est:!o});}
+  else{const a=nearStation(ll),b=nearStation(to);
+    if(a&&b&&a.k!==b.k){const ride=geoD(P[a.k],P[b.k])*1.25,wk=(a.d+b.d)*1.3;Object.assign(R,{mode:'train',min:Math.round(wk/80+ride/1000/40*60+6),m:Math.round(ride+wk),g:null,est:true,sa:a.n,sb:b.n});}
+    else{const o=await osrm(ll,to,false);Object.assign(R,{mode:'walk',min:o?Math.max(1,Math.round(o.s/60)):Math.max(1,Math.round(c.d*1.3/80)),m:o?o.m:Math.round(c.d*1.3),g:o?o.g:null,est:!o});}}
+  R.far=R.min>NEAR_FAR;NEAR_M[id]=R;return R;}
+const nearKm=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+function nearTxt(R){if(!R)return '';if(R.self)return `✓ 就在行程裡：<b>${R.n}</b>（${R.days.map(n=>DAYS[n-1].date).join('、')}）`;const md={walk:'走路',car:'開車',train:'搭電車'}[R.mode],dl=R.days.map(n=>DAYS[n-1].date).join('、');
+  return `離 <b>${R.n}</b>（${dl}）${md}${R.est?'約':''} <b>${R.min} 分</b>・${nearKm(R.m)}${R.mode==='train'?`<small>（${R.sa} → ${R.sb}，含走到車站，估的）</small>`:R.est?'<small>（估的）</small>':''}`;}
+/* 在 .nr-box[data-ll] 裡畫：一行文字＋小地圖（店、最近的地點、路線） */
+function nearPaint(root){(root||document).querySelectorAll('.nr-box[data-ll]:not([data-done])').forEach(async box=>{box.dataset.done=1;const ll=box.dataset.ll.split(',').map(Number);if(ll.length!==2||!isFinite(ll[0]))return;
+  box.innerHTML='<div class="nr-t">🧭 算離行程多遠…</div>';const R=await nearInfo(ll);if(!R||!box.isConnected){box.remove();return;}
+  const ik='nrx'+Math.abs(Math.round(ll[0]*1e4)*7+Math.round(ll[1]*1e4)),nm=box.dataset.nm||'這家店';P[ik]=ll;NAMES[ik]=[nm,'spot'];
+  const W=MOB?340:380,H=MOB?190:200;
+  box.innerHTML=`<div class="nr-t${R.far?' far':''}">🧭 ${nearTxt(R)}${R.far?`<em>⚠ 離行程較遠（超過 ${NEAR_FAR} 分）</em>`:''}</div><div class="nr-map"></div>`;
+  const mp=box.querySelector('.nr-map');if(R.self){box.querySelector('.nr-map').remove();return;}mp.innerHTML=buildMap({pts:[R.k,ik],legs:[],labels:{[R.k]:'b',[ik]:'t'},minSpan:R.mode==='car'?.02:.006},{W,H,pad:40,aria:'離行程最近的地點'});
+  const svg=mp.querySelector('svg');if(!svg||R.self)return;const G=mapGeo(svg);if(!G)return;const pts=R.g||[ll,P[R.k]],col={walk:'#5d6b74',car:'#c0392b',train:'#2b4c7e'}[R.mode];
+  const d='M'+pts.map(q=>G.pt(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join('L'),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','nr-line');g.setAttribute('pointer-events','none');
+  g.innerHTML=`<path d="${d}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" ${R.g?'':'stroke-dasharray="7 6"'} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  const mk=svg.querySelector(':scope>.mks');if(mk)mk.before(g);else svg.appendChild(g);const me=svg.querySelector(`.mk[data-key="${ik}"] circle`);if(me)me.setAttribute('fill','#c67139');try{layoutLabels(svg);}catch(e){}});}
+function nearBox(ll,nm){return ll?`<div class="nr-box" data-ll="${ll.join(',')}" data-nm="${String(nm||'').replace(/[&<>"]/g,'')}"></div>`:'';}
+/* 搜尋結果偏離行程：跳出詢問，選刪掉就執行 del */
+function nearAsk(R,nm,del,delTxt){let el=document.getElementById('nrAsk');if(!el){el=document.createElement('div');el.id='nrAsk';el.className='rsd nra';document.body.appendChild(el);}
+  const md={walk:'走路',car:'開車',train:'搭電車'}[R.mode];
+  el.innerHTML=`<div class="rsd-box" role="alertdialog" aria-modal="true"><div class="nra-ic">⚠</div><h3>這家離行程有點遠</h3><p><b>${String(nm||'').replace(/[&<>"]/g,'')}</b> 離最近的行程地點「${R.n}」${md}${R.est?'約':''} ${R.min} 分（${nearKm(R.m)}），超過 ${NEAR_FAR} 分鐘。</p><p class="nra-s">要刪掉這筆嗎？</p><div class="nra-b"><button class="dl" data-nra="del">${delTxt||'刪掉這家'}</button><button data-nra="keep">保留</button></div></div>`;
+  el.hidden=false;el.onclick=e=>{const b=e.target.closest('[data-nra]');if(!b&&e.target!==el)return;el.hidden=true;if(b&&b.dataset.nra==='del')del();};}
 function rsStLine(svg,key){svg.querySelectorAll('.st-line').forEach(x=>x.remove());const G=mapGeo(svg),ll=P[key],ns=nearStation(ll);if(!G||!ns)return;
   const [ax,ay]=G.pt(ll[0],ll[1]),[bx,by]=G.pt(P[ns.k][0],P[ns.k][1]),g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','st-line');g.setAttribute('pointer-events','none');
   g.innerHTML=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#2b4c7e" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/><circle cx="${bx}" cy="${by}" r="5" fill="#2b4c7e" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
