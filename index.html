@@ -4407,7 +4407,7 @@ async function rsAdm(kind,id,val){const r=rsFind(id);if(!r||!r.doc)return;
     setTimeout(rsFetchFam,600);
   }catch(e){rsErr(e);}}
 /* 主辦人的編輯面板：原地改店名、料理、日期餐別、價格、影片、Google 地圖連結、備註、照片（不再跳到記帳工具） */
-const RSE={id:'',d:0,m:'',phs:[],vs:[],dirty:0};
+const RSE={id:'',d:0,m:'',phs:[],vs:[],dirty:0,sid:0};var RSEQ=0;
 /* 店家影片（變更 211）：restos 的 videos＝['網址|標題',…]（最多 8 支），video＝第一支（舊欄位，記帳工具也讀）。rsVids(r)＝[{u,t,id}]，id＝YouTube 影片代號 */
 function rsVids(r){const o=[],seen=new Set();[].concat((r&&r.vs)||[],r&&r.v?[r.v]:[]).forEach(x=>{const i=String(x).indexOf('|'),u=(i>0?String(x).slice(0,i):String(x)).trim(),t=i>0?String(x).slice(i+1):'';if(!/^https:\/\/[^\s"<>]+$/.test(u))return;const id=ytId(u),k=id||u;if(seen.has(k))return;seen.add(k);o.push({u,t,id});});return o.slice(0,8);}
 const rsVStr=v=>v.u+(v.t?'|'+String(v.t).replace(/\|/g,'／').slice(0,120):'');
@@ -4428,7 +4428,7 @@ function rsEdit(id,add){if(!RSP.ai&&RSP.st!=='loading'){rsPriLoad().then(()=>{co
     el.addEventListener('change',e=>{if(e.target.matches('input[type=file]'))rsEdFiles(e.target);});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!el.hidden)rsEdClose();});}
   const ss0=['午餐','晚餐'].map(m=>shopSs(r,m)),sp=!add&&ss0.some(s=>s.hr||s.lo||s.p||s.mn);
-  Object.assign(RSE,{id,add:!!add,d:r.d,m:r.m,phs:rsPhs(r).slice(),ll:r.ll||null,dirty:0,cl:add?[]:shopCl(r).slice(),ci:add?false:shopCi(r),rk:r.rk||'',ms:(r.ms||[]).slice(),sr:r.sr||'',sp,card:r.card||'',vs:add?[]:rsVids(r)});const num=x=>x!=null&&isFinite(x)?x:'';
+  Object.assign(RSE,{id,add:!!add,d:r.d,m:r.m,phs:rsPhs(r).slice(),ll:r.ll||null,dirty:0,cl:add?[]:shopCl(r).slice(),ci:add?false:shopCi(r),rk:r.rk||'',ms:(r.ms||[]).slice(),sr:r.sr||'',sp,card:r.card||'',vs:add?[]:rsVids(r),sid:++RSEQ});const num=x=>x!=null&&isFinite(x)?x:'';
   const inp=(k,lab,v,ph)=>`<div class="f"><label for="rse${k}">${lab}</label><input id="rse${k}" value="${esc(v)}"${ph?` placeholder="${ph}"`:''}></div>`;
   const ti=(k,v,ph)=>`<input id="rse${k}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}">`;
   const sec=(k,ic,t,ed)=>`<div class="ec" data-es="${k}"><div class="ec-h"><b>${ic} ${t}</b><button type="button" class="ec-e" data-eso="${k}">✎ 修改</button></div><div class="ev" data-esv="${k}"></div><div class="ee">${ed}</div></div>`;
@@ -4576,8 +4576,11 @@ function rsEdVs(){const b=document.getElementById('rseVs');if(!b)return;const es
   b.innerHTML=RSE.vs.length?RSE.vs.map((v,i)=>`<div class="rse-v${i?'':' main'}">${v.id?`<span class="th" style="background-image:url('https://i.ytimg.com/vi/${v.id}/mqdefault.jpg')"></span>`:'<span class="th none">▶</span>'}<span class="tt"><b>${esc(v.t)||(v.id?'YouTube 影片':'影片連結')}</b><small>${i?'':'主影片・'}${esc(v.u.replace(/^https:\/\/(www\.)?/,'').slice(0,40))}</small></span>${i?`<button type="button" data-rsevup="${i}" title="設為主影片">⬆</button>`:''}<button type="button" data-rsevrm="${i}" aria-label="拿掉這支">✕</button></div>`).join(''):'<p class="rse-vn">還沒有影片。貼 YouTube 網址，或按「🔍 幫我找影片」。</p>';}
 function rsVAdd(list){let n=0;for(const v of list){const u=String(v.url||v.u||v).trim(),id=ytId(u);if(!/^https:\/\/[^\s"<>]+$/.test(u))continue;if(RSE.vs.some(x=>(id&&x.id===id)||x.u===u))continue;if(RSE.vs.length>=8)break;RSE.vs.push({u:id?'https://www.youtube.com/watch?v='+id:u,t:String(v.title||v.t||'').slice(0,120),id});n++;}return n;}
 async function rsVFind(el,b){const q=el.querySelector('#rseN').value.trim();if(!q)return rsToast('先填店名');if(!RSP.ai)return rsToast('主辦人還沒設定自動查資料的網址');
-  const R=shopRG(RSE.sr||shopRegLL(RSE.ll));b.disabled=true;const o=b.textContent;b.textContent='找影片中…';
-  try{const j=await rsAiReq({q,area:R?R.n:'',only:'videos'});const n=rsVAdd(j.videos||[]);if(n){RSE.dirty=1;rsEdVs();rsEsSum(el);rsEdAuto(el);}rsToast(n?`找到 ${n} 支影片${j.via&&j.via!=='youtube'?'（AI 網路搜尋）':''}`:'沒找到這家店的影片，可以自己貼網址');}
+  const R=shopRG(RSE.sr||shopRegLL(RSE.ll));b.disabled=true;const o=b.textContent;b.textContent='找影片中…（可以先關掉，找到會自動存）';
+  const sid=RSE.sid,id=RSE.add?'':RSE.id; // 找的時候可以關掉面板、去看別家：回來時面板已經不是同一家，就直接存進那家店
+  try{const j=await rsAiReq({q,area:R?R.n:'',only:'videos'});
+    if(el.hidden||RSE.sid!==sid){if(id)shzVSave(id,j.videos||[],j.via);else rsToast((j.videos||[]).length?`找到影片了，但「${q}」還沒加進名單，請重新新增一次`:'沒找到這家店的影片');return;}
+    const n=rsVAdd(j.videos||[]);if(n){RSE.dirty=1;rsEdVs();rsEsSum(el);rsEdAuto(el);}rsToast(n?`找到 ${n} 支影片${j.via&&j.via!=='youtube'?'（AI 網路搜尋）':''}`:'沒找到這家店的影片，可以自己貼網址');}
   catch(e){rsToast('找影片失敗：'+(e.m||e.message||e));}finally{b.disabled=false;b.textContent=o;}}
 function rsEdPh(){const b=document.getElementById('rsePh');if(!b)return;
   b.innerHTML=RSE.phs.map((u,i)=>`<div class="ph${i?'':' cv'}"><img src="${u}" alt="" data-rsecv="${i}" title="${i?'設為封面':'封面'}">${i?'<span class="cvh">★ 設為封面</span>':'<i>封面</i>'}<button data-rsep="${i}" aria-label="拿掉這張">✕</button></div>`).join('')+(RSE.phs.length<6?'<label class="phadd" title="加照片">＋<input type="file" accept="image/*" multiple hidden></label>':'');
@@ -4964,10 +4967,10 @@ function shzStopVid(b){const f=b.querySelector('.shzy-f iframe');if(f){const r=r
 function shzRepl(b,pg){const r=rsFind(b.dataset.shsel);if(!r)return;const o=b.querySelector(`.shzd-pg[data-pg="${pg}"]`);if(!o)return;const t=document.createElement('div');t.innerHTML=pg==='ph'?shzPhHTML(r):pg==='vd'?shzVdHTML(r):shzInfoHTML(r);o.replaceWith(t.firstElementChild);shzPage(b,b.dataset.pg||pg);
   const n=b.querySelector(`.shzd-tab [data-shzpg="${pg}"] em`);if(n)n.textContent=pg==='ph'?shopGalPhs(r).length:rsVids(r).length;}
 async function shzVSave(id,add,via){const r=rsFind(id);if(!r||!r.doc)return;const cur=rsVids(r);let n=0;for(const v of add){const u=String(v.url||v).trim(),yid=ytId(u);if(!/^https:\/\/[^\s"<>]+$/.test(u)||cur.some(x=>(yid&&x.id===yid)||x.u===u)||cur.length>=8)continue;cur.push({u:yid?'https://www.youtube.com/watch?v='+yid:u,t:String(v.title||'').slice(0,120),id:yid});n++;}
-  if(!n)return rsToast(add.length?'這些影片已經在清單裡了':'沒找到這家店的影片，可以自己貼網址');
+  if(!n)return rsToast(`${r.n}：`+(add.length?'這些影片已經在清單裡了':'沒找到影片，可以自己貼網址'));
   const vs=cur.map(rsVStr),S=x=>({stringValue:x});
   try{await rsDocReq(r.doc,'PATCH',{video:S(cur[0].u),videos:{arrayValue:{values:vs.map(S)}}},['video','videos'],'currentDocument.exists=true');
-    rsLocal(L=>L.map(x=>x.id===r.id?{...x,v:cur[0].u,vs}:x));rsToast(`加了 ${n} 支影片${via&&via!=='youtube'?'（AI 網路搜尋找到的）':''}`);
+    rsLocal(L=>L.map(x=>x.id===r.id?{...x,v:cur[0].u,vs}:x));rsToast(`${r.n}：加了 ${n} 支影片${via&&via!=='youtube'?'（AI 網路搜尋找到的）':''}`);
     SHZV[id]=Math.max(0,cur.length-n);const b=document.querySelector(`#resto .shz-b.op[data-shsel="${CSS.escape(id)}"]`);if(b)shzRepl(b,'vd');}catch(e){rsErr(e);}}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=document.querySelector('.shz-b.op');if(!b)return;if([...document.querySelectorAll('.rsd')].some(x=>!x.hidden&&x.offsetParent)||(typeof lb!=='undefined'&&(!lb.hidden||Date.now()-(lb._closedAt||0)<300)))return;shzClose(b);});
 function shzOpen(b){document.querySelectorAll('.shz-b.op').forEach(x=>{if(x!==b)shzClose(x);});const r=rsFind(b.dataset.shsel);if(!r)return;
