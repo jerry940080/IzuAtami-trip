@@ -4914,7 +4914,9 @@ async function shopFillPh(r,quiet){const b=rsBase(r)||r;if(!RSP.ai){rsToast('還
     let out=cur.slice();for(const u of got){if(out.length>=PH_NEED)break;if(!out.includes(u))out.push(u);}out=await rsPhFit(out);
     const add=out.length-cur.length;
     if(add>0){await rsDocReq(b.doc,'PATCH',{photos:{arrayValue:{values:out.map(u=>({stringValue:u}))}}},['photos'],'currentDocument.exists=true');rsLocal(L=>L.map(x=>(x.id===b.id||x.base===b.id)?{...x,phs:out}:x));}
-    if(!quiet)rsToast(add>0?`已補 ${add} 張：${b.n}（現在 ${out.length} 張${j.name&&j.name!==b.n?'，Google 上的店名是「'+j.name+'」':''}）`:`${b.n}：Google 上沒有更多照片`);
+    if(add<=0&&j.why)PHERR[b.id]=j.why;
+    if(!quiet)rsToast(add>0?`已補 ${add} 張：${b.n}（現在 ${out.length} 張${j.name&&j.name!==b.n?'，Google 上的店名是「'+j.name+'」':''}）`:`${b.n}：${j.why||'Google 上沒有更多照片'}`);
+    if(add<=0&&j.why)return -1;
     return add;}
   catch(e){PHERR[b.id]=(e&&(e.m||e.message))||String(e);if(!quiet)rsErr(e);return -1;}finally{delete PHFILL[b.id];rsRefresh();}}
 var PHERR={};

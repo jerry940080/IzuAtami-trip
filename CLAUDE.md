@@ -2682,6 +2682,14 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   - 失敗的那幾次可能已經用掉 Google 文字搜尋與店家詳細的額度（每家各 1 次）。**使用者要重新貼 `tools/ai-worker.js`，再按一次補照片**（只會列還不到 10 張的店）。
 - 驗證：scratchpad `uni/cand.js`（2/16 午餐已定神田勝本，其他店有加入候選、送出 fix:false 的 PATCH）、`kv/t.mjs`（模擬 KV 每秒一次的限制：舊版 3 次全部失敗、新版 3 次都拿到 10 張、照片計數 10）、`check.js` 通過。
 
+### 2026-12-29 變更（二百三十）：補照片失敗時說出原因、Worker 網址顯示本月用量
+使用者重貼 Worker 後補照片仍大多失敗（資料庫只多補了 焼肉とら五 一家），問是不是次數到了。這個環境看不到 Cloudflare KV 與 Google Cloud 的用量，所以改成讓原因看得到：
+- Worker `google()` 回傳 `photoWhy`：Google 上沒有照片／這個月的照片額度用完了（`MONTHLY_PHOTOS`）／Google 回 429（Google Cloud 的 GetPhotoMediaRequest 每日配額用完）／403（金鑰或帳單）／其他狀態碼。`only:'photos'` 回應帶 `why`。
+- 網站 `shopFillPh`：補不到照片又有 `why` 就算失敗，原因進 `PHERR`，跑完的對話框會列出來。
+- **打開 Worker 網址（GET）多一段 `used`**：本月查詢次數、Google 店家詳細、Google 搜尋、Google 照片各用了幾次／上限（只有計數，沒有其他資料）。
+- 懷疑的原因：照片每月上限 900 張（每次查店家都抓 10 張候選）或使用者在 Google Cloud 設的照片每日配額 300。**使用者要重新貼 `tools/ai-worker.js`**，打開 Worker 網址看 `used`。
+- 驗證：scratchpad `kv/t2.mjs`（正常 10 張、429 的說明、月上限的說明、GET 顯示用量）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

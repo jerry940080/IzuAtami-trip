@@ -186,17 +186,30 @@ async function google(env, q) {
   if (p.servesLunch) meals.push('午餐');
   if (p.servesDinner) meals.push('晚餐');
   const photos = [], photoBy = [];
-  const room = q.photos && (p.photos || []).length ? await gTake(env, 'ph', Math.min(G_CAND, p.photos.length)) : 0;
+  // 變更（二百三十）：記下照片為什麼抓不到（額度用完、Google 拒絕…），回給網站顯示
+  let photoWhy = '';
+  const nG = (p.photos || []).length;
+  const room = q.photos && nG ? await gTake(env, 'ph', Math.min(G_CAND, nG)) : 0;
+  if (q.photos && !nG) photoWhy = 'Google 上這家店沒有照片';
+  else if (q.photos && !room) photoWhy = `這個月的照片額度用完了（每月上限 ${+env.MONTHLY_PHOTOS || 900} 張，Cloudflare 變數 MONTHLY_PHOTOS）`;
+  const bad = {};
   for (const ph of (p.photos || []).slice(0, room)) {
     const r = await fetch(GP + ph.name + '/media?maxWidthPx=480&maxHeightPx=480&key=' + encodeURIComponent(key)).catch(() => null);
-    if (!r || !r.ok) continue;
+    if (!r || !r.ok) { const st = r ? r.status : '連不上'; bad[st] = (bad[st] || 0) + 1; continue; }
     const ty = (r.headers.get('Content-Type') || '').split(';')[0];
     if (!/^image\/(jpeg|png|webp)$/.test(ty)) continue;
     const buf = await r.arrayBuffer();
     if (buf.byteLength > 150 * 1024) continue;
     photos.push({ ty, d: b64(buf), by: (ph.authorAttributions || []).map(a => a.displayName).filter(Boolean) });
   }
+  if (q.photos && room && !photos.length) {
+    const ks = Object.keys(bad);
+    photoWhy = ks.includes('429') ? 'Google 拒絕抓照片（429：Google Cloud 的照片每日配額 GetPhotoMediaRequest per day 用完了，明天再試，或到 Google Cloud 配額頁調高）'
+      : ks.includes('403') ? 'Google 拒絕抓照片（403：金鑰沒有開放 Places API (New) 的照片，或帳單有問題）'
+      : ks.length ? 'Google 抓照片失敗（' + ks.map(k => k + '×' + bad[k]).join('、') + '）' : '照片都太大或格式不對，沒有可用的';
+  }
   return {
+    photoWhy,
     found: true, id, closedForGood: p.businessStatus === 'CLOSED_PERMANENTLY',
     name: (p.displayName && p.displayName.text) || '', address: p.formattedAddress || '',
     lat: p.location ? p.location.latitude : null, lng: p.location ? p.location.longitude : null,
@@ -428,6 +441,13 @@ function merge(c, g) {
   return s;
 }
 
+// 打開 Worker 網址（GET）時顯示這個月用了多少（只有次數，沒有其他資料）
+async function usage(env) {
+  if (!env.AIQ) return null;
+  const m = month(), g = k => env.AIQ.get(k).then(x => +x || 0);
+  const [all, ts, pd, ph] = await Promise.all([g(`am:${m}`), g(`g:${m}:ts`), g(`g:${m}:pd`), g(`g:${m}:ph`)]);
+  return { month: m, 查詢次數: all + ' / ' + (+env.MONTHLY_ALL || 500), Google店家: pd + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google搜尋: ts + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google照片: ph + ' / ' + (+env.MONTHLY_PHOTOS || 900) };
+}
 async function bump(env, uid) {
   if (!env.AIQ) return null;
   const m = month(), ku = `um:${m}:${uid}`, ka = `am:${m}`;
@@ -455,7 +475,7 @@ export default {
         return json({ ok: true, resolved: true, name: p.name || '', lat: p.lat, lng: p.lng, url: /^https:\/\/[^\s"<>]+$/.test(p.url || '') ? p.url : '' }, 200, cors);
       }
     }
-    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ, youtube: !!env.YOUTUBE_KEY, resolve: true }, 200, cors);
+    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ, youtube: !!env.YOUTUBE_KEY, resolve: true, used: await usage(env) }, 200, cors);
     if (!cors['Access-Control-Allow-Origin']) return json({ error: '不允許的來源' }, 403);
     if (!env.ANTHROPIC_API_KEY && !env.GOOGLE_PLACES_KEY) return json({ error: '後端還沒設定金鑰' }, 500, cors);
     try {
@@ -481,7 +501,7 @@ export default {
         const g2 = await google(env, { ...qq, photos: true }).catch(() => ({ skip: 'Google 查詢失敗' }));
         if (!g2 || !g2.found) throw { status: 502, msg: (g2 && g2.skip) || '查不到這家店' };
         const cand2 = g2.photos || [];
-        if (!cand2.length) return json({ ok: true, photos: [], name: g2.name, quota, gquota: await gLeft(env) }, 200, cors);
+        if (!cand2.length) return json({ ok: true, photos: [], why: g2.photoWhy || '', name: g2.name, quota, gquota: await gLeft(env) }, 200, cors);
         const so2 = env.ANTHROPIC_API_KEY && cand2.length > 1 ? await sortPhotos(env, cand2, g2.name, g2.type ? '類型 ' + g2.type : '').catch(() => null) : null;
         const pk2 = pickPhotos(cand2, so2 && so2.list);
         return json({ ok: true, name: g2.name, photos: pk2.idx.map(i => 'data:' + cand2[i].ty + ';base64,' + cand2[i].d), photoBy: [...new Set(pk2.idx.flatMap(i => cand2[i].by))], photoKinds: pk2.kinds, quota, gquota: await gLeft(env) }, 200, cors);
