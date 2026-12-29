@@ -2549,6 +2549,9 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 .shz-t.t1 .shz-in{-webkit-line-clamp:1}
 .shz-t.t2 .shz-in,.shz-t.t2 .shz-hd{display:none}
 .shz-t.t3 .shz-sig{display:none}
+
+/* 變更（二百二十五）：一週表只留下方的「＋ 新增店家」 */
+.rs.wk .rs-add{display:none!important}
 </style>
 </head>
 <body>
@@ -5443,7 +5446,7 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
 function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in').concat(rsPool(dn,m,A,sl));
   const stt=IN.length?`<em class="wk-st ok">✓ 已定：${rsEsc(IN.map(r=>r.n).join('、'))}</em>`:C.length?`<em class="wk-st pend">？${C.length} 家候選，還沒定</em>`:`<em class="wk-st none">！還沒有候選</em>`;
   const need=RSP.own&&!A.length?(rsSlots(dn).find(x=>x.m===m)?`<button class="rs-need" data-rsneed="${dn}|${m}">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${dn}|${m}">這餐要排</button>`):'';
-  let h=`<div class="wk-low" id="wkLow"><div class="wk-hd"><b>${rsDayLab(dn)}${m}</b><span>🕘 預計 ${W.t}${ar?`・📍 ${rsEsc(ar[1])}`:''}</span>${stt}<span class="sp"></span>${need}${W.lock?'':`<button class="wk-add" data-rsadd="">＋ 新增店家</button>`}</div>`;
+  let h=`<div class="wk-low" id="wkLow"><div class="wk-hd"><b>${rsDayLab(dn)}${m}</b><span>🕘 預計 ${W.t}${ar?`・📍 ${rsEsc(ar[1])}`:''}</span>${stt}<span class="sp"></span>${need}<button class="wk-add" data-rsadd="">＋ 新增店家</button></div>`;
   if(W.lock){h+=`<p class="wk-note">這一餐在飯店吃（${rsEsc(IN.map(r=>r.n).join('、'))}），不用另外找店。</p>`;}
   const N=W.top.length+W.no.length;
   if(!N){h+=`<p class="wk-note">${R?`${R.n}還沒有店家。按「＋ 新增店家」貼 Google 地圖連結加一家。`:'這一餐沒有對應的地區（移動日、機場或自理）。'}</p></div>`;return h;}
