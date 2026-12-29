@@ -8,8 +8,8 @@
 //   ANTHROPIC_API_KEY   （類型選 Secret）Claude Console 建的 API 金鑰。不要寫進這個檔案、不要貼在對話裡。
 //   GOOGLE_PLACES_KEY   （類型選 Secret）Google Cloud 建的 API 金鑰（只開 Places API (New)）。
 //   ALLOW_ORIGIN        （選填）預設 https://jerry940080.github.io
-//   MONTHLY_USER        （選填）每個人每個月最多查幾次，預設 100（日本時間每月 1 日歸零）
-//   MONTHLY_ALL         （選填）全部人加起來每個月最多幾次，預設 200（實際上只有兩個人在用：100 × 2）
+//   MONTHLY_USER        （選填）每個人每個月最多查幾次，預設 250（日本時間每月 1 日歸零）
+//   MONTHLY_ALL         （選填）全部人加起來每個月最多幾次，預設 500（兩個人在用：250 × 2；對齊 Google 每月 500 次）
 //                       （2026-12-29 起改成每月計算，舊的 DAILY_USER／DAILY_ALL 已經不用了，可以刪掉）
 //   MONTHLY_GOOGLE      （選填）Google 文字搜尋、店家詳細資料每月最多各打幾次，預設 500（免費額度最少的是每月 1,000 次）
 //   MONTHLY_PHOTOS      （選填）Google 照片每月最多抓幾張，預設 900（照片每月免費約 1,000 張，以官方價目表為準）
@@ -428,7 +428,7 @@ async function bump(env, uid) {
   if (!env.AIQ) return null;
   const m = month(), ku = `um:${m}:${uid}`, ka = `am:${m}`;
   const [nu, na] = await Promise.all([env.AIQ.get(ku), env.AIQ.get(ka)]).then(a => a.map(x => +x || 0));
-  const LU = +env.MONTHLY_USER || 100, LA = +env.MONTHLY_ALL || 200;
+  const LU = +env.MONTHLY_USER || 250, LA = +env.MONTHLY_ALL || 500;
   if (nu >= LU) throw { status: 429, msg: `你這個月已經查了 ${nu} 次（每人每月上限 ${LU} 次），下個月 1 日再試` };
   if (na >= LA) throw { status: 429, msg: `大家這個月已經查了 ${na} 次（每月上限 ${LA} 次），下個月 1 日再試` };
   const opt = { expirationTtl: 40 * 86400 };
