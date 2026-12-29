@@ -2655,6 +2655,17 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - **連結**：`rsUrlKey` 只認得出是哪一家的才給 key（地點代碼 `0x…:0x…`、`cid`／`ftid`／`place_id`、`/maps/place/店名`、短網址本身），搜尋頁、同意頁等通用網址回空字串，不再每家都一樣。
 - 驗證：scratchpad `uni/dup2.js`（同一棟不同店不警告、通用網址與通用名稱不警告、同短網址／同名／名字相近又很近仍警告）、`uni/dup3.js`（真資料 17 家兩兩比對沒有誤判）、`dup/t.js`、`check.js` 通過。
 
+### 2026-12-29 變更（二百二十七）：店家照片只顯示 1 張的原因與修正；補照片到 6 張
+使用者：很多家店圖片只有一張，要補到至少 6 張。
+- **原因**：資料庫裡大多數店其實有 6 張，但 `rsFetchFam` 只把名單存在 localStorage（約 5 MB），30 家 × 6 張放不下就改存「只有封面」，畫面又是從這份備份讀（`rsFsList`），所以每家只剩 1 張。
+- **修正**：完整名單留在記憶體 **`FSMEM`**，`rsFsList` 先讀它；localStorage 只當離線備份（`rsFsSave`：放不下照樣只存封面，所以**離線時每家仍只看得到封面**）。`rsLocal` 改成同時更新 `FSMEM` 與備份。
+- **真的不到 6 張的店**（2026-12-29 是 6 家：青葉橫丁 3、河岸の市 4、土曜夜市 4、神田勝本 2、山田のうなぎ 5、熱海屋台村 4；前四家是從程式匯入、借景點卡照片的）可以補照片：
+  - Worker（`tools/ai-worker.js`）新模式 `only:'photos'`：Google 文字搜尋（有座標就用 `lat`／`lng` 當位置偏好，`google()` 多讀 `q.lat`／`q.lng`）→ 店家詳細 → 抓最多 10 張候選 → Claude 分類 → `pickPhotos` 挑 6 張；不整理店家資料、不找影片。算一次查詢次數＋Google 的店家搜尋、詳細、照片額度。
+  - 網站：`shopPhList(r)`（自己的照片，沒有就用景點卡 `IMG`，`img/` 換成 `/IzuAtami-trip/img/`）、`shopPhShort()`（不到 6 張的店；居酒屋橫丁地點未定不補）、`shopFillPh(r)`（原本的照片留在前面，只補缺的張數，`rsShrink` 後 PATCH `photos`）、`shopFillAll()`（先列出哪幾家、確認後一家一家補）。
+  - 按鈕（只有主辦人、共辦人，而且有設 `aiurl`）：電腦店家名單那一行「📷 補照片（N 家不到 6 張）」、手機店家名單地區標題下、電腦店家詳細卡「📷 補到 6 張（現在 N 張）」、手機詳細卡快捷鈕「📷 補照片」。
+  - Cloudflare 上還是舊版 Worker 時，它會照一般查詢回傳（多花一次 Claude 查店家資料），網站改用回應裡的 `shop.photos`。**使用者要重新貼 `tools/ai-worker.js`**。
+- 驗證：scratchpad `uni/ph.js`（真資料快照＋假 Worker／資料庫：修正前 25 家只看得到 1 張、修正後只剩 6 家不到 6 張；補照片送 `only:'photos'` 與座標、借景點卡照片的店保留原本 3–4 張再補到 6、電腦手機無錯誤）、`uni/ph2.js`（詳細卡 6 張、備份只存封面）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

@@ -166,7 +166,8 @@ async function google(env, q) {
   const H = { 'X-Goog-Api-Key': key, 'Content-Type': 'application/json' };
   if (!await gTake(env, 'ts')) return { skip: '這個月 Google 額度用完了' };
   const body = { textQuery: text, languageCode: 'ja', regionCode: 'JP', pageSize: 1 };
-  if (pu.lat != null) body.locationBias = { circle: { center: { latitude: pu.lat, longitude: pu.lng }, radius: 300 } };
+  const blat = pu.lat != null ? pu.lat : q.lat, blng = pu.lat != null ? pu.lng : q.lng;
+  if (blat != null && blng != null) body.locationBias = { circle: { center: { latitude: blat, longitude: blng }, radius: 300 } };
   const ts = await fetch(GP + 'places:searchText', { method: 'POST', headers: { ...H, 'X-Goog-FieldMask': 'places.id' }, body: JSON.stringify(body) });
   const tj = await ts.json().catch(() => ({}));
   if (!ts.ok) return { skip: 'Google 查詢失敗：' + ((tj.error && tj.error.message) || ts.status) };
@@ -465,13 +466,22 @@ export default {
       let uid = 'x';
       try { uid = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || 'x'; } catch (e) { }
       const clip = (s, n) => String(s || '').slice(0, n);
-      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false, noVideoSearch: !!env.YOUTUBE_KEY || q.videos === false };
+      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false, lat: Number.isFinite(+q.lat) && q.lat !== null && q.lat !== '' ? +q.lat : null, lng: Number.isFinite(+q.lng) && q.lng !== null && q.lng !== '' ? +q.lng : null, noVideoSearch: !!env.YOUTUBE_KEY || q.videos === false };
       if (!qq.q && !qq.url) throw { status: 400, msg: '要有店名或 Google 地圖連結' };
       const quota = await bump(env, uid);
       if (q.only === 'videos') { // 只找影片（編輯面板的「🔍 幫我找影片」）：不查 Google Places、不整理店家資料
         if (!qq.q) throw { status: 400, msg: '要有店名' };
         const fv = await findVideos(env, qq.q, qq.area, null);
         return json({ ok: true, videos: fv.list, via: fv.via, quota }, 200, cors);
+      }
+      if (q.only === 'photos') { // 只補照片（網站「📷 補照片」）：Google 找店、抓照片、Claude 分類挑 6 張；不整理店家資料、不找影片
+        const g2 = await google(env, { ...qq, photos: true }).catch(() => ({ skip: 'Google 查詢失敗' }));
+        if (!g2 || !g2.found) throw { status: 502, msg: (g2 && g2.skip) || '查不到這家店' };
+        const cand2 = g2.photos || [];
+        if (!cand2.length) return json({ ok: true, photos: [], name: g2.name, quota, gquota: await gLeft(env) }, 200, cors);
+        const so2 = env.ANTHROPIC_API_KEY && cand2.length > 1 ? await sortPhotos(env, cand2, g2.name, g2.type ? '類型 ' + g2.type : '').catch(() => null) : null;
+        const pk2 = pickPhotos(cand2, so2 && so2.list);
+        return json({ ok: true, name: g2.name, photos: pk2.idx.map(i => 'data:' + cand2[i].ty + ';base64,' + cand2[i].d), photoBy: [...new Set(pk2.idx.flatMap(i => cand2[i].by))], photoKinds: pk2.kinds, quota, gquota: await gLeft(env) }, 200, cors);
       }
       let g = null;
       try { g = await google(env, qq); } catch (e) { g = { skip: 'Google 查詢失敗' }; }
