@@ -2582,6 +2582,15 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - class 用 `sq-`（電腦）、`mb-`（手機）。**踩雷**：一開始用 `sb-`，和手機行程頁的 `.sb-big` 撞名，照片只剩上半；改名時腳本沒注意 CSS 在 JS 前面，把檔案切壞一次，已修好。
 - 驗證：scratchpad `uni/s.js`（7 個入口都開新版）、`uni/tb.js`（‹ ›、方向鍵、影片格切到影片頁、吃什麼、位置地圖、燈箱、手機照片格子、影片、返回）、`uni/z.js`（景點卡蓋在最上層、Esc 兩段）、`check.js` 通過。
 
+### 2026-12-29 變更（二百一十八）：查店家資料的次數上限改成每月計算
+使用者的 Claude API 額度是每月刷新，要求次數上限也改成以月為單位。只改 `tools/ai-worker.js` 的 `bump`：
+- Cloudflare 變數 `DAILY_USER`／`DAILY_ALL`（每人每天 15、全部每天 60）→ **`MONTHLY_USER`（每人每月，預設 100）／`MONTHLY_ALL`（全部每月，預設 300）**，日本時間每月 1 日歸零。
+  KV 計數 key 改 `um:YYYY-MM:uid`、`am:YYYY-MM`（TTL 40 天）；舊的 `u:日期:uid`、`a:日期` 三天後自己過期。只找影片（`only:'videos'`）一樣算一次。
+- 超過時的訊息改「你這個月已經查了 N 次（每人每月上限 N 次），下個月 1 日再試」；網站查完那行的小字改「你這個月還能查 N 次」。
+- 設上限的原因（變更（一百六十九））：每次查詢都呼叫付費的 Claude API（約 US$0.15–0.25／次），防止程式出錯重送或連按把費用燒掉；真正的最後防線是 Claude Console 的每月花費上限。
+- **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare；想改數字就在 Variables 加 `MONTHLY_USER`／`MONTHLY_ALL`（Text），舊的 `DAILY_USER`／`DAILY_ALL` 可以刪掉。
+- 驗證：scratchpad `wk2/q.mjs`（每人 3／全部 5 的上限：第 4 次被擋、換人後全部上限擋下、KV key 是月份）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

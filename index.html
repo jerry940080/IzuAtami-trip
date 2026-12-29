@@ -4619,7 +4619,7 @@ async function rsAi(el,b,pre){if(!b)b=document.createElement('button');const q=e
       +((S.photo_by||[]).length&&filled.includes('照片')?`<br><small>照片：Google 地圖（${e(S.photo_by.slice(0,3).join('、'))}）</small>`:'')
       +(kept.length?`<br>原本有填的沒改：${e(kept.join('、'))}`:'')+(S.caveats?`<br>⚠ ${e(S.caveats)}`:'')
       +(src.length?`<br>來源：${src.map((u,i)=>`<a href="${e(u)}" target="_blank" rel="noopener noreferrer">${i+1}</a>`).join(' ')}`:'')
-      +`<br><small>網路上查到的資料可能過時，存之前看一下黃色的欄位${j.quota?`・你今天還能查 ${Math.max(0,j.quota.userMax-j.quota.user)} 次`:''}${j.gquota?`・Google 本月 ${j.gquota.used}/${j.gquota.max}`+(j.gquota.photosMax?`、照片 ${j.gquota.photos}/${j.gquota.photosMax} 張`:''):''}</small></details>`;
+      +`<br><small>網路上查到的資料可能過時，存之前看一下黃色的欄位${j.quota?`・你這個月還能查 ${Math.max(0,j.quota.userMax-j.quota.user)} 次`:''}${j.gquota?`・Google 本月 ${j.gquota.used}/${j.gquota.max}`+(j.gquota.photosMax?`、照片 ${j.gquota.photos}/${j.gquota.photosMax} 張`:''):''}</small></details>`;
     if(RSE.ll){box.insertAdjacentHTML('beforeend',nearBox(RSE.ll,el.querySelector('#rseN').value.trim()));nearPaint(box);const NR=await nearInfo(RSE.ll);
       if(NR&&NR.far)nearAsk(NR,el.querySelector('#rseN').value.trim(),RSE.id?(()=>{const d=el.querySelector('[data-rsedel]');if(d)d.click();}):(()=>rsEdClose(1)),RSE.id?'刪除這家店':'不要這家（不存）');}
     rsEdStep2(el);rsEsSum(el);}
