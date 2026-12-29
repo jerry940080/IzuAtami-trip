@@ -976,6 +976,48 @@ svg>.tiles{opacity:.82}
 .shz-sm{position:absolute;right:20px;bottom:20px;display:flex;gap:8px}.shz-b.rt .shz-sm{right:auto;left:20px}
 .shz-sm span{width:124px;height:86px;border-radius:10px;border:3px solid #fff;background:center/cover;box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .shz .rs-empty{padding:30px;text-align:center}
+/* 變更（二百一十）：照片帶點開 → 文字滑走、詳細層浮現 */
+.shz-t,.shz-sm{transition:transform .45s cubic-bezier(.5,0,.2,1),opacity .32s ease}
+.shz-ph{transition:transform .7s ease,filter .7s ease}
+.shz-b{transition:box-shadow .2s,transform .2s,height .45s ease}.shz-b.op{height:440px;cursor:default;transform:none!important;box-shadow:0 10px 30px rgba(60,40,20,.25)}
+.shz-b.op .shz-t{transform:translateX(-90px);opacity:0;pointer-events:none}
+.shz-b.op.rt .shz-t{transform:translateX(90px)}
+.shz-b.op .shz-sm{opacity:0;transform:translateY(20px);pointer-events:none}
+.shz-b.op .shz-ph{transform:scale(1.08);filter:blur(3px) saturate(.9)}
+.shzd{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;padding:20px;background:rgba(250,244,234,.94);opacity:0;transform:translateX(70px);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.shz-b.rt .shzd{transform:translateX(-70px)}
+.shz-b.op .shzd{opacity:1;transform:none;pointer-events:auto;transition-delay:.2s}
+.shz-b.rt .shzd .shzd-ph{order:2}
+.shzd-ph{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:8px;min-height:0}
+.shzd-ph .p{border-radius:12px;background:#e9dfcf center/cover;cursor:zoom-in;position:relative;opacity:0;transform:scale(.94);transition:opacity .4s ease,transform .5s ease}
+.shz-b.op .shzd-ph .p{opacity:1;transform:none}
+.shz-b.op .shzd-ph .p0{transition-delay:.3s}.shz-b.op .shzd-ph .p1{transition-delay:.38s}.shz-b.op .shzd-ph .p2{transition-delay:.46s}.shz-b.op .shzd-ph .p3{transition-delay:.54s}.shz-b.op .shzd-ph .p4{transition-delay:.62s}
+.shzd-ph .p:hover{filter:brightness(1.06)}
+.shzd-ph .p0{grid-column:span 2;grid-row:span 2}
+.shzd-ph.n1 .p0{grid-column:1/-1}
+.shzd-ph.n2 .p1{grid-column:span 2;grid-row:span 2}
+.shzd-ph.n3 .p1,.shzd-ph.n3 .p2{grid-column:span 2}
+.shzd-ph.n4 .p1{grid-column:span 2}
+.shzd-ph .p span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:20px;font-weight:700;border-radius:12px}
+.shzd-ph .p.none{grid-column:1/-1;grid-row:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;color:#9d8c77;cursor:default;background:repeating-linear-gradient(45deg,#e9dfcf 0 12px,#f1e8da 12px 24px)}
+.shzd-ph .p.none small{font-size:13px;margin-top:6px}
+.shzd-t{min-width:0;overflow:auto;padding-right:6px;display:flex;flex-direction:column;gap:7px;color:#2b2118}
+.shzd-t>*{opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .45s ease}
+.shz-b.op .shzd-t>*{opacity:1;transform:none;transition-delay:.34s}
+.shz-b.op .shzd-t>*:nth-child(n+4){transition-delay:.44s}.shz-b.op .shzd-t>*:nth-child(n+6){transition-delay:.54s}
+#resto .shzd-back{align-self:flex-start;border:1.5px solid #2b2118;background:#fff;color:#2b2118;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;cursor:pointer}
+#resto .shzd-back:hover{background:#2b2118;color:#fff}
+.shzd-t h3{font-size:28px;line-height:1.2;margin:0;font-weight:800}
+.shzd-p{display:flex;gap:6px;flex-wrap:wrap}.shzd-p span{font-size:12px;background:#efe5d6;border-radius:999px;padding:3px 10px}.shzd-p span.r{background:#fde3df;color:#b33a2c}
+.shzd-ss{display:flex;flex-direction:column;gap:6px}
+.shzd-s{display:flex;gap:9px;align-items:flex-start;background:#fff;border-radius:10px;padding:7px 10px;font-size:13px}
+.shzd-s>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.shzd-s small{color:#7a6a58}.shzd-s em{font-style:normal;color:#5a4a38;flex-basis:100%}.shzd-s .sl{flex-basis:100%;font-size:12px;color:#56633f;font-weight:700}
+.shzd-r{display:flex;gap:8px;font-size:13px;color:#3a2e22}.shzd-r i{font-style:normal}
+.shzd-n{font-size:13.5px;line-height:1.75;margin:2px 0 0;color:#3a2e22}
+.shzd-a{display:flex;gap:8px;flex-wrap:wrap}
+#resto .shzd-a a,#resto .shzd-a button{border:0;border-radius:999px;padding:7px 15px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;background:#c67139;color:#fff}
+#resto .shzd-a a.g{background:#1a73e8}#resto .shzd-a button+button{background:#2b2118}
+@media (prefers-reduced-motion:reduce){.shz-t,.shz-sm,.shzd,.shzd-ph .p,.shzd-t>*{transition:none!important}}
 /* 變更（二百零五）：店家列壓扁，照片只當小縮圖 */
 .wk-g{gap:8px}.wc{border-radius:12px}
 .wc-ph{flex:0 0 92px;min-height:0;align-self:stretch}
@@ -4816,6 +4858,37 @@ function shopBandHTML(r,i,own){const esc=t=>String(t==null?'':t).replace(/[&<>"]
       <div class="shz-hr">🕐 ${hrTxt||'營業時間還沒填'}${cl?` <em class="sh-off">${esc(cl)}</em>`:hrTxt?' <em class="sh-ok">無公休</em>':''}</div>
       <div class="shz-m">${shopTag(r)}${pr?`<span>💴 ${esc(pr)}</span>`:''}${rt?`<span>${esc(rt)}</span>`:''}${ll?`<span class="shz-tr" data-ll="${ll.join(',')}">🧭 算交通…</span>`:'<span class="shz-tr no">📍 還沒有位置</span>'}</div></div>
     ${L.length>1?`<div class="shz-sm">${L.slice(1,3).map(u=>`<span style="background-image:url('${esc(u)}')"></span>`).join('')}</div>`:''}</article>`;}
+/* 變更（二百一十）：店家照片帶點一下 → 原本的文字往旁邊滑走消失，換成第二層「照片＋詳細資料」浮現；← 返回滑回來。只有電腦版照片帶。 */
+function shzDetailHTML(r){const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const G=shopGalPhs(r),SM=shopSsMeals(r),SL=shopSlotsOf(r),ll=rsLL(r),ns=nearStation(ll),R=shopRG(shopReg(r));PHX['sh:'+r.id]={t:r.n,L:G};
+  const rvg=[{need:'要訂位',no:'不用訂',cant:'不能訂（現場排隊）'}[r.rk]||'',r.rv].filter(Boolean).join('・')||['午餐','晚餐'].map(m=>shopSs(r,m).rv?m.charAt(0)+'：'+shopSs(r,m).rv:'').filter(Boolean).join('／');
+  const ses=m=>{const s=shopSs(r,m),hr=shopHrOf(r,m),pr=shopPrOf(r,m),S2=SL.filter(x=>x.m===m);
+    return `<div class="shzd-s"><b class="sst ${SHOP_SK[m]}">${m.charAt(0)}</b><div><b>${hr?esc(hr):'時間還沒填'}</b>${s.lo?`<small>${esc(/L\.?O/i.test(s.lo)?s.lo:'L.O. '+s.lo)}</small>`:''}${pr||s.mn?`<em>${[pr?'💴 '+esc(pr):'',s.mn?esc(s.mn):''].filter(Boolean).join('・')}</em>`:''}${S2.length?`<span class="sl">${S2.map(x=>`${x.fix?'✓ ':''}${rsDayLab(x.d)}${x.m}`).join('、')}</span>`:''}</div></div>`;};
+  const one=!SM.length?`<div class="shzd-s"><b class="sst A">營</b><div><b>${r.hr?esc(r.hr):'營業時間還沒填'}</b>${r.p?`<em>💴 ${esc(r.p)}</em>`:''}</div></div>`:'';
+  const cl=shopClTxt(r),rate=rsRate(r),row=(i,v)=>v?`<div class="shzd-r"><i>${i}</i><span>${v}</span></div>`:'';
+  const ph=G.slice(0,5).map((u,k)=>`<div class="p p${k}" data-ph="sh:${esc(r.id)}" data-i="${k}" role="button" aria-label="放大照片 ${k+1}" style="background-image:url('${esc(u)}')">${k===4&&G.length>5?`<span>＋${G.length-5}</span>`:''}</div>`).join('');
+  return `<div class="shzd"><div class="shzd-ph n${Math.min(G.length,5)}">${ph||'<div class="p none">🍽<small>還沒有照片</small></div>'}</div>
+    <div class="shzd-t"><button class="shzd-back" data-shzx="1">‹ 返回</button>
+      <div class="shz-k">${R?R.n:'還沒分區'}${r.c?' ／ '+esc(r.c):''}</div><h3>${esc(r.n)}</h3>
+      <div class="shzd-a"><a class="g" href="${esc(rsGmap(r))}" target="_blank" rel="noopener">📍 Google 地圖</a><button data-shzfull="${esc(r.id)}">看完整介紹 ›</button>${RSP.own&&r.doc?`<button data-shzed="${esc(r.id)}">✎ 編輯</button>`:''}</div>
+      ${rate||cl?`<div class="shzd-p">${rate?`<span>${esc(rate)}</span>`:''}${cl?`<span class="r">${esc(cl)}</span>`:''}</div>`:''}
+      <div class="shzd-ss">${SM.map(ses).join('')}${one}</div>
+      ${row('📞',rvg?esc(rvg):'')}${row('🚉',ns&&ns.d<6000?`${esc(ns.n)} ${nearKm(ns.d)}・走路約 ${Math.max(1,Math.round(ns.d*1.3/80))} 分`:'')}${row('🗓',SL.length?'':'還沒排進行程（到「一週表」點那一格排）')}
+      ${r.note?`<p class="shzd-n">${esc(r.note)}</p>`:''}
+</div></div>`;}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const b=document.querySelector('.shz-b.op');if(!b)return;if([...document.querySelectorAll('.rsd')].some(x=>!x.hidden&&x.offsetParent)||(typeof lb!=='undefined'&&(!lb.hidden||Date.now()-(lb._closedAt||0)<300)))return;shzClose(b);});
+function shzOpen(b){document.querySelectorAll('.shz-b.op').forEach(x=>{if(x!==b)shzClose(x);});const r=rsFind(b.dataset.shsel);if(!r)return;
+  let d=b.querySelector('.shzd');if(d)d.remove();b.insertAdjacentHTML('beforeend',shzDetailHTML(r));b.removeAttribute('draggable');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('op')));
+  const y=b.getBoundingClientRect();if(y.top<10||y.bottom>innerHeight-10)window.scrollTo({top:y.top+scrollY-(innerHeight-y.height)/2,behavior:'smooth'});}
+function shzClose(b){if(!b||!b.classList.contains('op'))return;b.classList.remove('op');if(RSP.own&&b.dataset.shdrag)b.setAttribute('draggable','true');
+  setTimeout(()=>{if(!b.classList.contains('op')){const d=b.querySelector('.shzd');if(d)d.remove();}},700);}
+function shzClick(t){const b=t.closest('.shz-b');if(!b)return false;let el;
+  if(el=t.closest('[data-shzx]')){shzClose(b);return true;}
+  if(el=t.closest('[data-shzfull]')){shopSheet(el.dataset.shzfull);return true;}
+  if(el=t.closest('[data-shzed]')){rsEdit(el.dataset.shzed);return true;}
+  if(b.classList.contains('op')){if(t.closest('[data-ph]')||t.closest('a'))return 'pass';return true;}
+  shzOpen(b);return true;}
 function shzMount(p,regs,inR,dc){const box=p.querySelector('[data-shzmap]');if(!box)return;const w=Math.round(box.clientWidth||1100),hh=Math.max(330,Math.min(440,Math.round(innerHeight*.46)));
   const key=w+'|'+hh+'|'+regs.map(R=>R.k+inR(R).length).join(',');
   if(!SHZ||SHZ.key!==key){const BB={la0:34.62,la1:35.76,lo0:139.0,lo1:139.12};
@@ -4931,6 +5004,7 @@ async function shopPick(id,dn,m,noToggle){const r=rsBase(rsFind(id));if(!r)retur
   SL.push({d:dn,m,fix:false});return shopSetSlots(r,SL,`已排進 ${rsDayLab(dn)}${m}${SL.length>1?`（這家共 ${SL.length} 個時段）`:''}`);}
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.sh-card[data-shsel]')){e.preventDefault();e.target.click();}});
 function shopClick(t){let el;
+  {const z=shzClick(t);if(z==='pass')return false;if(z)return true;}
   if(el=t.closest('.smx [data-shpk]')){const [id,dn,m]=el.dataset.shpk.split('|');shopPick(id,+dn,m);return true;}
   if(el=t.closest('[data-shf]')){APP.shf=el.dataset.shf;rsFx('#resto .shz-list',renderResto);return true;}
   if(el=t.closest('[data-shjump]')){const k=el.dataset.shjump;if(!MOB&&document.querySelector('#resto .shz')){if(k!==APP.shreg){APP.shreg=k;APP.shf='';rsFx('#resto .shz-bar,#resto .shz-list',renderResto);}
