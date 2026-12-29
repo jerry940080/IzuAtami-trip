@@ -5275,7 +5275,7 @@ async function shdEdit(k){const D=SHD[k];if(!D)return;const P=shdParts(k);
   if(D.st==='done'){const j=D.j;delete SHD[k];shdRedraw();await rsAi(el,null,j);}else{delete SHD[k];shdRedraw();rsEdStep2(el,true);}}
 function shdClick(t){let el;
   if(el=t.closest('[data-shadd]')){if(!RSP.can){rsToast('要先登入記帳才能新增，帶你去登入');setTimeout(()=>{location.hash='#acct';},900);return true;}
-    const v=el.dataset.shadd,top=el.classList.contains('sh-add'),k=top?'top':v;if(!SHD[k])SHD[k]={st:'in',url:''};if(top)SHD.top.sr=v.split('|')[0]||'';shdRedraw(k);return true;}
+    rsAddOpen('shop:'+(el.dataset.shadd||'|'));return true;} // 變更（二百二十一）：和一週表一樣開新增面板（原本是原地新增）
   if(el=t.closest('[data-shdgo]')){shdGo(el.dataset.shdgo);return true;}
   if(el=t.closest('[data-shdok]')){shdOk(el.dataset.shdok,el);return true;}
   if(el=t.closest('[data-shded]')){shdEdit(el.dataset.shded);return true;}
@@ -6060,8 +6060,8 @@ function rsClick(t){let el;
   if(el=t.closest('[data-rmx]')){const k=el.dataset.rmx;APP.rmx=APP.rmx===k?'':k;APP.rmmap=0;renderResto();const c=document.querySelector(`#maInfo .tkt[data-rmk="${k}"]`);if(c&&APP.rmx)c.scrollIntoView({block:'nearest',behavior:'smooth'});return true;}
   if(el=t.closest('[data-rmmap]')){const k=el.dataset.rmmap||'';APP.rmmap=APP.rmmap===k?0:k;renderResto();return true;}
   if(el=t.closest('[data-rsreg]')){APP.rreg=el.dataset.rsreg;renderResto();return true;}
-  if(el=t.closest('[data-rsadd]')){if(!RSP.can){rsToast('要先登入記帳才能推薦');return true;}const [d,m]=String(el.dataset.rsadd||'').split('|');APP.rview='fam';if(!SHD.fam||SHD.fam.st!=='busy')SHD.fam={st:'in',url:'',d:+d||0,m:RS_MEALS.includes(m)?m:''};renderResto();setTimeout(()=>{const i=document.querySelector('[data-shdin="fam"]');if(i){i.focus();i.scrollIntoView({block:'nearest'});}},60);return true;}
-  if(el=t.closest('[data-fmadd]')){if(!RSP.can){rsToast('要先登入記帳才能推薦');return true;}SHD.fam={st:'in',url:'',d:0,m:''};shdRedraw('fam');return true;} // 直接在餐廳頁裡打開推薦表單（格子或時段的＋會先帶好哪一天、哪一餐）
+  if(el=t.closest('[data-rsadd]')){rsAddOpen(el.dataset.rsadd||'');return true;} // 變更（二百二十一）：新增一律開和一週表一樣的面板
+  if(el=t.closest('[data-fmadd]')){rsAddOpen('shop:|');return true;} // 直接在餐廳頁裡打開推薦表單（格子或時段的＋會先帶好哪一天、哪一餐）
   if(el=t.closest('[data-rscell]')){const [d,m]=el.dataset.rscell.split('|');if(APP.rday===+d&&APP.rmeal===m)return true;APP.rday=+d;APP.rmeal=m;rsFx('#resto .wk-low',renderResto);return true;}
   if(el=t.closest('[data-rsx]')){if(Date.now()-(window._fmSw||0)<450)return true;{const [k,id]=el.dataset.rsx.split(':'),r=rsFind(id);if(r)rsOpen(r);}return true;}
   return false;}
