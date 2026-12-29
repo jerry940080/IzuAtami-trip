@@ -2518,6 +2518,26 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 一次只開一條（開別條會先收）；‹ 返回或 Esc（燈箱、詳細卡、編輯面板開著時不收）→ `shzClose`，0.7 秒後拿掉詳細層。開著時不能拖曳。「看完整介紹」照舊開右側詳細卡。
 - 驗證：scratchpad `shz/d.js`（點開不開詳細卡、動畫三個時間點截圖 `o_150/350/900.png`、點照片開燈箱且 Esc 只關燈箱、開第二條第一條收、返回、看完整介紹、無錯誤）、`check.js` 通過。
 
+### 2026-12-29 變更（二百一十一）：店家名單地圖改 OSM 底圖、點開後分「資訊／照片／影片」三頁、店家可以放好幾支影片並自動找 YouTube
+使用者：全寬地圖還是怪（左邊海岸線斷掉、河津被切掉），乾脆用 OpenStreetMap；同行人看店非常依賴照片與影片，要多一個影片頁，搜尋流程也要幫忙找 YouTube（或讓使用者自己貼）。
+- **地圖**（`shzMount`）：不再拿掉 `data-geo`，所以會鋪 OSM 圖磚；`svg._Z={fixed:1}` 讓 `TILE_IO` 不加縮放（疊在上面的地區膠囊不會跟著縮）。範圍 34.60–35.74 N，高度 `clamp(360, 50vh, 470)` 並直接寫在容器上；左上標題加淡色底。
+- **點開後的詳細層**（`shzDetailHTML`）：上方一列「‹ 返回、店名、📋 資訊／📷 照片 N／▶ 影片 N」分頁；換頁也是左右滑（`shzPage`，`.shzd-pg.on／.prev`）。
+  - 資訊：原本的照片拼貼＋詳細資料（拼貼第 5 格「＋N 全部照片」會跳照片頁）。
+  - 照片：大圖**不裁切**（`object-fit:contain`，後面墊同一張模糊放大的照片），‹ › 換張、右側兩欄縮圖、點大圖全螢幕（`data-ph` 只放在大圖上，‹ › 才不會同時開燈箱）。目前張數記在 `SHZP[店 id]`。
+  - 影片：左邊大播放器（先顯示 YouTube 封面，點了才嵌入播放），右邊影片清單（縮圖＋標題，點了換主影片 `SHZV[店 id]`）；換頁、關閉時拿掉 iframe 讓影片停止。非 YouTube 連結顯示「開新視窗看」。
+    主辦人、共辦人在影片頁有「🔍 幫我找 YouTube 影片」「＋ 貼影片連結」（`shzVSave`：PATCH `video`／`videos`）；沒有影片時影片頁就是這兩顆按鈕。
+  - 照片帶正面多了「📷 N 張照片」「▶ N 支影片」膠囊，點了直接打開到那一頁。打開的那一條記在 `SHZO`，名單重畫（例如存了影片、定時重抓）會直接恢復到同一頁（`shzRestore`，不重播動畫）。
+- **多支影片**：restos 多一個 **`videos`**＝`['網址|標題',…]`（最多 8 支），`video` 照舊存第一支（記帳工具與舊程式讀它）。`rsMapDoc` 讀成 `vs`，`rsVids(r)`＝`[{u,t,id}]`（合併 `vs` 與舊的 `v`、去重）。
+  編輯面板「評分・介紹・影片」那區改成影片清單（縮圖、標題、⬆ 設為主影片、✕ 拿掉）＋貼網址「加入」＋「🔍 幫我找影片」（`rsVFind`，只找影片、不動其他欄位）。存檔寫 `video`＋`videos`。
+  電腦詳細卡、手機詳細卡的「推薦影片」改成列出全部影片（`shopVidsHTML`）。自動查資料（新增、編輯、原地新增草稿、背景查詢）查到的影片會一起帶進來（只補空的）。
+- **Worker**（`tools/ai-worker.js`）：
+  - 有 Secret **`YOUTUBE_KEY`**（Google Cloud 開「YouTube Data API v3」，可以和 Places 同一把金鑰，金鑰限制裡多勾這個 API）→ 用 YouTube 官方搜尋（`店名 地區`、日本、日文），只留標題或說明裡有店名的影片，最多 4 支；每天上限 `DAILY_YOUTUBE`（預設 90 次，每次 100 單位，免費每天 10,000 單位），計數在 KV `y:日期`。
+  - 沒設或沒找到 → 請 Claude 用網路搜尋找（查店家資料時順便找，`submit_shop` 多了 `videos`；只找影片時用 `submit_videos`），**每個網址都用 YouTube oEmbed 確認影片真的存在**才回傳（不會塞編出來的網址）。
+  - 新模式 `only:'videos'`：只找影片，不查 Google Places、不整理店家資料，算一次查詢次數。回傳 `{videos:[{url,title,channel}],via}`。打開 Worker 網址會多顯示 `youtube:true/false`。
+- **使用者要做**：重新貼 `tools/ai-worker.js` 到 Cloudflare；（建議）Google Cloud 開 YouTube Data API v3、在金鑰限制多勾它，Cloudflare 加 Secret `YOUTUBE_KEY`（可以填同一把）。不設也能用，只是改由 Claude 搜尋、比較不準。
+- 驗證：scratchpad `shz/v.js`（假圖磚 18 張鋪滿、地圖高 450 不裁切、正面膠囊、點「▶ 2 支影片」直接開影片頁、換影片、點封面嵌入、換到照片頁影片停止、‹ › 與縮圖換張、點大圖開燈箱、幫我找影片送 only:videos 並 PATCH、重畫後仍開著且多一支）、`shz/e2.js`（編輯面板影片清單、貼網址、幫我找、⬆ 主影片、存檔寫 videos）、`shz/d.js`、`check.js` 通過。
+  **真的 YouTube 搜尋、oEmbed、OSM 圖磚這個環境都連不到**，都是用假回應測的。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

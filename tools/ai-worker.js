@@ -12,6 +12,9 @@
 //   DAILY_ALL           （選填）全部人加起來每天最多幾次，預設 60
 //   MONTHLY_GOOGLE      （選填）Google 文字搜尋、店家詳細資料每月最多各打幾次，預設 500（免費額度最少的是每月 1,000 次）
 //   MONTHLY_PHOTOS      （選填）Google 照片每月最多抓幾張，預設 900（照片每月免費約 1,000 張，以官方價目表為準）
+//   YOUTUBE_KEY         （選填，類型選 Secret）Google Cloud 的 API 金鑰，要開「YouTube Data API v3」（可以和 Places 同一把，只要在金鑰限制裡多勾這個 API）。
+//                       有設就用 YouTube 官方搜尋找介紹影片；沒設就請 Claude 用網路搜尋找，準確度差一些。
+//   DAILY_YOUTUBE       （選填）每天最多呼叫 YouTube 搜尋幾次，預設 90（每次 100 單位，免費每天 10,000 單位）
 // 一定要建一個 KV 命名空間並綁定成 AIQ（Settings → Bindings → KV namespace）：
 //   沒綁 AIQ 就不限 Claude 的次數，而且為了不超出 Google 免費額度，**沒綁 AIQ 就完全不呼叫 Google**。
 //
@@ -47,7 +50,7 @@ const SUBMIT = {
   input_schema: {
     type: 'object', additionalProperties: false,
     required: ['found', 'name', 'cuisine', 'address', 'lat', 'lng', 'meals', 'hours', 'closed', 'closed_irregular',
-      'lunch', 'dinner', 'reservation_kind', 'reservation_how', 'price', 'google_rating', 'tabelog', 'intro', 'caveats', 'sources'],
+      'lunch', 'dinner', 'reservation_kind', 'reservation_how', 'price', 'google_rating', 'tabelog', 'intro', 'caveats', 'sources', 'videos'],
     properties: {
       found: { type: 'boolean', description: '有沒有確定找到這家店' },
       name: { type: 'string', description: '店名（日文原名）' },
@@ -66,6 +69,7 @@ const SUBMIT = {
       intro: { type: 'string', description: '繁體中文 2–3 句介紹：特色、招牌、要注意的事' },
       caveats: { type: 'string', description: '資料可能不準的地方（例：營業時間是 2024 年的資料）' },
       sources: { type: 'array', items: { type: 'string' }, description: '用到的網頁網址，最多 5 個' },
+      videos: { type: 'array', items: { type: 'string' }, description: '介紹這家店的 YouTube 影片網址（美食 Vlog、探店、電視節目），最多 4 個；一定要是真的找到的網址，沒有就空陣列' },
     },
   },
 };
@@ -217,7 +221,8 @@ async function lookup(env, q, g) {
   let sys = '你幫一群台灣旅客整理日本餐廳資料，給行程網站的「新增店家」表單用。用 web_search／web_fetch 查這家店的最新資訊'
     + '（Tabelog、Google 地圖、官網、Hot Pepper、Retty 都可以），然後一定要呼叫 submit_shop 回傳。'
     + '營業時間、公休要以最新、最可信的來源為準；來源互相矛盾或太舊就寫在 caveats。查不到的欄位留空，不要猜。'
-    + '午晚營業時間不同的店，分別填 lunch、dinner；只有一段就填 hours。文字用繁體中文，店名與地址保留日文。';
+    + '午晚營業時間不同的店，分別填 lunch、dinner；只有一段就填 hours。文字用繁體中文，店名與地址保留日文。'
+    + (q.noVideoSearch ? 'videos 留空陣列。' : '另外順便找介紹這家店的 YouTube 影片（探店、美食 Vlog、電視節目），把真的找到的網址放進 videos，不要自己編網址。');
   let user = `店名或線索：${q.q || '（沒填）'}\nGoogle 地圖連結：${q.url || '（沒有）'}\n大概在：${q.area || '（不確定）'}\n旅行日期：2027 年 2 月（${q.when || '日期未定'}）`;
   if (g && g.found) {
     sys += '使用者已經從 Google 地圖拿到這家店的店名、地址、座標、營業時間、公休、Google 評分，以那份資料為準，不要再查這些。'
@@ -297,13 +302,76 @@ function pickPhotos(photos, list) {
   return { idx: out, kinds: cnt };
 }
 
+
+// ── YouTube 影片 ──
+const YT_RE = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/;
+const ytIdOf = u => { const m = String(u || '').match(YT_RE); return m ? m[1] : ''; };
+// 用 oEmbed 確認影片真的存在（不用金鑰），順便拿標題；Claude 給的網址一律要過這關
+async function ytCheck(list) {
+  const out = [], seen = new Set();
+  for (const v of list) {
+    const id = ytIdOf(v.url || v); if (!id || seen.has(id)) continue; seen.add(id);
+    try {
+      const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id));
+      if (!r.ok) continue;
+      const j = await r.json();
+      out.push({ url: 'https://www.youtube.com/watch?v=' + id, title: String(v.title || j.title || '').slice(0, 120), channel: String(v.channel || j.author_name || '').slice(0, 60) });
+    } catch (e) { }
+    if (out.length >= 4) break;
+  }
+  return out;
+}
+// 店名去掉分店、括號、空白，拿來比對影片標題
+const coreName = n => String(n || '').replace(/[（(][^）)]*[）)]/g, '').replace(/\s+|本店|支店|店$/g, '').trim();
+async function ytApi(env, name, area) {
+  if (!env.YOUTUBE_KEY) return null;
+  if (env.AIQ) {
+    const k = 'y:' + today(), n = +(await env.AIQ.get(k)) || 0, L = +env.DAILY_YOUTUBE || 90;
+    if (n >= L) return null;
+    await env.AIQ.put(k, String(n + 1), { expirationTtl: 3 * 86400 });
+  }
+  const u = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&regionCode=JP&relevanceLanguage=ja&q='
+    + encodeURIComponent([name, area].filter(Boolean).join(' ')) + '&key=' + env.YOUTUBE_KEY;
+  const r = await fetch(u); if (!r.ok) return null;
+  const j = await r.json().catch(() => ({}));
+  const cn = coreName(name), key = cn.slice(0, Math.min(cn.length, 6));
+  const items = (j.items || []).map(it => ({ url: 'https://www.youtube.com/watch?v=' + it.id.videoId, title: it.snippet.title, channel: it.snippet.channelTitle, d: it.snippet.description || '' }))
+    .filter(v => key.length >= 2 && (v.title + v.d).replace(/\s+/g, '').includes(key));
+  return items.slice(0, 4).map(({ url, title, channel }) => ({ url, title, channel }));
+}
+const SUBV = {
+  name: 'submit_videos', description: '回傳找到的 YouTube 影片網址', strict: true,
+  input_schema: { type: 'object', additionalProperties: false, required: ['videos'], properties: { videos: { type: 'array', items: { type: 'string' } } } },
+};
+async function ytClaude(env, name, area) {
+  const base = { model: MODEL, max_tokens: 4000, fallbacks: 'default', output_config: { effort: 'low' },
+    system: '幫台灣旅客找介紹某家日本餐廳的 YouTube 影片（探店、美食 Vlog、電視節目）。用 web_search 找，最後一定要呼叫 submit_videos，只放真的找到的 YouTube 網址，最多 4 個，找不到就空陣列。',
+    tools: [{ type: 'web_search_20260209', name: 'web_search', max_uses: 3 }, SUBV], tool_choice: { type: 'auto' } };
+  const messages = [{ role: 'user', content: `店名：${name}\n地區：${area || '日本'}` }];
+  for (let i = 0; i < 4; i++) {
+    const res = await claude(env, { ...base, messages });
+    const call = (res.content || []).find(b => b.type === 'tool_use' && b.name === 'submit_videos');
+    if (call) return call.input.videos || [];
+    messages.push({ role: 'assistant', content: res.content });
+    if (res.stop_reason === 'pause_turn') continue;
+    messages.push({ role: 'user', content: '請用 submit_videos 回傳。' });
+  }
+  return [];
+}
+async function findVideos(env, name, area, fromClaude) {
+  const api = await ytApi(env, name, area).catch(() => null);
+  if (api && api.length) return { list: api, via: 'youtube' };
+  let raw = fromClaude || null;
+  if (!raw && env.ANTHROPIC_API_KEY) raw = await ytClaude(env, name, area).catch(() => []);
+  return { list: await ytCheck(raw || []), via: env.YOUTUBE_KEY ? 'claude（YouTube 搜尋沒找到）' : 'claude' };
+}
 // Google 的事實蓋過 Claude 查到的同一欄
 const EMPTY_SESS = { hours: '', last_order: '', price: '', menu: '', reservation: '' };
 function merge(c, g) {
   const s = c ? { ...c, lunch: { ...EMPTY_SESS, ...c.lunch }, dinner: { ...EMPTY_SESS, ...c.dinner } }
     : { found: true, name: '', cuisine: '', address: '', lat: null, lng: null, meals: [], hours: '', closed: [], closed_irregular: false,
       lunch: { ...EMPTY_SESS }, dinner: { ...EMPTY_SESS }, reservation_kind: '', reservation_how: '', price: '', google_rating: null, tabelog: null,
-      intro: '', caveats: '', sources: [] };
+      intro: '', caveats: '', sources: [], videos: [] };
   if (!g || !g.found) return s;
   s.found = true;
   if (g.name) s.name = g.name;
@@ -349,7 +417,7 @@ export default {
     const allow = (env.ALLOW_ORIGIN || 'https://jerry940080.github.io').split(',').map(s => s.trim());
     const cors = allow.includes(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {};
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
-    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ }, 200, cors);
+    if (req.method !== 'POST') return json({ ok: true, hint: '行程網站「查店家資料」的後端，正常運作中', google: !!env.GOOGLE_PLACES_KEY, kv: !!env.AIQ, youtube: !!env.YOUTUBE_KEY }, 200, cors);
     if (!cors['Access-Control-Allow-Origin']) return json({ error: '不允許的來源' }, 403);
     if (!env.ANTHROPIC_API_KEY && !env.GOOGLE_PLACES_KEY) return json({ error: '後端還沒設定金鑰' }, 500, cors);
     try {
@@ -363,9 +431,14 @@ export default {
       let uid = 'x';
       try { uid = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || 'x'; } catch (e) { }
       const clip = (s, n) => String(s || '').slice(0, n);
-      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false };
+      const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false, noVideoSearch: !!env.YOUTUBE_KEY || q.videos === false };
       if (!qq.q && !qq.url) throw { status: 400, msg: '要有店名或 Google 地圖連結' };
       const quota = await bump(env, uid);
+      if (q.only === 'videos') { // 只找影片（編輯面板的「🔍 幫我找影片」）：不查 Google Places、不整理店家資料
+        if (!qq.q) throw { status: 400, msg: '要有店名' };
+        const fv = await findVideos(env, qq.q, qq.area, null);
+        return json({ ok: true, videos: fv.list, via: fv.via, quota }, 200, cors);
+      }
       let g = null;
       try { g = await google(env, qq); } catch (e) { g = { skip: 'Google 查詢失敗' }; }
       let c = null, cErr = '', usage = null, model = '';
@@ -386,6 +459,10 @@ export default {
       }
       if (!c && !(g && g.found)) throw { status: 502, msg: (g && g.skip) || '查不到這家店' };
       const shop = merge(c, g);
+      if (q.videos !== false) {
+        const fv = await findVideos(env, shop.name || qq.q, qq.area, env.YOUTUBE_KEY ? null : (c && c.videos) || []).catch(() => ({ list: [], via: '' }));
+        shop.videos = fv.list; shop.videos_via = fv.via;
+      } else shop.videos = [];
       return json({ ok: true, shop, usage, model, quota, google: g && g.found ? true : false, googleSkip: g && g.skip || '', claudeErr: cErr, gquota: await gLeft(env) }, 200, cors);
     } catch (e) {
       return json({ error: e.msg || String(e.message || e) }, e.status || 500, cors);
