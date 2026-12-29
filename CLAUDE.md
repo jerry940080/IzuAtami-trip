@@ -2603,6 +2603,12 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - Worker（`tools/ai-worker.js`）：`gParseUrl` 多回傳展開後的 `url`；GET 狀態多 `resolve:true`。**使用者要重新貼 `tools/ai-worker.js` 到 Cloudflare**，短網址才能在查之前比對。
 - 驗證：scratchpad `wk2/r.mjs`（Worker 展開短網址、拒絕非 Google 網址、狀態有 resolve）、`dup/t.js`（電腦＋手機各 10 項：短網址查之前就跳出且還沒送查詢、取消、還是要查後加進名單不再問、新店不問、查完才發現同名在加之前問、打開這家開詳細卡且沒送出、編輯面板查之前問、無錯誤）、`check.js` 通過。
 
+### 2026-12-29 變更（二百二十）：店家照片帶的文字不再被壓扁
+使用者截圖：電腦版店家名單照片帶上，店名上下被切掉、介紹文字擠進下一行。原因是 `.shz-t` 是固定高度的直排 flex，內容太多時每一行都被等比壓縮（店名有 `overflow:hidden`，就被切）。
+- `.shz-t>*{flex-shrink:0}`（不再壓縮任何一行）；介紹 `.shz-in` 最多 2 行、招牌 `.shz-sig` 1 行，超過用「…」，完整內容留給點開後的詳細層。
+- `shzFit(p)`（`shzAfter` 畫完、字型載完、交通時間填好後、視窗改大小時呼叫）：還是放不下就依序加 `t1`（介紹縮成 1 行）→ `t2`（藏介紹與一句標題）→ `t3`（藏招牌），店名永遠不動。
+- 驗證：scratchpad `uni/band.js`（1440／1280 寬、長介紹＋長招牌：店名高度完整、內容沒有超出、無錯誤；截圖 `uni/band1280.png`）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

@@ -2540,6 +2540,15 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 .dup-r>:first-child{width:52px;height:52px;border-radius:10px;overflow:hidden}.dup-r img{width:100%;height:100%;object-fit:cover}
 .dup-r b{display:block;font-size:14.5px}.dup-r small{display:block;font-size:12px;color:#7a6650;line-height:1.5}.dup-r small.w{color:#b23b22}
 .dup-r button{border:1px solid #c67139;background:#fff;color:#c67139;border-radius:99px;padding:6px 11px;font:700 12.5px var(--font-body);cursor:pointer;white-space:nowrap}
+
+/* 變更（二百二十）：照片帶文字不再被壓扁——標題等不縮，介紹最多 2 行；還是放不下就先縮成 1 行、再藏介紹（shzFit） */
+.shz-t>*{flex-shrink:0}
+.shz-t h3{padding-bottom:2px}
+.shz-t .shz-in{-webkit-line-clamp:2}
+.shz-sig{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.shz-t.t1 .shz-in{-webkit-line-clamp:1}
+.shz-t.t2 .shz-in,.shz-t.t2 .shz-hd{display:none}
+.shz-t.t3 .shz-sig{display:none}
 </style>
 </head>
 <body>
@@ -5192,7 +5201,9 @@ function shzMount(p,regs,inR,dc){const box=p.querySelector('[data-shzmap]');if(!
   requestAnimationFrame(()=>requestAnimationFrame(()=>{svg.classList.add('has');svg.querySelectorAll('.shz-rg').forEach(g=>g.classList.toggle('on',g.dataset.shjump===dc));}));}
 function shzRestore(p){if(!SHZO.id)return;const b=p.querySelector(`.shz-b[data-shsel="${CSS.escape(SHZO.id)}"]`);if(!b){SHZO={id:'',pg:'info'};return;}const r=rsFind(SHZO.id);if(!r)return;
   b.classList.add('noanim');b.insertAdjacentHTML('beforeend',shzDetailHTML(r));b.removeAttribute('draggable');b.classList.add('op');b.dataset.pg='info';shzPage(b,SHZO.pg);void b.offsetWidth;setTimeout(()=>b.classList.remove('noanim'),50);}
-function shzAfter(p){shzRestore(p);p.querySelectorAll('.shz-tr[data-ll]').forEach(el=>{const ll=el.dataset.ll.split(',').map(Number);nearInfo(ll).then(R=>{if(!R||!el.isConnected)return;
+function shzFit(p){(p||document).querySelectorAll('.shz-t').forEach(t=>{t.classList.remove('t1','t2','t3');for(const c of ['t1','t2','t3']){if(t.scrollHeight<=t.clientHeight+1)break;t.classList.add(c);}});}
+addEventListener('resize',()=>{clearTimeout(window._shzFitT);window._shzFitT=setTimeout(()=>shzFit(),150);});
+function shzAfter(p){shzRestore(p);shzFit(p);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>shzFit(p));p.querySelectorAll('.shz-tr[data-ll]').forEach(el=>{const ll=el.dataset.ll.split(',').map(Number);nearInfo(ll).then(R=>{setTimeout(()=>{const b=el.closest('.shz-b');if(b)shzFit(b);},0);if(!R||!el.isConnected)return;
   if(R.self){el.innerHTML='📍 就在行程裡';el.className='shz-tr ok';return;}const md=RS_MDI[R.mode];el.innerHTML=`${md[0]} 離${esc0(R.n)} ${R.est?'約 ':''}${R.min} 分`;el.title=`離「${R.n}」${md[1]}${R.est?'約 ':''}${R.min} 分・${nearKm(R.m)}${R.est?'（估的）':''}`;if(R.far)el.classList.add('far');});});}
 const esc0=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function rsFx(sel,fn,after){const old=[...document.querySelectorAll(sel)];
