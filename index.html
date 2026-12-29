@@ -934,6 +934,7 @@ html.app .rse .rsd-box{height:auto;max-height:92%;border-radius:22px 22px 0 0;an
 .wk-tip b{color:#f3d3b2}.wk-tip>b:first-child{display:block;color:#fff;font-size:14px}.wk-tip small{opacity:.75}
 .wk-tip:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#2b2118}
 /* 變更（二百零八）：店家名單電腦版「全寬照片帶」＋換時段／換地區淡入淡出 */
+svg>.tiles{opacity:.82}
 .sh-d.shz{display:block}
 .shz-list.sh-sec{background:none;border:0;padding:0;box-shadow:none;margin-top:0}
 .fxo{opacity:0!important;transform:translateY(8px);transition:opacity .17s ease,transform .17s ease}
@@ -5166,13 +5167,13 @@ function rsMobDay(ps,h,rsOrd){const dn=APP.rday||1,OFF=rsOff(),esc=t=>String(t||
 /* 街道地圖底圖（變更（一百二十九），試做：先用在餐廳地圖）：OpenStreetMap 圖磚當底，我們的標記、路線疊在上面。
    buildMap 把投影參數寫在 svg 的 data-geo（s,k,中心經度,中心緯度,W,H,PADT,PADB）；mapTiles(svg) 依目前 viewBox 與螢幕寬度挑圖磚層級，
    每張圖磚用投影算出四角位置放成 <image>（小範圍內 Web Mercator 和我們的等距投影誤差很小）。縮放停下後再呼叫一次換解析度。離線或載不到就保留原本的海岸線底圖。 */
-/* 變更（二百零六）：底圖改用 CARTO Voyager（同樣是 OpenStreetMap 資料，但商店、停車場、公車站之類的小圖示少很多），載不到就退回 OSM 標準圖磚 */
-const TILE_URL=(z,x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${window.devicePixelRatio>1?'@2x':''}.png`,TILE_OSM=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+/* 變更（二百零九）：CARTO 圖磚現在要 API 金鑰（回傳「API KEY REQUIRED」圖片、不算載入失敗），改回 OSM 標準圖磚 */
+const TILE_URL=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,TILE_OSM=(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 function mapGeo(svg){const g=(svg.dataset.geo||'').split(',').map(Number);if(g.length<8||!g[0])return null;const [s,k,cx,cy,W0,H0,ex,exb]=g;
   return {pt:(la,lo)=>[W0/2+(lo-cx)*k*s,H0/2+(ex-exb)/2-(la-cy)*s],inv:(x,y)=>[cy-(y-H0/2-(ex-exb)/2)/s,cx+(x-W0/2)/(k*s)],s,k};}
 function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>.tiles');if(!G||!layer||navigator.onLine===false)return;
   const vb=svg.viewBox.baseVal,sw=svg.getBoundingClientRect().width;if(!sw||!vb.width)return;
-  const pxDegLon=G.k*G.s*sw/vb.width/G.k,z=Math.max(5,Math.min(19,Math.round(Math.log2(pxDegLon*360/256))));
+  const pxDegLon=G.k*G.s*sw/vb.width/G.k,z=Math.max(5,Math.min(19,Math.round(Math.log2(pxDegLon*360/256*(window.devicePixelRatio>1?1.4:1)))));
   const [la1,lo0]=G.inv(vb.x,vb.y),[la0,lo1]=G.inv(vb.x+vb.width,vb.y+vb.height),n=2**z;
   const tx=lo=>Math.floor((lo+180)/360*n),ty=la=>{const r=la*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);};
   const X0=tx(lo0),X1=tx(lo1),Y0=ty(la1),Y1=ty(la0);if((X1-X0+1)*(Y1-Y0+1)>80)return;
@@ -5184,7 +5185,7 @@ function mapTiles(svg){const G=mapGeo(svg),layer=svg&&svg.querySelector(':scope>
     im.setAttribute('href',TILE_URL(z,x,y));im.setAttribute('x',ax);im.setAttribute('y',ay);im.setAttribute('width',bx-ax+.02*(bx-ax));im.setAttribute('height',by-ay+.02*(by-ay));
     im.setAttribute('preserveAspectRatio','none');im.dataset.t=x+'/'+y;pend++;im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',()=>{if(!im._osm){im._osm=1;im.setAttribute('href',TILE_OSM(z,x,y));im.addEventListener('load',()=>{svg.classList.add('tiled');done();},{once:true});im.addEventListener('error',done,{once:true});}else done();},{once:true});g.appendChild(im);}
   if(!pend)done();layer.appendChild(g);
-  const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap © CARTO';box.appendChild(a);}}
+  const box=svg.parentElement;if(box&&!box.querySelector(':scope>.osm-attr')){const a=document.createElement('a');a.className='osm-attr';a.href='https://www.openstreetmap.org/copyright';a.target='_blank';a.rel='noopener';a.textContent='© OpenStreetMap';box.appendChild(a);}}
 /* 所有地圖都套用底圖（變更（一百三十））：svg[data-geo] 出現在畫面上（IntersectionObserver）就鋪圖磚；
    電腦版沒有自己縮放功能的地圖（住宿、交通、總覽位置圖、首頁…）自動加一個縮放：拖曳平移、Ctrl／⌘＋滾輪縮放（一般滾輪照常捲頁面） */
 const TILE_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const svg=en.target;

@@ -2506,6 +2506,11 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 主辦人提示改成「點一家店看詳細、按「編輯」改資料；要排進哪一天哪一餐，到「一週表」點那一格」。
 - 驗證：scratchpad `shz/t.js`（假資料：5 區、熱海 6 條照片帶與交通、點河津淡出淡入且地圖是同一個節點、篩選晚餐、點店開詳細卡、一週表換格淡入）、`shz/r.js`（真資料截圖）、`shz/m.js`（手機換區與換天淡入）、`check.js` 通過。
 
+### 2026-12-29 變更（二百零九）：底圖改回 OSM 標準圖磚（CARTO 要金鑰了）
+使用者手機截圖：地圖上滿滿「API KEY REQUIRED carto.com/basemaps/apikey」。CARTO 現在對沒帶金鑰的請求回一張寫著這句話的圖片（HTTP 成功，所以變更（二百零六）的「載不到就退回 OSM」沒觸發）。
+`TILE_URL` 改回 `tile.openstreetmap.org`，高解析螢幕層級照舊多 0.5 級（×1.4），右下標示改回「© OpenStreetMap」。小圖示多的問題改用 `svg>.tiles{opacity:.82}` 讓底圖淡一點（不用 CSS filter，Safari 會破圖）。
+**之後換圖磚來源前，先確認不用金鑰而且不會回「錯誤圖片」**；Stadia、MapTiler、Thunderforest 都要金鑰。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
