@@ -5409,13 +5409,15 @@ function rsFit(r,dn,m,t){const d=DAYS[dn-1];if(shopOff(r,dn))return ['no',`${d?'
   if(later&&later[0]-T<=45)return ['warn',`${rsHM(later[0])} 才開，晚一點去`];
   return ['no',later&&lastEnd==null?`${rsHM(later[0])} 才開`:lastEnd!=null?`${rsHM(lastEnd)} 就打烊`:`${t} 沒開`];}
 /* 變更（二百二十二）：一週表的「候選」＝排進這一格的店＋那一區適合這一餐、那個時間有開的店（rsPool）。新增店家不用先排日期，就會出現在對應的格子裡。 */
+/* 變更（二百二十三）：已經被選定（✓ 已定）排進某一餐的店，不再當其他時段的候選 */
+function rsFixedAt(r){const S=shopSlotsOf(r).filter(x=>x.fix);return S.length?S:null;}
 function rsMealOk(r,m){const M=shopMgsOf(r);return M[0]==='未填'||M.includes(m);}
 function rsPool(dn,m,A,sl){const R=SHOP_RG.find(x=>x.sl.includes(dn+'|'+m));if(!R||!rsCanAdd(A||[]))return [];const t=(sl&&/^\d/.test(sl.t||'')?sl.t:'')||RS_T0[m]||'12:00',ids=new Set((A||[]).map(r=>r.base||r.id));
-  return shopList().filter(r=>shopReg(r)===R.k&&!ids.has(r.id)&&rsMealOk(r,m)&&rsFit(r,dn,m,t)[0]!=='no').map(r=>({...r,d:dn,m,st:'c',pool:1}));}
+  return shopList().filter(r=>shopReg(r)===R.k&&!ids.has(r.id)&&rsMealOk(r,m)&&!rsFixedAt(r)&&rsFit(r,dn,m,t)[0]!=='no').map(r=>({...r,d:dn,m,st:'c',pool:1}));}
 function rsWkData(dn,m,sl,A){const R=SHOP_RG.find(x=>x.sl.includes(dn+'|'+m)),t=(sl&&/^\d/.test(sl.t||'')?sl.t:'')||RS_T0[m]||'12:00';
   const P=rsPool(dn,m,A,sl),inS=new Map(A.concat(P).map(r=>[r.base||r.id,r])),L=R?shopList().filter(r=>shopReg(r)===R.k):[];
   A.forEach(r=>{const id=r.base||r.id;if(!L.some(x=>x.id===id))L.push(rsFind(id)||r);});
-  const it=L.map(r=>{const row=inS.get(r.id);let fit=rsFit(r,dn,m,t);if(!row&&!rsMealOk(r,m))fit=['no','不做'+m];const st=row?(row.st==='in'?'fix':rsIsPri(row)?'pri':row.pool?'a':'c'):'';return {r,row,st,fit};});
+  const it=L.map(r=>{const row=inS.get(r.id);let fit=rsFit(r,dn,m,t);if(!row&&!rsMealOk(r,m))fit=['no','不做'+m];if(!row&&rsFixedAt(r)){const f=rsFixedAt(r)[0];fit=['no','已定在 '+rsDayLab(f.d)+f.m];}const st=row?(row.st==='in'?'fix':rsIsPri(row)?'pri':row.pool?'a':'c'):'';return {r,row,st,fit};});
   const sr={fix:0,pri:1,c:2,a:3,'':4},ord=(a,b)=>sr[a.st]-sr[b.st]||RS_FITR[a.fit[0]]-RS_FITR[b.fit[0]]||(b.r.gr||0)-(a.r.gr||0);
   const top=it.filter(x=>x.st||x.fit[0]!=='no').sort(ord),no=it.filter(x=>!x.st&&x.fit[0]==='no').sort(ord);let n=0;
   [...top,...no].forEach(x=>{x.ll=rsLL(x.r);if(x.ll)x.num=++n;});
@@ -5449,7 +5451,7 @@ function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.
   if(!N){h+=`<p class="wk-note">${R?`${R.n}還沒有店家。按「＋ 新增店家到這一區」貼 Google 地圖連結加一家。`:'這一餐沒有對應的地區（移動日、機場或自理）。'}</p></div>`;return h;}
   h+=`<div class="wk-cols"><div class="wk-l"><p class="wk-cap">${R?`${R.n} ${N} 家`:''}・依 ${W.t} 有沒有開排好${RSP.own?'；按「✓ 選這家」就排進這一餐，上面一週表跟著變':''}</p>
    <div class="wk-g">${W.top.map(x=>rsWkCard(x,W)).join('')||'<p class="wk-note">這個時間沒有開的店。</p>'}</div>
-   ${W.no.length?`<details class="wk-nod"><summary>這個時間不開的 ${W.no.length} 家 ▾</summary><div class="wk-g no">${W.no.map(x=>rsWkCard(x,W)).join('')}</div></details>`:''}</div>
+   ${W.no.length?`<details class="wk-nod"><summary>這個時間不開、或已定在別餐的 ${W.no.length} 家 ▾</summary><div class="wk-g no">${W.no.map(x=>rsWkCard(x,W)).join('')}</div></details>`:''}</div>
    <div class="wk-m"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div></div>
    <p class="wk-lg">滑鼠移到店家（左邊卡片或地圖號碼）＝畫出到最近行程地點的路線　<span><i style="background:${RS_FITC.fix}"></i>已定</span><span><i style="background:${RS_FITC.ok}"></i>有開</span><span><i style="background:${RS_FITC.warn}"></i>會趕</span><span><i style="background:${RS_FITC.no}"></i>不開</span></p></div></div></div>`;
   return h;}
