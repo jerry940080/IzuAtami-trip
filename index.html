@@ -2664,6 +2664,8 @@ html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機
 .msr.prv,.msg.prv{opacity:.45}.msr.prv .mst b{font-weight:600}
 /* 變更（二百五十一）：手機地圖一站的餐廳字卡 */
 #msCard.rs .ln{font-size:12.5px;line-height:1.5;color:#e8ddd0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msCard.rs b{margin-bottom:2px}#msCard.rs .in{align-items:center}
+/* 變更（二百五十二）：面板拖曳時跟手、放開時彈過去 */
+html.app #maRoute{transition:height .34s cubic-bezier(.22,.9,.25,1)}html.app #maRoute.drag{transition:none}#maMap .mm-zoom{transition:bottom .34s cubic-bezier(.22,.9,.25,1)}#maRoute.drag~*,#maMap:has(~#maRoute.drag) .mm-zoom{transition:none}
 </style>
 </head>
 <body>
@@ -7181,10 +7183,17 @@ function msClick(e){const t=e.target;let el;if(!MOB||!t.closest)return false;
     const {L}=msCur();let k=0;L.forEach((x,q)=>{if(x.i<=i)k=q;});const ex=L.findIndex(x=>x.i===i);msSet(APP.op?'one':'three',ex>=0?ex:k);return true;}
   return false;}
 function msTapPin(key){const {d,S,L}=msCur();const k=L.findIndex(x=>stopLoc(d,S,x.i)===key);if(k>=0)msSet('one',k);}
-function msBind(){const R=$a('maRoute'),box=$a('maMap');if(!R||R._msb)return;R._msb=1;let y0=null,x0=0;
-  R.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return;}if(APP.ms==='full'&&!e.target.closest('[data-msh]')){y0=null;return;}y0=e.touches[0].clientY;x0=e.touches[0].clientX;},{passive:true});
-  R.addEventListener('touchend',e=>{if(y0==null)return;const p=e.changedTouches[0],dy=p.clientY-y0,dx=p.clientX-x0;y0=null;if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx))return;APP._msSw=Date.now();
-    const o=['one','three','full'],i=o.indexOf(APP.ms||'three'),k=Math.max(0,Math.min(2,i+(dy<0?1:-1)));if(k!==i)msSet(o[k]);},{passive:true});
+function msBind(){const R=$a('maRoute'),box=$a('maMap');if(!R||R._msb)return;R._msb=1;let y0=null,x0=0,h0=0,drag=false;
+  // 變更（二百五十二）：面板跟著手指拉高、拉低，放開後依方向與距離彈到下一段（或彈回原位）
+  const zb=()=>box.querySelector('.mm-zoom');
+  R.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return;}if(APP.ms==='full'&&!e.target.closest('[data-msh]')){y0=null;return;}y0=e.touches[0].clientY;x0=e.touches[0].clientX;h0=R.getBoundingClientRect().height;drag=false;},{passive:true});
+  R.addEventListener('touchmove',e=>{if(y0==null)return;const p=e.touches[0],dy=p.clientY-y0,dx=p.clientX-x0;if(!drag){if(Math.abs(dy)<6||Math.abs(dy)<Math.abs(dx))return;drag=true;R.classList.add('drag');}
+    const H=box.clientHeight||640,lo=70,hi=Math.round(H*.86);let h=h0-dy;if(h>hi)h=hi+(h-hi)*.25;if(h<lo)h=lo-(lo-h)*.25;R.style.height=Math.round(h)+'px';const z=zb();if(z)z.style.bottom=(Math.round(h)+14)+'px';if(e.cancelable)e.preventDefault();},{passive:false});
+  const end=e=>{if(y0==null)return;const p=e.changedTouches[0],dy=p.clientY-y0,dx=p.clientX-x0;y0=null;const was=drag;drag=false;R.classList.remove('drag');void R.offsetHeight;
+    if(!was&&(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)))return;APP._msSw=Date.now();
+    const o=['one','three','full'],i=o.indexOf(APP.ms||'three'),far=Math.abs(dy)>(o[i]==='full'?260:220);let k=i;if(Math.abs(dy)>=36)k=Math.max(0,Math.min(2,i+(dy<0?1:-1)*(far?2:1)));
+    if(k!==i)msSet(o[k]);else msLayout();};
+  R.addEventListener('touchend',end,{passive:true});R.addEventListener('touchcancel',end,{passive:true});
   box.addEventListener('touchstart',e=>{if(APP.ms==='full'&&e.target.closest('.mm-svg'))msSet('three');},{passive:true});}
 
 /* 時間軸說明預設收起，點一下展開（變更（七十六））；APP.xp 記住哪些列展開，30 秒重繪也不會收回去 */
