@@ -2802,6 +2802,10 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
   - 原本的地圖分頁小卡、名牌（`mcFocus`／`mcBubble`／`routeFocus`）程式還在，已不會用到。
 - 驗證：scratchpad `ms/t.js`（三站列與交通時間、一站資訊卡與地標在可見區中央、‹ › 換站、整天 11 列、點列進三站、八天無錯誤）、`ms/p.js`（行程頁 Day 1／4／5／7、點大卡開介紹、`?now=` 標現在、無溢出）、`check.js` 通過。
 
+### 2026-12-30 變更（二百四十四）：手機地圖頁上方加日期列
+使用者：地圖頁也要能直接選日期。上方 Day 膠囊（‹ ›）下面加一排 8 天日期鈕 `.mm-days`（星期＋日期，目前那天橘底；沿用 `.ma-week [data-day]` 的點擊處理 → `setDay`）。
+為了讓出位置：地圖 `padT` 76 → 124、三站可見區上緣 84 → 128、一站資訊卡 `#msCard` top 78 → 122、`© OpenStreetMap` 往下移到 124px。驗證 scratchpad `ms/dd.js`（點 2/15 換到 Day 6、一站、整天截圖、無錯誤）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
