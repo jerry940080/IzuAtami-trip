@@ -2597,6 +2597,67 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 .rmc2:hover{filter:brightness(.98)}
 .hl-rs{grid-column:1/-1;padding:10px 12px;border-radius:16px;background:#fffdf8;border:1px dashed #e0c39e}
 .hl-rsh{display:flex;align-items:baseline;gap:6px}.hl-rsh b{font-size:14px}.hl-rsh small{color:#8a7f72;font-size:12px}
+/* 變更（二百四十三）：手機地圖分頁＝地圖滿版＋下方三段面板（整天／三站／一站）＋一站時上方深色資訊卡 */
+html.app .ma-scr[data-tab="map"] .ma-map{position:absolute;inset:0;height:auto;min-height:0;flex:none;border-radius:0}
+html.app #maRoute{position:absolute;left:0;right:0;bottom:0;top:auto;height:300px;display:block;overflow:hidden;padding:0;gap:0;background:var(--color-surface,#fbf6ee);border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(58,37,18,.18);z-index:6;transition:height .28s ease;scroll-snap-type:none}
+.ms-wrap{display:flex;flex-direction:column}#maRoute[data-ms="full"] .ms-wrap{height:100%}
+.ms-h{text-align:center;padding:8px 16px;flex:none;touch-action:none;cursor:grab}
+.ms-gr{display:block;width:44px;height:5px;border-radius:3px;background:var(--color-neutral-300,#d3c2a8);margin:0 auto 6px}
+.ms-h b{display:block;font:800 15px/1.3 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-h small{display:block;font-size:11.5px;color:var(--color-neutral-600,#8a7b6c);font-weight:600}
+.ms-seg{display:flex;justify-content:center;gap:5px;margin-top:6px}.ms-seg i{width:22px;height:4px;border-radius:2px;background:var(--color-neutral-200,#e2d5c0)}.ms-seg i.on{background:var(--color-accent,#c67139)}
+.ms-in{flex:1;min-height:0;overflow-y:auto;padding:0 16px 24px;-webkit-overflow-scrolling:touch}
+.ms-3{padding:2px 16px 14px}
+.msr{display:grid;grid-template-columns:46px 18px minmax(0,1fr) 40px;align-items:center;gap:0 4px;padding:6px 8px;border-radius:12px;transition:background .25s;cursor:pointer}
+.msr em{font:800 12px var(--font-body);font-style:normal;color:var(--color-neutral-600,#8a7b6c);text-align:right;padding-right:4px}
+.msr>i{width:12px;height:12px;border-radius:50%;border:2.5px solid var(--color-accent,#c67139);background:#fff;justify-self:center}
+.msr.cur{background:#fff;box-shadow:inset 0 0 0 2px var(--color-accent,#c67139)}
+.msr.cur>i{background:var(--color-accent,#c67139);box-shadow:0 0 0 4px rgba(198,113,57,.25)}
+.msr.cur b{color:var(--color-accent-700,#a85a2a)}
+.mst{min-width:0}.mst b{display:block;font:700 14px/1.3 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mst small{font-size:11px;color:var(--color-neutral-600,#8a7b6c);font-weight:600}
+.msr img,.msr .msic{width:40px;height:40px;border-radius:10px;object-fit:cover;display:grid;place-items:center;font-size:18px}
+.msr.hi{background:#fbe3cf}
+.msg{display:grid;grid-template-columns:46px 18px minmax(0,1fr);gap:0 4px;height:24px;align-items:center;font:800 11.5px var(--font-body);color:var(--color-accent,#c67139);padding:0 8px}
+.msg span:nth-child(2){justify-self:center;width:0;height:100%;border-left:2.5px dotted var(--color-accent,#c67139)}
+.msg span:nth-child(3){padding-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-self:start;transition:background .25s,color .25s;border-radius:8px}
+.msg.hi span:nth-child(3){color:#fff;background:var(--color-accent,#c67139);padding:1px 7px}
+.ms-edge{text-align:center;font-size:11px;color:var(--color-neutral-500,#a89a8a);padding:4px 0}
+.ms-one{display:flex;align-items:center;gap:10px;padding:0 14px 14px}
+.ms-one button{width:40px;height:40px;border-radius:50%;background:var(--color-neutral-100,#efe4d3);border:0;font:900 20px var(--font-body);color:var(--color-neutral-700,#6b5236);flex:none}
+.ms-one button:disabled{opacity:.35}
+.ms-one .c{flex:1;text-align:center;min-width:0;cursor:pointer}.ms-one b{display:block;font:800 15px var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-one small{font-size:11.5px;color:var(--color-neutral-600,#8a7b6c);font-weight:600}
+#msCard{position:absolute;left:12px;right:12px;top:78px;z-index:5;background:rgba(43,33,24,.92);color:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .25s,transform .25s}
+#msCard.on{opacity:1;transform:none;pointer-events:auto}
+#msCard .in{display:flex;gap:10px}
+#msCard img,#msCard .msic.big{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;background:rgba(255,255,255,.1);font-size:30px;display:grid;place-items:center}
+#msCard .tx{min-width:0}#msCard b{display:block;font:800 16.5px/1.3 var(--font-body)}#msCard .m{color:#f2b27a;font:800 12px var(--font-body);margin:3px 0}#msCard p{font-size:12px;line-height:1.45;color:#e8ddd0;margin:0}
+#msCard .bt{display:flex;gap:6px;margin-top:10px}#msCard .bt>*{flex:1;text-align:center;border-radius:10px;padding:9px 0;font:800 13px var(--font-body);background:rgba(255,255,255,.14);color:#fff;border:0;text-decoration:none}#msCard .bt .a{background:var(--color-accent,#c67139)}#msCard .bt .x{flex:0 0 44px}
+#maMap svg.ms-on .mk-a,#maMap svg.ms-on .mk,#maMap svg.ms-on .leg,#maMap svg.ms-on .legx,#maMap svg.ms-on .legi,#maMap svg.ms-on .selbub,#maMap svg.ms-on .plane{opacity:0!important;pointer-events:none!important}
+#maMap svg .msov path{vector-effect:none}#maMap svg .msov .msp{cursor:pointer}
+/* 變更（二百四十三）：手機行程頁＝模板 A「一條連續時間軸」 */
+#mapp .pa-tl{padding:4px 0 6px}
+#mapp .pa-r{display:grid;grid-template-columns:54px minmax(0,1fr);position:relative}
+#mapp .pa-r::before{content:"";position:absolute;left:61px;top:0;bottom:0;width:2px;background:rgba(120,90,60,.28)}
+#mapp .pa-r:first-child::before{top:10px}#mapp .pa-r:last-child::before{bottom:calc(100% - 12px)}
+#mapp .pa-r.tr::before{background:repeating-linear-gradient(#3e6a9e 0 5px,transparent 5px 9px)}
+#mapp .pa-t{font:800 14px/1.25 var(--font-body);text-align:right;padding:2px 14px 0 0;color:var(--color-text)}
+#mapp .pa-t small{display:block;font-weight:600;font-size:10.5px;color:var(--color-neutral-600,#8a7b6c)}
+#mapp .pa-d{position:absolute;left:55px;top:6px;width:14px;height:14px;border-radius:50%;border:3px solid var(--color-bg,#f5ead8)}
+#mapp .pa-b{padding:0 2px 16px 22px;min-width:0}
+#mapp .pa-r.sm .pa-b,#mapp .pa-r.tr .pa-b{padding-bottom:14px}
+#mapp .pa-big{position:relative;height:178px;border-radius:16px;overflow:hidden;background:var(--c) center/cover no-repeat;box-shadow:0 4px 14px rgba(91,58,26,.18);cursor:pointer}
+#mapp .pa-big.noim{height:110px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000))}
+#mapp .pa-big>i{position:absolute;right:14px;top:10px;font-size:34px;font-style:normal;opacity:.85}
+#mapp .pa-ov{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff}
+#mapp .pa-ov b{display:block;font:800 17px/1.3 var(--font-body)}#mapp .pa-ov span{display:block;font-size:12px;opacity:.92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mapp .pa-tg,#mapp .pa-now{position:absolute;top:10px;left:10px;font-style:normal;font:800 11px var(--font-body);background:rgba(255,255,255,.92);color:#5b3a1a;border-radius:8px;padding:3px 8px}
+#mapp .pa-now{left:auto;right:10px;background:var(--color-accent,#c67139);color:#fff}
+#mapp .pa-r.now .pa-d{box-shadow:0 0 0 4px rgba(198,113,57,.3)}
+#mapp .pa-r.now .pa-big{box-shadow:0 0 0 3px var(--color-accent,#c67139),0 4px 14px rgba(91,58,26,.18)}
+#mapp .pa-sm{font:700 14px/1.35 var(--font-body);padding-top:1px;cursor:pointer}
+#mapp .pa-go{display:inline-flex;gap:6px;align-items:center;font:700 12.5px/1.3 var(--font-body);color:#2f578a;background:#e2e9f0;border-radius:10px;padding:5px 10px;cursor:pointer}
+#mapp .pa-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--color-neutral-600,#7a6b5c);margin-top:4px;font-weight:500}
+#mapp .pa-r.rs .hl-rs{margin:0}
 </style>
 </head>
 <body>
@@ -6511,7 +6572,7 @@ function go(tab){
   renderTabs();if(tab==='acct')ttLoad(document.querySelector('#mapp .tt-tab .tt-fr'),'exp');if(tab==='map')renderMap();if(tab==='home')renderHome();if(tab==='jr'){renderJr();jrLoad();}if(tab==='plan'&&APP.day===todayIdx()&&APP.nowScrolled!==APP.day)renderPlan();saveApp();applyTheme();
 }
 function setDay(i){
-  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;APP.day=i;APP.pin=null;APP.xp.clear();if(APP.sbi)delete APP.sbi[i]; // 換天＝回到一進來的預設畫面（變更（八十六））
+  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;APP.day=i;APP.pin=null;APP.xp.clear();APP.msj=null;APP.ms='three';if(APP.sbi)delete APP.sbi[i]; // 換天＝回到一進來的預設畫面（變更（八十六））
   renderPlan();if(APP.tab==='map')renderMap();saveApp();applyTheme();
   const b=$a('maPlan');if(b)b.scrollTop=0;
 }
@@ -6569,16 +6630,16 @@ function renderRoute(){
       <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu?`<div class="xa">${xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
       ${G.map((g,gi)=>{if(FG.has(i,gi))return '';const gk=xpKey(i,gi),go=g.gd&&APP.xp.has(gk);return `<div class="ma-go${isCur(i,gi)?' now':''}${g.gd?' hx':''}${go?' xo':''}"${g.gd?` data-gx="${i}:${gi}" role="button" tabindex="0" aria-expanded="${go}"`:''}><div class="ma-gt">${g.at||''}</div><div class="ma-ax"><i class="dash"></i></div><div><span class="gp">${isCur(i,gi)?'<span class="nowtag">現在</span>':''}${g.i} ${g.t}${g.gd?'<i class="xv">⌄</i>':''}${g.gd?`<span class="gdx">${g.gd}</span>`:''}</span>${isNx(i,gi)?nxTag():''}</div></div>`;}).join('')}
     </div>`;}).join('');
-  if(OP){const it=optItems(S);$a('maRoute').innerHTML=`${mopHTML(NO)}<div class="opl-h">這天的備案 ${it.length} 個・點一個，地圖才會標出位置</div>${it.length?`<div class="opl">${it.map(x=>optCardHTML(x,'data-opsi')).join('')}</div>`:'<div class="ma-optctx none">這天沒有備案</div>'}`;return;}
-  $a('maRoute').innerHTML=`
+  if(OP){const it=optItems(S);($a('msList')||$a('maRoute')).innerHTML=`${mopHTML(NO)}<div class="opl-h">這天的備案 ${it.length} 個・點一個，地圖才會標出位置</div>${it.length?`<div class="opl">${it.map(x=>optCardHTML(x,'data-opsi')).join('')}</div>`:'<div class="ma-optctx none">這天沒有備案</div>'}`;return;}
+  ($a('msList')||$a('maRoute')).innerHTML=`
   ${mopHTML(NO)}
   ${RN&&!OP?rainSumHTML(d,'ma-rainnote rsum'):''}
   ${rows||(OP?'<div class="ma-optctx none">這天沒有備案</div>':'')}
   <div class="ma-hint">點一列，地圖就移到那裡；有 ⌄ 的列可以看說明</div>`;
-  if(NT&&APP.nowScrolled!==APP.day&&APP.tab==='map'){const el=$a('maRoute').querySelector('.ma-row.now,.ma-go.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
+  if(NT&&APP.nowScrolled!==APP.day&&APP.tab==='map'){const el=($a('msList')||$a('maRoute')).querySelector('.ma-row.now,.ma-go.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
 }
 function mopHTML(N){return `<div class="ma-op" role="tablist"><button role="tab" data-mop="0" class="${APP.op?'':'on'}" aria-selected="${!APP.op}">📋 正式行程</button><button role="tab" data-mop="1" class="${APP.op?'on':''}" aria-selected="${!!APP.op}">🔀 備案 <b>${N}</b></button></div>`;}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||!MOB)return;e.stopPropagation();e.preventDefault();const v=b.dataset.mop==='1';if(v===!!APP.op)return;APP.op=v;APP.xp.clear();
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||!MOB)return;e.stopPropagation();e.preventDefault();const v=b.dataset.mop==='1';if(v===!!APP.op)return;APP.op=v;APP.xp.clear();APP.msj=null;APP.ms=v?'full':'three';
   renderMap();},true);
 /* ===== 手機行程分頁＝簡易版 B「一站一頁」（變更（一百九十六））：照片佔滿、左右滑換站；規劃版（完整時間軸）在地圖分頁 ===== */
 /* 當天重點（手機行程頁、電腦簡易版共用）：景點／購物／體驗、已定的餐廳、住宿 check-in、租車還車、飛機・新幹線・踊子・アクセス特急 */
@@ -6612,19 +6673,25 @@ function renderPlan(){
   <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
   const S=actStops(d),H=hlList(d),N=nowInfo(),NT=N&&N.ti===APP.day?N:null;
   let curI=-1;if(NT){const ci=NT.cur?NT.cur.i:(NT.nxt?NT.nxt.i:-1);H.out.forEach((x,j)=>{if(x.i<=ci)curI=j;});if(curI<0)curI=0;}
-  const tag=x=>x.tag?`<em class="hc-tg">${x.tag}</em>`:'';
-  const tile=(x,w)=>{const s=x.s,im=sbImg(s)||(x.r&&rsPhs(x.r)[0])||'',c=KSTY[s.k]||KSTY['景點'],now=curI>=0&&H.out[curI]===x;
-    return `<div class="hc-c${w?' w':''}${now?' now':''}" data-sbopen data-i="${x.i}" role="button" tabindex="0"><div class="im" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}<span class="hc-pl" style="background:${c[2]}">${now?'現在 · ':''}${s.t}</span>${tag(x)}</div><b>${hlName(x)}</b>${sbShort(s)?`<small>${sbShort(s)}</small>`:''}</div>`;};
-  const row=x=>{if(x.t==='rs')return hlRsBlock(d,x);const now=curI>=0&&H.out[curI]===x,sub=x.t==='go'?(x.g.gd||''):(x.s.d||'').split(/[；。]/)[0],at=x.t==='go'?' data-sbgo':` data-sbopen data-i="${x.i}"`;
-    return `<div class="hc-tr${now?' now':''}" style="--c:${x.c}"${at}><span class="ic">${x.ic}</span><div><b>${hlName(x)}</b><small>${hlTime(x)}${sub?' · '+sub:''}</small></div>${tag(x)}</div>`;};
-  const G=hlGroups(H.out),hid=[...new Set(H.hid)];
+  // 變更（二百四十三）：行程頁＝模板 A「一條連續時間軸」：景點是大照片卡，用餐、住宿、交通是一行小字；搭車那段線換藍色虛線
+  const byI={},goI={};H.out.forEach(x=>{if(x.t==='go')(goI[x.i]=goI[x.i]||[]).push(x);else byI[x.i]=x;});
+  const isNow=x=>curI>=0&&H.out[curI]===x;
+  const row=(t,dur,col,body,cls,attr)=>`<div class="pa-r${cls?' '+cls:''}"${attr||''}><div class="pa-t">${t||''}${dur?`<small>${dur}</small>`:''}</div><i class="pa-d" style="background:${col}"></i><div class="pa-b">${body}</div></div>`;
+  let body='';
+  S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;const x=byI[i],c=KSTY[s.k]||KSTY['景點'],tm=/^\d/.test(s.t)?s.t:'',nw=x&&isNow(x)?' now':'';
+    if(x&&x.t==='st'){const im=sbImg(s)||(x.r&&rsPhs(x.r)[0])||'',sh=sbShort(s);
+      body+=row(tm,s.dur,c[2],`<div class="pa-big${im?'':' noim'}" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}${x.tag?`<em class="pa-tg">${x.tag}</em>`:''}${nw?'<em class="pa-now">現在</em>':''}<div class="pa-ov"><b>${hlName(x)}</b>${sh?`<span>${sh}</span>`:''}</div></div>`,'big'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);}
+    else if(x&&x.t==='rs')body+=row(tm,'',c[2],hlRsBlock(d,x),'rs'+nw);
+    else if(x&&x.t==='tr'){const sub=(s.d||'').split(/[；。]/)[0];body+=row(tm,s.dur,'#3e6a9e',`<span class="pa-go">${x.ic} ${hlName(x)}</span>${sub?`<small class="pa-sub">${sub}</small>`:''}`,'tr'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);}
+    else body+=row(tm,s.dur,c[2],`<div class="pa-sm">${s.i||'・'} ${s.n}</div>`,'sm'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);
+    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',`<span class="pa-go">${g.ic} ${hlName(g)}</span>${g.g.gd?`<small class="pa-sub">${g.g.gd}</small>`:''}`,'tr'+(isNow(g)?' now':''),' data-sbgo role="button" tabindex="0"');});});
   $a('maPlan').innerHTML=`
   <div class="sb-ti"><b>${d.title}${APP.rain&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣">${wxTiles(d)}</button></div>
   <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
-  ${G.map(g=>`<div class="hc-g">${g.h}</div><div class="hc-grid">${hlRuns(g.L,tile,row)}</div>`).join('')||'<p class="mute">這天沒有特別的行程。</p>'}
-  <div class="hc-more">${hid.length?`已省略 ${hid.length} 項：${hid.slice(0,5).join('、')}${hid.length>5?'…':''}<br>`:''}<button data-go="map">看完整行程（規劃版）›</button></div>
+  <div class="pa-tl">${body||'<p class="mute">這天沒有特別的行程。</p>'}</div>
+  <div class="hc-more"><button data-go="map">🗺 看地圖、路線與備案 ›</button></div>
   ${jrPlanHTML(APP.day)}
-  <div class="ma-hint">往下捲看今天的重點 · 左右滑動切換日期</div>`;
+  <div class="ma-hint">往下捲看整天 · 左右滑動切換日期</div>`;
   if(curI>=0&&APP.nowScrolled!==APP.day&&APP.tab==='plan'){const el=$a('maPlan').querySelector('.now');if(el){APP.nowScrolled=APP.day;requestAnimationFrame(()=>el.scrollIntoView({block:'center'}));}}
 }
 function sbStep(dir){const d=DAYS[APP.day],L=sbList(d),j=(APP.sbi||{})[APP.day]|0,k=j+dir;
@@ -6748,7 +6815,7 @@ Z.apply=function(){
     Z.done=1;            // dasharray 會改用螢幕長度計算，放大後路線只剩一小段（使用者回報「縮放時路線會變」）
     svg.querySelectorAll('.leg').forEach(l=>{l.style.transition='none';if(!l.getAttribute('stroke-dasharray')){l.style.strokeDasharray='none';l.style.strokeDashoffset='0';}l.style.opacity=1;});
     svg.querySelectorAll('.mk,.legx,.legi').forEach(m=>{m.style.transition='none';m.style.opacity=1;});}
-  svg.setAttribute('viewBox',`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  svg.setAttribute('viewBox',`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);if(svg._msw)svg._msw(iz);
   svg.querySelectorAll('.mk[data-bx],.zs[data-bx]').forEach(g=>{const sc=iz*(g.classList.contains('sel')?1.4:1);g.setAttribute('transform',`translate(${g.dataset.bx},${g.dataset.by})${(z>1.001||sc!==1)?` scale(${sc.toFixed(4)})`:''}`);});
   svg.querySelectorAll('circle[data-r]').forEach(c=>c.setAttribute('r',(c.dataset.r*iz).toFixed(2)));
   if(svg._grow){const gz=Math.max(1,Math.min(3.4,Math.pow(z,.4)));svg._gz=gz;svg.querySelectorAll('.mth').forEach(t=>t.setAttribute('transform',gz>1.001?`scale(${gz.toFixed(3)})`:''));} // 電腦版每日地圖：放大時照片跟著變大（變更（一百八十三））
@@ -6763,13 +6830,13 @@ Z.apply=function(){
 };
 Z.set=function(z,px,py,fx,fy){if(!Z._anim){Z._reg=null;if(Z.svg)regChip(Z.svg,'');} // 讓 viewBox 上的點 (px,py) 落在畫面比例位置 (fx,fy)
   z=Math.max(1,Math.min(Z.zmax,z));const w=Z.BW/z,h=Z.BH/z;
-  Z.z=z;Z.vb=[Math.max(0,Math.min(Z.BW-w,px-fx*w)),Math.max(0,Math.min(Z.BH-h,py-fy*h)),w,h];Z.apply();
+  Z.z=z;Z.vb=Z.free?[px-fx*w,py-fy*h,w,h]:[Math.max(0,Math.min(Z.BW-w,px-fx*w)),Math.max(0,Math.min(Z.BH-h,py-fy*h)),w,h];Z.apply(); // free：手機地圖三站／一站時可以移出地圖範圍，站點才能放在正中央（變更（二百四十三））
 };
 Z.mid=function(){const [x,y,w,h]=Z.vb;return [x+w/2,y+h/2];};
 Z.center=function(px,py){Z.anim(Z.z,px,py);};
 Z.anim=function(z1,cx,cy,done,D,fy,fxr){ // fy／fxr：目標點落在畫面的縱向／橫向比例（預設正中）
   z1=Math.max(1,Math.min(Z.zmax,z1));fy=fy==null?.5:fy;fxr=fxr==null?.5:fxr;const z0=Z.z,[x0,y0]=Z.vb,t0=performance.now(),g=Z.gen;D=D||220;
-  const cl=(v,z,B)=>Math.max(0,Math.min(B-B/z,v)),x1=cl(cx-fxr*Z.BW/z1,z1,Z.BW),y1=cl(cy-fy*Z.BH/z1,z1,Z.BH),r=z0/z1,zoom=Math.abs(Math.log(r))>.01;
+  const cl=(v,z,B)=>Z.free?v:Math.max(0,Math.min(B-B/z,v)),x1=cl(cx-fxr*Z.BW/z1,z1,Z.BW),y1=cl(cy-fy*Z.BH/z1,z1,Z.BH),r=z0/z1,zoom=Math.abs(Math.log(r))>.01;
   // 倍率在對數上內插，並繞著「起點畫面與終點畫面共用的不動點」縮放：目標區一路留在畫面裡，不會先飛走再拉回來
   const fx=zoom?(x1-x0*r)/(1-r):0,fyy=zoom?(y1-y0*r)/(1-r):0;
   Z._anim=1;const step=now=>{if(Z.gen!==g){Z._anim=0;return;}const k=Math.min(1,(now-t0)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
@@ -6960,8 +7027,7 @@ function renderMap(){
   const OP=!!APP.op,NO=AS.filter(x=>x.k==='選項').length,cfg=OP?dayMapCfg(d,AS):dayMapCfgF(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
   const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:76,padB:Math.round(20*sc)});
   const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);addZones(svg,d);addWxBadges(svg,d);if(OP)optMapPrep(svg,d,AS);
-  renderRoute();
-  if(APP.pin)focusPin(APP.pin,true);
+  msBind();msRender(true);
 }
 function mcSettle(){const tr=$a('maRoute');if(!tr||APP.tab!=='map')return;const cx=tr.getBoundingClientRect().left+tr.clientWidth/2;let best=null,bd=1e9;
   tr.querySelectorAll('.mc-card').forEach(c=>{const r=c.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-cx);if(dd<bd){bd=dd;best=c;}});
@@ -6996,6 +7062,114 @@ function focusPin(k,quiet,fromMap){
   APP.pin=k;const S=actStops(DAYS[APP.day]),R=$a('maRoute');let i=-1;S.forEach((s,j)=>{if(i<0&&locOf(s)===k&&R.querySelector(`.ma-row[data-stop="${j}"]`))i=j;});if(i<0)return;
   routeFocus(i,null,{noMove:!!fromMap});const el=R.querySelector(`.ma-row[data-stop="${i}"]`);if(el)el.scrollIntoView({block:'nearest',behavior:quiet?'auto':'smooth'});
 }
+/* ===== 手機地圖分頁（變更（二百四十三））：地圖滿版＋下方三段面板（整天／三站／一站）
+   三站＝地圖只畫前一站、這一站、下一站與兩段路線，依序點亮（上一站 → 路線 → 這站地標落下 → 路線 → 下一站）；
+   一站＝地圖只剩這一站、放在正中央，上方深色資訊卡。APP.ms＝'full'|'three'|'one'，APP.msj＝目前第幾站（換天重設）。 */
+function msList(d,S){return APP.op?optItems(S):sbList(d);}
+function msDefJ(d,L){const N=nowInfo();if(N&&N.ti===APP.day&&!APP.op){const ci=N.cur?N.cur.i:(N.nxt?N.nxt.i:-1);let at=0;L.forEach((x,j)=>{if(x.i<=ci)at=j;});return at;}return 0;}
+function msCur(){const d=DAYS[APP.day],S=actStops(d),L=msList(d,S);if(APP.msj==null||APP.msj>=L.length)APP.msj=msDefJ(d,L);if(APP.msj<0)APP.msj=0;return {d,S,L,j:APP.msj};}
+function msLegTxt(g){const m=/約?\s*\d+\s*(分|小時)(\s*\d+\s*分)?/.exec((g.t||'')+' '+(g.gd||''));return (g.i||'')+' '+(m?m[0].replace(/^約\s*/,'約 '):(g.t||'').replace(/（.*$/,'').slice(0,14));}
+function msLegs(S,a,b){if(!a||!b)return [];const o=[];for(let i=a.i;i<b.i;i++){const s=S[i];if(s.k==='選項'||s.k==='提醒')continue;(s.go||[]).forEach(g=>{if(g.fold==='hide'&&o.length)return;o.push(msLegTxt(g));});}return o;}
+function msImg(s){return sbImg(s)||'';}
+function msRow(x,cls,j){const s=x.s,im=msImg(s),c=KSTY[s.k]||KSTY['景點'];
+  return `<div class="msr ${cls}" data-msj="${j}" role="button" tabindex="0"><em>${/^\d/.test(s.t)?s.t:''}</em><i></i><div class="mst"><b>${s.n}</b><small>${s.dur?'停留 '+s.dur:s.k}</small></div>${im?`<img src="${im}" alt="">`:`<span class="msic" style="background:${c[0]}">${s.i||'📍'}</span>`}</div>`;}
+function msGo(t,cls){return `<div class="msg ${cls}"><span></span><span></span><span>${t||'　'}</span></div>`;}
+function msSeg(n){return `<div class="ms-seg">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;}
+function msRender(fresh){const R=$a('maRoute');if(!R)return;const {d,S,L,j}=msCur(),st=APP.ms||'three',x=L[j];R.dataset.ms=st;R.classList.toggle('op',!!APP.op);
+  if(!x&&st!=='full')APP.ms='full';
+  let h='';
+  if(APP.ms==='full'){h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${APP.op?'這天的備案':'今天 '+L.length+' 站'}</b><small>點一站看路線・往下拉縮小</small>${msSeg(3)}</div><div class="ms-in" id="msList"></div>`;}
+  else if(APP.ms==='three'){const p=L[j-1],n=L[j+1];
+    h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${j+1} / ${L.length}・${x.s.n}</b><small>上拉看整天・下拉只留這站</small>${msSeg(2)}</div><div class="ms-3">`+
+      (p?msRow(p,'r0',j-1)+msGo(msLegs(S,p,x).join('・'),'g0'):'<div class="ms-edge">今天第一站</div>')+msRow(x,'r1 cur',j)+(n?msGo(msLegs(S,x,n).join('・'),'g1')+msRow(n,'r2',j+1):'<div class="ms-edge">今天最後一站</div>')+'</div>';}
+  else{h=`<div class="ms-h" data-msh><i class="ms-gr"></i></div><div class="ms-one"><button data-msstep="-1" aria-label="上一站"${j<=0?' disabled':''}>‹</button><div class="c" data-msup><b>${x.s.n}</b><small>${j+1} / ${L.length}${/^\d/.test(x.s.t)?'・'+x.s.t:''}${x.s.dur?'・停留 '+x.s.dur:''}</small></div><button data-msstep="1" aria-label="下一站"${j>=L.length-1?' disabled':''}>›</button></div>`;}
+  R.innerHTML=`<div class="ms-wrap">${h}</div>`;
+  if(APP.ms==='full')renderRoute();
+  msCard();msLayout();msMap();}
+function msLayout(){const R=$a('maRoute'),box=$a('maMap');if(!R||!box)return 0;const H=box.clientHeight||640;let h;
+  if(APP.ms==='full')h=Math.round(H*.8);else{const w=R.querySelector('.ms-wrap');h=Math.min(Math.round(H*.6),(w?w.scrollHeight:120)+6);}
+  R.style.height=h+'px';const z=box.querySelector('.mm-zoom');if(z){z.style.bottom=(h+14)+'px';z.style.display=APP.ms==='full'?'none':'';}APP._msH=h;return h;}
+function msCard(){const box=$a('maMap');if(!box)return;let c=$a('msCard');if(!c){c=document.createElement('div');c.id='msCard';c.className='ms-card';box.appendChild(c);}
+  if(APP.ms!=='one'){c.classList.remove('on');return;}const {d,S,L,j}=msCur(),x=L[j];if(!x){c.classList.remove('on');return;}const s=x.s,im=msImg(s),sh=sbShort(s),k=s.card||stopLoc(d,S,x.i);
+  let gu='';try{gu=k?gUrl(k):'';}catch(_){}const info=!!(s.card&&(CARDS[s.card]||stayRgOfCard(s.card)))||!!s.d;
+  c.innerHTML=`<div class="in">${im?`<img src="${im}" alt="">`:`<span class="msic big">${s.i||'📍'}</span>`}<div class="tx"><b>${s.n}</b><div class="m">${/^\d/.test(s.t)?s.t:s.t||''}${s.dur?'・停留 '+s.dur:''}</div>${sh?`<p>${sh.length>64?sh.slice(0,62)+'…':sh}</p>`:''}</div></div>
+  <div class="bt">${gu?`<a class="a" href="${gu}" target="_blank" rel="noopener noreferrer">📍 導航</a>`:''}${info?`<button data-msinfo>看介紹 ›</button>`:''}<button data-msx aria-label="關閉" class="x">✕</button></div>`;
+  c.classList.add('on');}
+function msSet(st,j){if(j!=null)APP.msj=j;APP.ms=st;APP.xp.clear();msRender();}
+/* 地圖：三站／一站時藏起原本的標記與路線，另外畫一層 .msov */
+function msClear(svg){if(!svg)return;svg.querySelectorAll('.msov').forEach(x=>x.remove());svg.classList.remove('ms-on');svg._msw=null;}
+function msSegIdx(legs,A,B){if(!A||!B||A===B)return [];for(let s=0;s<legs.length;s++){if(legs[s].opt||legs[s].a!==A)continue;const o=[s];let c=legs[s].b;for(let k=s+1;k<legs.length&&c!==B;k++){if(!legs[k].opt&&legs[k].a===c){o.push(k);c=legs[k].b;}}if(c===B)return o;}return [];}
+function msMap(){const svg=MZ.svg;if(!svg)return;const gen=++MS_GEN;msClear(svg);mapClearSel(svg);rideLeg(MZ,null);
+  const {d,S,L,j}=msCur(),x=L[j],box=$a('maMap'),BH=box.clientHeight||640,BWp=box.clientWidth||390,k=MZ.BH/BH,sheetTop=BH-(APP._msH||msLayout());
+  MZ.free=APP.ms!=='full'&&!!x;
+  if(APP.ms==='full'||!x){MZ._reg=null;MZ.anim(1,MZ.BW/2,MZ.BH/2,()=>{MZ.free=false;MZ.relayout();},420);return;}
+  if(APP.op)optShow(svg,S,x.i);
+  const key=i=>stopLoc(d,S,i),mk=q=>q&&svg.querySelector(`.mk[data-key="${q}"]`),pos=q=>{const g=mk(q);return g?[+g.dataset.bx,+g.dataset.by]:(P[q]?null:null);};
+  const kc=key(x.i),p=APP.ms==='three'?L[j-1]:null,n=APP.ms==='three'?L[j+1]:null,kp=p&&key(p.i),kn=n&&key(n.i);if(!pos(kc)){MZ.anim(1,MZ.BW/2,MZ.BH/2,()=>MZ.relayout(),420);return;}
+  const legs=(svg._cfg&&svg._cfg.legs)||[],s1=APP.ms==='three'?msSegIdx(legs,kp,kc):[],s2=APP.ms==='three'?msSegIdx(legs,kc,kn):[];
+  const ppk=MZ.sbar?MZ.sbar.ppk:20;let top=84,bot=sheetTop-14;
+  if(APP.ms==='one'){const c=$a('msCard');if(c&&c.classList.contains('on'))top=c.offsetTop+c.offsetHeight+16;}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,b)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);};
+  [kc,kp,kn].forEach(q=>{const v=q&&pos(q);if(v)add(v[0],v[1]);});
+  s1.concat(s2).forEach(i=>{const l=svg.querySelector(`.leg[data-i="${i}"]`);if(l)try{const b=l.getBBox();add(b.x,b.y);add(b.x+b.width,b.y+b.height);}catch(_){}});
+  const vh=(bot-top)*k,mn=ppk*.5;let z;
+  if(APP.ms==='one')z=Math.max(MZ.z>1.5?MZ.z:1,Math.min(MZ.zmax,170/ppk));
+  else z=Math.max(1,Math.min(MZ.zmax,(MZ.BW-230)/Math.max(x1-x0,mn),(vh-70*k)/Math.max(y1-y0,mn*.7)));
+  const cx=APP.ms==='one'?pos(kc)[0]:(x0+x1)/2, // 左右各留約 110px：左邊有縮放鈕、右邊是前後站名稱
+       cy=APP.ms==='one'?pos(kc)[1]:(y0+y1)/2,fy=((top+bot)/2)/BH;
+  svg.classList.add('ms-on');MZ._reg=null;
+  MZ.anim(z,cx,cy,()=>{if(gen!==MS_GEN)return;MZ.relayout();msDraw(svg,{d,S,L,j,kc,kp,kn,s1,s2,p,n,x,gen});},Math.round(420+120*Math.log(Math.max(1,Math.max(MZ.z/z,z/MZ.z)))),fy,.5);}
+var MS_GEN=0;
+const MS_PIN='<ellipse cx="0" cy="2" rx="7" ry="3" fill="#0003"/><path d="M0 0C-4-10-17-18.7-17-27.9A17 17 0 1 1 17-27.9C17-18.7 4-10 0 0Z" fill="#c0392b" stroke="#fff" stroke-width="3"/><circle cy="-27.9" r="6.8" fill="#fff"/>';
+function msDraw(svg,o){const ns='http://www.w3.org/2000/svg',G=document.createElementNS(ns,'g');G.setAttribute('class','msov');svg.appendChild(G);
+  const pos=q=>{const g=q&&svg.querySelector(`.mk[data-key="${q}"]`);return g?[+g.dataset.bx,+g.dataset.by]:null;};
+  const mkp=(cls,xy,inner,extra)=>{const g=document.createElementNS(ns,'g');g.setAttribute('class','zs '+cls);g.dataset.bx=xy[0];g.dataset.by=xy[1];if(extra)Object.keys(extra).forEach(k=>g.dataset[k]=extra[k]);g.innerHTML=`<g class="in">${inner}</g>`;G.appendChild(g);return g;};
+  const seg=(idx,c)=>idx.map(i=>{const l=svg.querySelector(`.leg[data-i="${i}"]`);if(!l)return null;const dd=l.getAttribute('d'),col=l.dataset.m==='walk'?'#c67139':(l.getAttribute('stroke')||'#c67139');
+    const a=document.createElementNS(ns,'path'),b=document.createElementNS(ns,'path');a.setAttribute('d',dd);b.setAttribute('d',dd);
+    [[a,'#fff',10],[b,col==='#bdb6aa'?'#c67139':col,6]].forEach(([p,s,w])=>{p.setAttribute('fill','none');p.setAttribute('stroke',s);p.dataset.w=w;p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');p.setAttribute('class','msl '+c);G.appendChild(p);});return [a,b];}).filter(Boolean).flat();
+  const P1=seg(o.s1,'s1'),P2=seg(o.s2,'s2');
+  const chip=(paths,txt,cls)=>{if(!paths.length||!txt)return null;const m=paths[paths.length>2?Math.floor(paths.length/4)*2+1:1]||paths[1];let pt;try{const L=m.getTotalLength();pt=m.getPointAtLength(L*.5);}catch(_){return null;}
+    const w=Math.round([...txt].reduce((a,c)=>a+(c.charCodeAt(0)>255?13:7),0)+20);return mkp('msch '+cls,[pt.x,pt.y],`<rect x="${-w/2}" y="-12" width="${w}" height="24" rx="12" fill="#fff" stroke="#c67139" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#c67139">${txt.replace(/[<>&]/g,'')}</text>`);};
+  const lab=(x)=>{const t=(/^\d/.test(x.s.t)?x.s.t+' ':'')+x.s.n.replace(/（[^）]*）/g,'');return (t.length>14?t.slice(0,13)+'…':t).replace(/[<>&]/g,'');};
+  const pin=(q,x,cls,j)=>{const v=pos(q);if(!v||q===o.kc)return null;const rt=(v[0]-MZ.vb[0])/MZ.vb[2]>.55; // 在畫面右半邊的，名稱改寫在左邊
+    return mkp('msp '+cls,v,`<circle r="10" fill="#fff" stroke="#c67139" stroke-width="4"/><text x="${rt?-15:15}" y="5" text-anchor="${rt?'end':'start'}" font-size="12.5" font-weight="800" fill="#2b2118" stroke="#fff" stroke-width="4" paint-order="stroke">${lab(x)}</text>`,{msj:j});};
+  const T1=o.p?msLegs(o.S,o.p,o.x)[0]:'',T2=o.n?msLegs(o.S,o.x,o.n)[0]:'';
+  const c1=chip(P1,T1,'c1'),c2=chip(P2,T2,'c2'),pp=o.p&&pin(o.kp,o.p,'pv',o.j-1),pn=o.n&&pin(o.kn,o.n,'nx',o.j+1);
+  const cur=mkp('msc',pos(o.kc),`<circle class="msring" r="20" fill="none" stroke="#c0392b" stroke-width="3" opacity="0"/><g class="drop">${MS_PIN}</g>`);
+  const msw=iz=>G.querySelectorAll('[data-w]').forEach(p=>p.setAttribute('stroke-width',(p.dataset.w*iz).toFixed(3)));svg._msw=msw;msw(1/MZ.z);MZ.apply();
+  // 依序點亮
+  const R=$a('maRoute'),hi=cs=>R&&R.querySelectorAll('.msr,.msg').forEach(e=>e.classList.toggle('hi',cs.some(c=>e.classList.contains(c))));
+  const L1=P1.map(p=>{try{return p.getTotalLength();}catch(_){return 0;}}),L2=P2.map(p=>{try{return p.getTotalLength();}catch(_){return 0;}});
+  const draw=(P,Ls,q)=>{const tot=Ls.reduce((a,b)=>a+b,0)/2||1;let acc=0;for(let i=0;i<P.length;i+=2){const L=Ls[i];const f=Math.max(0,Math.min(1,(q*tot-acc)/(L||1)));[P[i],P[i+1]].forEach(p=>{p.style.strokeDasharray=L;p.style.strokeDashoffset=L*(1-f);});acc+=L;}};
+  const pop=(g,k)=>{if(!g)return;g.style.opacity=k;g.firstChild.setAttribute('transform',`scale(${(.4+.6*(1-Math.pow(1-k,3))).toFixed(3)})`);};
+  const fade=(g,k)=>{if(g)g.style.opacity=k;};
+  const ring=cur.querySelector('.msring'),drop=cur.querySelector('.drop');
+  const tl=[];let c=0;if(pp){tl.push(['pp',c,.3]);c+=.3;}if(P1.length){tl.push(['s1',c,1]);tl.push(['c1',c+.6,.3]);c+=1;}tl.push(['cur',c,.4]);tl.push(['ring',c+.4,.6]);c+=.7;if(P2.length){tl.push(['s2',c,1]);tl.push(['c2',c+.6,.3]);c+=1;}if(pn){tl.push(['pn',c,.3]);c+=.3;}
+  const ph=(t,n)=>{const e=tl.find(x=>x[0]===n);return e?Math.max(0,Math.min(1,(t-e[1])/e[2])):1;};
+  const frame=t=>{pop(pp,ph(t,'pp'));draw(P1,L1,1-Math.pow(1-ph(t,'s1'),2));fade(c1,ph(t,'c1'));const dk=ph(t,'cur');cur.style.opacity=dk>0?1:0;drop.setAttribute('transform',`translate(0,${(-40*(1-(1-Math.pow(1-dk,3)))).toFixed(1)})`);
+    const rk=ph(t,'ring');ring.setAttribute('r',(18+rk*26).toFixed(1));ring.setAttribute('opacity',rk>0&&rk<1?(1-rk).toFixed(2):0);draw(P2,L2,1-Math.pow(1-ph(t,'s2'),2));fade(c2,ph(t,'c2'));pop(pn,ph(t,'pn'));
+    if(APP.ms==='three'){const e1=(tl.find(x=>x[0]==='cur')||[0,0])[1],e2=(tl.find(x=>x[0]==='s2')||[0,1e9])[1],e3=(tl.find(x=>x[0]==='pn')||[0,1e9])[1];hi(t>=c?[]:t<e1?['r0','g0']:t<e2?['r1']:t<e3?['g1']:['r2']);}};
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){frame(c+1);return;}
+  frame(0);const t0=performance.now(),step=now=>{if(o.gen!==MS_GEN||!G.isConnected)return;const t=(now-t0)/1000;frame(t);if(t<c+.05)requestAnimationFrame(step);else frame(c+1);};requestAnimationFrame(step);}
+/* 點擊：面板列、‹ ›、資訊卡按鈕、地圖上的前後站 */
+function msClick(e){const t=e.target;let el;if(!MOB||!t.closest)return false;
+  if(Date.now()-(APP._msSw||0)<400&&t.closest('#maRoute'))return true;
+  if(el=t.closest('#maRoute [data-msstep]')){const {L,j}=msCur(),k=j+(+el.dataset.msstep);if(k>=0&&k<L.length)msSet(APP.ms,k);return true;}
+  if(t.closest('#maRoute [data-msup]')){msSet('three');return true;}
+  if(el=t.closest('#maRoute .msr[data-msj]')){const k=+el.dataset.msj;if(el.classList.contains('cur'))msSet('one');else msSet('three',k);return true;}
+  if(t.closest('#maRoute [data-msh]')&&APP.ms==='one'){msSet('three');return true;}
+  if(t.closest('#msCard [data-msx]')){msSet('three');return true;}
+  if(t.closest('#msCard [data-msinfo]')){const {L,j}=msCur(),s=L[j]&&L[j].s;if(!s)return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
+  if(el=t.closest('#maMap .msov [data-msj]')){msSet(APP.ms,+el.dataset.msj);return true;}
+  if(APP.ms==='full'&&(el=t.closest('#maRoute .ma-row[data-stop],#maRoute .ma-go[data-gx],#maRoute [data-opsi]'))){const i=el.dataset.stop!=null?+el.dataset.stop:el.dataset.opsi!=null?+el.dataset.opsi:+el.dataset.gx.split(':')[0];
+    const {L}=msCur();let k=0;L.forEach((x,q)=>{if(x.i<=i)k=q;});const ex=L.findIndex(x=>x.i===i);msSet(APP.op?'one':'three',ex>=0?ex:k);return true;}
+  return false;}
+function msTapPin(key){const {d,S,L}=msCur();const k=L.findIndex(x=>stopLoc(d,S,x.i)===key);if(k>=0)msSet('one',k);}
+function msBind(){const R=$a('maRoute'),box=$a('maMap');if(!R||R._msb)return;R._msb=1;let y0=null,x0=0;
+  R.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return;}if(APP.ms==='full'&&!e.target.closest('[data-msh]')){y0=null;return;}y0=e.touches[0].clientY;x0=e.touches[0].clientX;},{passive:true});
+  R.addEventListener('touchend',e=>{if(y0==null)return;const p=e.changedTouches[0],dy=p.clientY-y0,dx=p.clientX-x0;y0=null;if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx))return;APP._msSw=Date.now();
+    const o=['one','three','full'],i=o.indexOf(APP.ms||'three'),k=Math.max(0,Math.min(2,i+(dy<0?1:-1)));if(k!==i)msSet(o[k]);},{passive:true});
+  box.addEventListener('touchstart',e=>{if(APP.ms==='full'&&e.target.closest('.mm-svg'))msSet('three');},{passive:true});}
 
 /* 時間軸說明預設收起，點一下展開（變更（七十六））；APP.xp 記住哪些列展開，30 秒重繪也不會收回去 */
 const xpKey=(i,gi)=>`${APP.day}:${rainOn(DAYS[APP.day])&&DAYS[APP.day].rainStops?'r':''}:${i}${gi==null?'':':'+gi}`;
@@ -7087,6 +7261,7 @@ function renderSeg(){
 }
 function appClick(e){
   const t=e.target;if(!t.closest||!t.closest('#mapp'))return false;
+  if(APP.tab==='map'&&msClick(e))return true;
   if(t.closest('.ma-pane[data-pane="resto"]')&&rsClick(t))return true;
   let el;
   if(el=t.closest('[data-full]')){openCard(el.dataset.full);return true;}
@@ -7119,7 +7294,7 @@ function appClick(e){
     const w=Math.max(1,+el.dataset.w),h=Math.max(1,+el.dataset.h);const z1=Math.min(MZ.zmax,(MZ.BW-140)/w,(MZ.BH-190)/h);MZ.anim(z1,+el.dataset.cx,+el.dataset.cy,null,Math.round(380+140*Math.log(Math.max(1,z1/MZ.z))),.59,.57);return true;} // 放大越多跑越久；(.57,.59)＝扣掉頂端日期膠囊與左下縮放鈕後的畫面中心
   if(el=t.closest('#maMap .mk-a[data-k]')||t.closest('#maMap .mk[data-key]')){let k=el.dataset.k||el.dataset.key;
     if(t.classList.contains('hit')){ // 點擊範圍互相重疊時（標記很密），選離手指最近的那個
-      let best=1e9;document.querySelectorAll('#maMap .mk-a').forEach(a=>{const r=a.querySelector('.mk>circle,.mk>rect').getBoundingClientRect(),dd=Math.hypot(r.x+r.width/2-e.clientX,r.y+r.height/2-e.clientY);if(dd<best){best=dd;k=a.dataset.k;}});}if(!routeInfo(DAYS[APP.day]).nums[k]&&!CARDS[k])return true;if(APP.pin===k)openSheet(stopFor(k));else focusPin(k,false,true);return true;}
+      let best=1e9;document.querySelectorAll('#maMap .mk-a').forEach(a=>{const r=a.querySelector('.mk>circle,.mk>rect').getBoundingClientRect(),dd=Math.hypot(r.x+r.width/2-e.clientX,r.y+r.height/2-e.clientY);if(dd<best){best=dd;k=a.dataset.k;}});}if(!routeInfo(DAYS[APP.day]).nums[k]&&!CARDS[k])return true;msTapPin(k);return true;}
   if(el=t.closest('#maRoute .mr-row')){if(el.dataset.pin)focusPin(el.dataset.pin);else openSheet(actStops(DAYS[APP.day])[+el.dataset.sidx]);return true;}
   if(el=t.closest('[data-seg]')){APP.pane=el.dataset.seg;renderSeg();$a('maInfo').scrollTop=0;saveApp();if(APP.pane==='spots')showSpot([],false,MPN('spots'));if(APP.pane==='stay')showSpot([],false,MPN('stay'));if(APP.pane==='resto')renderResto();return true;}
   if(el=t.closest('[data-reg]')){const c=mpOf(el);showSpot((c.path||[]).concat(+el.dataset.reg),true,c);return true;}
