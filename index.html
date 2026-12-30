@@ -6849,7 +6849,7 @@ function paBody(d,o){
     else if(x&&x.t==='rs')body+=row(tm,'',c[2],hlRsBlock(d,x),'rs'+nw);
     else if(x&&x.t==='tr'){body+=row(tm,'','#3e6a9e',/🔑/.test(x.ic||s.i||'')?`<span class="pa-go">${x.ic} ${hlName(x)}</span>`:paTr(x.ic,hlName(x),tm,s.dur,nxT(i),s.d),'tr'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
     else body+=row(tm,s.dur,c[2],`<div class="pa-sm">${s.i||'・'} ${s.n}</div>`,'sm'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);
-    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',paTr(g.ic,hlName(g),g.g.at||'','',nxT(i),g.g.gd),'tr'+(isNow(g)?' now':''),dk?'':' data-sbgo role="button" tabindex="0"');});});
+    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',paTr(g.ic,hlName(g),g.g.at||'','',nxT(i),g.g.gd),'tr'+(isNow(g)?' now':''),dk?` data-gsi="${i}" data-ggi="${g.gi}" data-k="${locOf(s)||''}" role="button" tabindex="0"`:' data-sbgo role="button" tabindex="0"');});});
   return {body,curI};}
 function renderPlan(){
   const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
@@ -7984,7 +7984,7 @@ function deskInit(){
     return `<div class="dk-pta"><div class="ic">${ic||''}</div>${tm(T.dep)?`<div class="tt"><div class="st"><b>${T.dep}</b><span>${A||''}</span></div><div class="ln">${v}<i></i>${dur}</div><div class="st"><b>${tm(T.arr)||'—'}</b><span>${B||''}</span></div></div>`:''}
       <div class="rt"><div class="t">${T.ti}</div>${pills.length?`<div class="pl">${pills.map(([c,x])=>`<span class="pill ${c}">${x}</span>`).join('')}</div>`:''}${tip?`<div class="tip" title="${escH(gd)}">💡 ${tip}</div>`:(!tm(T.dep)&&gd?`<div class="tip">${gd.slice(0,80)}</div>`:'')}</div>
       <button type="button" class="x" data-pclose aria-label="關閉">✕</button></div>`;}
-  function dkIsTr(s,gi){return gi!=null||(s&&s.k==='交通');}
+  function dkIsTr(s,gi){return gi!=null||(s&&s.k==='交通'&&!/🔑/.test(s.i||''));}
   function dkOpen(sec,si,gi){const n=+sec.id.slice(3),d=DAYS[n-1],S=actStops(d),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');if(!S[si])return;
     gi=gi==null?null:gi;lay.classList.toggle('trp',dkIsTr(S[si],gi));requestAnimationFrame(()=>lay.style.setProperty('--trh',(pn.offsetHeight+12)+'px'));{const mb=lay.querySelector('.dk-map');pn.style.right=dkIsTr(S[si],gi)?Math.max(16,lay.getBoundingClientRect().right-mb.getBoundingClientRect().right+16)+'px':'';}
     if(DKVM==='p'){ // 規劃版（G）：不開左邊看板，時間軸那一列原地展開（一次一列）；再點同一列收起、地圖回全天
@@ -7996,11 +7996,11 @@ function deskInit(){
       const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);return;}
     if(DKVM==='s'){lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;clearTimeout(lay._ct);lay.classList.remove('closing');
       const box=lay.querySelector('.dk-map');lay.style.setProperty('--pw',Math.round(Math.min(400,box.clientWidth*.6-32))+'px');void pn.offsetWidth;lay.classList.add('po');
-      sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.pa-r[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
+      sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si&&(gi==null?x.dataset.ggi==null:+x.dataset.ggi===gi)));const gc=sec.querySelector(gi==null?`.pa-r[data-gsi="${si}"]:not([data-ggi])`:`.pa-r[data-gsi="${si}"][data-ggi="${gi}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
       dkFocusMap(n);return;}
     lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;lay.classList.add('po');dkFit(lay);
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);if(li){li.classList.add('sel');li.scrollIntoView({block:'nearest',behavior:'smooth'});}
-    sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.pa-r[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
+    sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si&&(gi==null?x.dataset.ggi==null:+x.dataset.ggi===gi)));const gc=sec.querySelector(gi==null?`.pa-r[data-gsi="${si}"]:not([data-ggi])`:`.pa-r[data-gsi="${si}"][data-ggi="${gi}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
     const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);}
   /* 簡易版浮動卡片（變更（一百八十五））：開關不重畫地圖；地圖可見區＝卡片右邊那塊；關掉時地圖留在原地，只把地標換回照片 */
   function dkVis(lay,Z){const pw=parseFloat(getComputedStyle(lay).getPropertyValue('--pw'))||400,BW=Z.BW;if(!lay.classList.contains('po'))return {vw:BW-130,vh:Z.BH-90};
@@ -8024,7 +8024,7 @@ function deskInit(){
     if(el=t.closest('.dk-pnl [data-pim]')){const b=el.closest('.dk-pnl').querySelector('[data-pbig]');if(b)b.style.backgroundImage=`url('${el.dataset.pim}')`;el.parentNode.querySelectorAll('b').forEach(x=>x.classList.toggle('on',x===el));return;}
     if(el=t.closest('.dk-pnl [data-pbig],.dk-pnl [data-pbig2]')){const sec=el.closest('.day'),lay=sec.querySelector('.dk-dayl'),d=DAYS[+sec.id.slice(3)-1],s=actStops(d)[lay._sel.si],k=s.card||locOf(s);if(k&&CARDS[k])openCard(k);return;}
     if(el=t.closest('.dk-pnl [data-xcard]')){openCard(el.dataset.xcard);return;}
-    if(el=t.closest('.dk-gal [data-gsi]')){dkOpen(el.closest('.day'),+el.dataset.gsi);return;}
+    if(el=t.closest('.dk-gal [data-gsi]')){dkOpen(el.closest('.day'),+el.dataset.gsi,el.dataset.ggi!=null?+el.dataset.ggi:null);return;}
     if(el=t.closest('.dk-opl [data-dosi]')){dkOpen(el.closest('.day'),+el.dataset.dosi);return;}});
   addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dk-map .mk-a[data-k]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}if(e.key!=='Escape')return;const m=/^day(\d)$/.exec(cur||'');if(!m||!document.getElementById('modal').hidden||!document.getElementById('lb').hidden)return;const sec=document.getElementById('day'+m[1]);if(sec)dkClose(sec);},true);
   document.addEventListener('scroll',e=>{const g=e.target;if(!g.classList||!g.classList.contains('dk-gal'))return;clearTimeout(g._t);g._t=setTimeout(()=>{const sec=g.closest('.day'),n=+sec.id.slice(3),Z=DZ[n];if(!Z||!Z.svg||Z.svg.classList.contains('pm'))return;

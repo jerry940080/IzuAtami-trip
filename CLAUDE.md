@@ -2979,6 +2979,10 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 要不要訂＝關鍵字（不用劃位／刷 Suica → 不用訂；先訂、smart EX、えきねっと、預約、指定席、踊子、「1/14 訂」→ 要先訂）。`trSum` 多回傳 `dep`、`arr`、`v`。交通字卡底色在簡易版也改成可可色。
 - 驗證：scratchpad `trc/all.js`（八天 12 段交通的時間、站名、車程、膠囊、提醒都正確；無錯誤）、`check.js` 通過。
 
+### 2026-12-30 變更（二百七十一）：簡易版的交通也跳出時刻表字卡
+使用者：簡易版有部分交通點了沒反應。`paBody` 的交通段（新幹線、踊子回程、アクセス特急，`goI`）在電腦版沒有點擊資料，改成帶 `data-gsi`＋`data-ggi`（交通段編號），點了 `dkOpen(sec,si,gi)` 開下方時刻表字卡，選中的那列標框。
+取車／還車（🔑）不算交通字卡（`dkIsTr` 排除），照舊開左側字卡。驗證 scratchpad `trc/sv2.js`（簡易版八天 11 個交通膠囊都開字卡）、`trc/all.js`、`check.js`。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
