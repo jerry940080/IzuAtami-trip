@@ -2577,6 +2577,12 @@ html.app #maMap .mm-zoom{left:12px;right:auto;bottom:14px}
 
 .shz-ord{position:absolute;right:14px;top:14px;z-index:6;display:flex;gap:4px}.shz-ord button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#2a221b;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .shz-ord button:hover{background:#fff;color:#c67139}.shz-b.op .shz-ord{display:none}
+
+/* 變更（二百三十五）：手機票券也是確認完成才綠色；有排定但沒確認＝淡色票根 */
+.tkt.ok:not(.dn) .tk-stub{background:var(--m2);color:var(--mt)}
+.tkt.dn .tk-stub{background:#5f7146;color:#fff}
+.tkt.dn .tk-b{box-shadow:inset 0 0 0 2px #5f7146}
+.tk-wt{font-style:normal;font-size:11.5px;font-weight:800;color:#8f4a12;background:#f8dcb4;border-radius:20px;padding:2px 9px;margin-left:6px}
 </style>
 </head>
 <body>
@@ -5635,8 +5641,8 @@ function rsOpenTag(r,m,dn,now){ // now＝分鐘（旅途當天才傳）；回傳
   return R.some(x=>x[1]!=null)?['已打烊','no']:null;}
 function rsMobDay(ps,h,rsOrd){const dn=APP.rday||1,OFF=rsOff(),esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const slotsOf=n=>{const all=OFF.filter(r=>r.d===n);return rsSlots(n).map(x=>{const k=n+'|'+x.m,A=all.filter(r=>r.m===x.m).sort((a,b)=>rsOrd(a)-rsOrd(b)),IN=rsSlotSort(k,A.filter(r=>r.st==='in')),Cx=rsSlotSort(k,A.filter(r=>r.st!=='in')),Pl=rsPool(n,x.m,A,x).sort((a,b)=>rsOrd(a)-rsOrd(b)),C=Cx.concat(A.length?[]:Pl);
-    return {k,m:x.m,t:/^\d/.test(x.t||'')?x.t:'',sn:x.n,A:IN.concat(Cx),IN,Cx,C,O:A.length?Pl:[],done:A.length&&rsIsDone(k,IN.length,Cx.length),canDone:rsDoneOk(IN.length,Cx.length),S:IN.length?'ok':C.length?'pend':'none',ar:rsArea(n,x.m)};});}; // 變更（二百三十一）：O＝該地區其他店家（有排定或候選時才分出來）
-  const dayDot=n=>{const L=slotsOf(n);return !L.length?'x':L.some(c=>c.S==='none')?'no':L.some(c=>c.S==='pend')?'pd':'ok';};
+    return {k,m:x.m,t:/^\d/.test(x.t||'')?x.t:'',sn:x.n,A:IN.concat(Cx),IN,Cx,C,O:A.length?Pl:[],done:A.length&&(!rsCanAdd(A)||rsIsDone(k,IN.length,Cx.length)),canDone:rsDoneOk(IN.length,Cx.length),S:IN.length?'ok':C.length?'pend':'none',ar:rsArea(n,x.m)};});}; // 變更（二百三十一）：O＝該地區其他店家（有排定或候選時才分出來）
+  const dayDot=n=>{const L=slotsOf(n);return !L.length?'x':L.some(c=>c.S==='none')?'no':L.every(c=>c.done)?'ok':'pd';}; // 變更（二百三十五）：每一餐都確認完成才是綠點
   h+=`<div class="rs-days tkd">${DAYS.map(d=>`<button data-rsday="${d.n}" class="${d.n===dn?'on':''}"><small>週${d.wd}</small><b>${d.date.split('/')[1]}</b><i class="dt ${dayDot(d.n)}"></i></button>`).join('')}</div>`;
   const cards=slotsOf(dn),d=DAYS[dn-1],trip=todayIdx()===dn-1,now=trip?tokyoNow().min:null;
   if(APP.rmx===undefined)APP.rmx='';
@@ -5654,17 +5660,17 @@ function rsMobDay(ps,h,rsOrd){const dn=APP.rday||1,OFF=rsOff(),esc=t=>String(t||
   const mapBox=c=>APP.rmmap===c.k?`<div class="rs-mapw rmc-map"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div></div>`:'';
   const oth=c=>c.O.length?`<details class="tk-oth"${c.done?'':' open'}><summary>🗂 該地區其他店家 ${c.O.length} 家${c.done?'（已收集完成，先收起來）':''}</summary><div class="tk-list">${c.O.map(x=>row(x,c)).join('')}</div></details>`:'';
   const dnBtn=c=>RSP.own&&c.A.length&&rsCanAdd(c.A)?`<button class="tk-mapb tk-dnb${c.done?' on':''}" data-wkdone="${c.k}"${c.done||c.canDone?'':' disabled'}>${c.done?'✓ 已收集完成':'這餐收集完成'}</button>`:'';
-  const dnTag=c=>c.done?'<em class="tk-dn">✓ 收集完成</em>':'';
+  const dnTag=c=>c.done?'<em class="tk-dn">✓ 確認完成</em>':c.A.length?'<em class="tk-wt">還沒確認</em>':'';
   const body=cards.map(c=>{const mk=RS_MK2[c.m]||'L',add=c.m&&rsCanAdd(c.A)?`<button class="tk-add" data-rsadd="">＋ 新增店家</button>`:'',ar=c.ar?`<span class="tk-ar">📍 ${esc(c.ar[0])}</span>`:'',hasLL=c.A.some(r=>rsLL(r));
     if(c.past)return `<div class="tkt ${mk} past" data-rmk="${c.k}"><span>${RS_EMO[c.m]} ${c.m} ${c.t}</span><b>${c.IN.length?'✓ '+esc(c.IN[0].n):'沒有記錄'}</b><em>已吃過</em></div>`;
     const nowc=nxt===c?' nx':'';
     if(c.S==='ok'){const r=c.IN[0],tag=rsOpenTag(r,c.m,dn,now),hr=shopHrOf(r,c.m)||r.hr,pr=shopPrOf(r,c.m)||r.p,rv=[{need:'要訂位',no:'不用訂',cant:'不能訂・排隊'}[r.rk]||'',r.rv].filter(Boolean).join('・');
       const act=` data-rsx="o:${r.id}"`,open=APP.rmx===c.k,alts=c.IN.slice(1).concat(c.Cx),alt=alts.length+c.O.length;
-      return `<div class="tkt ${mk} ok${nowc}" data-rmk="${c.k}">${stub(c)}<div class="tk-b"><div class="tk-h"><em class="tk-ok">✓ 已定</em>${dnTag(c)}${ar}</div>
+      return `<div class="tkt ${mk} ok${c.done?' dn':''}${nowc}" data-rmk="${c.k}">${stub(c)}<div class="tk-b"><div class="tk-h"><em class="tk-ok">✓ 已定</em>${dnTag(c)}${ar}</div>
         <div class="tk-fx"${act}>${rsThumb(r)}<div class="tk-ft"><b>${esc(r.n)}</b><small>${[esc(r.c),pr?esc(pr):''].filter(Boolean).join(' · ')}</small>${hr?`<small>🕐 ${esc(hr)}${tag?` <i class="tg ${tag[1]}">${tag[0]}</i>`:''}</small>`:''}${rv?`<small class="rv">${esc(rv)}</small>`:''}</div></div>
         <div class="tk-acts"><a class="tk-nav" href="${rsGmap(r)}" target="_blank" rel="noopener noreferrer">📍 導航</a><button class="tk-gh"${act}>看詳細</button>${RSP.own&&r.doc?`<button class="tk-gh" data-rsa="edit" data-id="${r.id}">⋯</button>`:''}${dnBtn(c)}${alt>0?`<button class="tk-alt" data-rmx="${c.k}" aria-expanded="${open}">${alts.length?`候選 ${alts.length} 家`:'其他店家'}${c.O.length?`・其他 ${c.O.length}`:''} ${open?'⌃':'›'}</button>`:''}</div>
         ${open?`${alts.length?`<div class="tk-list">${c.IN.length>1?c.IN.slice(1).map(x=>row(x,c,c.IN)).join(''):''}${c.Cx.map(x=>row(x,c,c.Cx)).join('')}</div>`:''}${oth(c)}<div class="tk-list">${add}</div>`:''}</div></div>`;}
-    return `<div class="tkt ${mk} ${c.S}${nowc}" data-rmk="${c.k}">${stub(c)}<div class="tk-b"><div class="tk-h"><em class="tk-st">${c.S==='pend'?(c.Cx.length?`候選 ${c.Cx.length} 家`:`還在選 · ${c.C.length} 家`):'還沒有候選'}</em>${dnTag(c)}${ar}</div>
+    return `<div class="tkt ${mk} ${c.S}${c.done?' dn':''}${nowc}" data-rmk="${c.k}">${stub(c)}<div class="tk-b"><div class="tk-h"><em class="tk-st">${c.S==='pend'?(c.Cx.length?`候選 ${c.Cx.length} 家`:`還在選 · ${c.C.length} 家`):'還沒有候選'}</em>${dnTag(c)}${ar}</div>
       ${c.C.length?`<div class="tk-list">${c.C.map(x=>row(x,c,c.Cx.length?c.Cx:null)).join('')}</div>`:`<p class="tk-empty">${c.sn?'行程：'+esc(c.sn)+'。':''}還沒有人推薦</p>`}${oth(c)}${mapBox(c)}
       <div class="tk-foot">${add}${dnBtn(c)}${hasLL?`<button class="tk-mapb" data-rmmap="${c.k}">${APP.rmmap===c.k?'收起地圖':'🗺 地圖'}</button>`:''}${RSP.own&&!c.A.length?`<button class="tk-mapb" data-rsneed="${c.k}">這餐不用排</button>`:''}</div></div></div>`;}).join('');
   const sk=RSP.own?RS_MEALS.filter(m=>!cards.some(x=>x.m===m)):[];
