@@ -2769,6 +2769,22 @@ html.dk .dk-dayl.trp.po .dk-pnl{transform:none}
 .dk-ptr p{margin:6px 0 0;font-size:13px;line-height:1.55;opacity:.85}
 .dk-ptr button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:inherit;font-size:15px;cursor:pointer}
 html.dk.dk-vs .dk-ptr .m .xf{color:#c67139}
+
+/* 變更（二百七十）：交通字卡 A 時刻表式 */
+html.dk .dk-dayl.trp .dk-pnl{background:#6b4832;color:#fbf1e6}
+.dk-pta{display:flex;align-items:center;gap:20px;padding:16px 58px 16px 22px;position:relative}
+.dk-pta .ic{font-size:32px;line-height:1;flex:none}
+.dk-pta .tt{display:flex;align-items:center;gap:14px;flex:none}
+.dk-pta .st b{display:block;font:800 28px/1 Figtree,sans-serif}.dk-pta .st span{font-size:13.5px;opacity:.85;white-space:nowrap}
+.dk-pta .ln{min-width:110px;max-width:170px;text-align:center;font-size:12.5px;color:#f4b07a;line-height:1.3}
+.dk-pta .ln i{display:block;height:3px;margin:5px 0;border-radius:2px;background:repeating-linear-gradient(90deg,#f4b07a 0 9px,transparent 9px 15px)}
+.dk-pta .rt{border-left:1px solid #5a3b27;padding-left:18px;display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.dk-pta .rt .t{font-weight:700;font-size:15px}
+.dk-pta .pl{display:flex;flex-wrap:wrap;gap:6px}
+.dk-pta .pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.14)}
+.dk-pta .pill.need{background:#f4b07a;color:#2b1e14}.dk-pta .pill.ok{background:#8fae6b;color:#14200a}
+.dk-pta .tip{font-size:13px;opacity:.88;line-height:1.5}
+.dk-pta .x{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.2);color:inherit;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -6815,7 +6831,7 @@ function trSum(ic,nm,gd,t,dur,nx){nm=String(nm||'').replace(/<[^>]+>/g,'');gd=St
   let xf='';{const re=/([^\s，、。（）()＋「」的在到於]{2,6})站?(?:換車|換乘|轉乘|轉|換)/g;let xm;while((xm=re.exec(all))){if(/(不用|不必|免|不)$/.test(all.slice(0,xm.index)+xm[1].slice(0,0))||/^(不用|不必)/.test(xm[1]))continue;if(/不用|不必/.test(all.slice(Math.max(0,xm.index-3),xm.index)))continue;xf=xm[1]+(/轉/.test(xm[0])?'轉車':'換車');break;}}
   if(v===nm&&/^前往|^到/.test(v))v='';
   const sub=[v&&!ti.includes(v)?v:'',/^\d/.test(dep||'')?`${dep} 出發${I.a?` → ${I.a} 抵達`:''}`:''].filter(Boolean).join('・');
-  return {ti,sub,xf};}
+  return {ti,sub,xf,dep,arr:I.a,v};}
 function trSubH(T){return `${T.sub}${T.xf?`<em class="xf">⇄ ${T.xf}</em>`:''}`;}
 function paTr(ic,nm,t,dur,nx,gd){const T=trSum(ic,nm,gd,t,dur,nx);return `<span class="pa-go">${ic} ${T.ti}</span><small class="pa-tt">${trSubH(T)}</small>`;}
 function paTr0(ic,nm,t,dur,nx){const I=trInfo(nm,t,dur,nx);{const md=/(\d\d?:\d\d)\s*→/.exec(nm);if(md)t=md[1];}return `<span class="pa-go">${ic} ${I.v}</span>${/^\d/.test(t||'')?`<small class="pa-tt">${t} 出發${I.a?` → ${I.a} 抵達`:''}</small>`:''}`;}
@@ -7916,10 +7932,9 @@ function deskInit(){
     return `<div class="dk-gh"><small>DAY ${d.n}・${d.date}（${d.wd}）</small><h2>${d.title}</h2><nav class="dk-gdp" aria-label="換天">${DAYS.map(x=>`<a href="#day${x.n}"${x.n===d.n?' class="on"':''}>D${x.n}</a>`).join('')}</nav>
       <div class="dk-gbt"><button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button><span class="dk-bp" data-wxs="${d.n}">${wxPillTxt(d)}</span><button type="button" class="dk-bp" data-jrgo="${d.n-1}" title="這天的旅途傳記">✍ 傳記 ${jrCnt(d.n)||''}</button></div></div>${body||'<p class="mute" style="margin:20px 4px">這天主要在移動，沒有特別的景點。</p>'}`;}
   function dkPanelHTML(d,S,si,gi){const s=S[si];const top=`<div class="dk-ph"><button type="button" data-pclose>‹ 今天的行程</button><button type="button" data-pclose aria-label="關閉">✕</button></div>`;
-    if(dkIsTr(s,gi)){ // 變更（二百六十九）：交通只用下方一條短字卡
-      const g=gi!=null?((s.go||[])[gi]||{}):null,ic=g?g.i:s.i,nm=g?g.t:s.n,gd=g?(g.gd||''):(s.d||''),t0=g?g.at:s.t,nxt=(S.slice(si+1).find(x=>/^\d/.test(x.t))||{}).t;
-      let T;try{T=trSum(ic,nm,gd,t0,g?'':s.dur,nxt);}catch(_){T={ti:nm,sub:t0||'',xf:''};}
-      return `<div class="dk-ptr"><div class="ic">${ic||''}</div><div class="b"><h3>${T.ti}</h3><div class="m">${trSubH(T)}</div>${gd&&gd!==nm?`<p>${gd}</p>`:''}</div><button type="button" data-pclose aria-label="關閉">✕</button></div>`;}
+    if(dkIsTr(s,gi)){ // 變更（二百七十）：交通字卡＝A 時刻表式（出發／抵達大字＋右邊重點膠囊＋一句提醒）
+      const g=gi!=null?((s.go||[])[gi]||{}):null,ic=g?g.i:s.i,nm=g?g.t:s.n,gd=String(g?(g.gd||''):(s.d||'')).replace(/<[^>]+>/g,''),t0=g?g.at:s.t,nxt=(S.slice(si+1).find(x=>/^\d/.test(x.t))||{}).t;
+      return dkTrCard(d,S,si,gi,ic,nm,gd,t0,nxt);}
     const RS=stStore(s),c=s.card&&CARDS[s.card],ims=dkStopImgs(s),gu=RS?rsGmap(RS):s.card?gUrl(s.card):'',rg=stayRgOfCard(s.card);
     const lst=DKVM==='s'?dkGalItems(d).map(x=>x.i):S.map((x,i)=>i).filter(i=>(locOf(S[i])||S[i].card)&&(DKOP?S[i].k==='選項':S[i].k!=='選項'&&S[i].k!=='提醒'));const at=lst.indexOf(si),pv=at>0?lst[at-1]:null,nx=at>=0&&at<lst.length-1?lst[at+1]:null;
     const act=`<div class="dk-pact">${gu?`<a class="pr" href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}${RS?`<button type="button" data-rsco="${escH(RS.id)}">看店家介紹 ›</button>`:rg?`<button type="button" data-stj="${rg}">看住宿頁 ›</button>`:c?`<button type="button" data-xcard="${s.card}">看完整介紹 ›</button>`:''}</div>`;
@@ -7947,6 +7962,28 @@ function deskInit(){
     Z.svg.classList.add('pm');Z.free=lay.classList.contains('trp')?1:0;const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,Object.assign({ppk:110,D:o.noAnim?1:460},dkVis(lay,Z)));
     Z.svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));let ks=[];if(sl.gi!=null){const e=goEnds(d,S,sl.si,sl.gi);if(e)ks=[e.a,e.b];}else ks=[stopLoc(d,S,sl.si)];
     ks.filter(Boolean).forEach(k=>{const g=Z.svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('pk');mapFront(g);}});try{layoutLabels(Z.svg);}catch(_){}} // 只有點的那一站是紅色地標
+  function dkTrCard(d,S,si,gi,ic,nm,gd,t0,nxt){let T;try{T=trSum(ic,nm,gd,t0,gi!=null?'':S[si].dur,nxt);}catch(_){T={ti:nm,dep:t0,arr:'',v:'',xf:''};}
+    const all=String(nm).replace(/<[^>]+>/g,'')+' '+gd,clean=x=>String(x||'').replace(/（[^）]*）|\([^)]*\)/g,'').replace(/\s*(出發|\(出發\))$/,'').trim();
+    let A='',B='';{const m=/([^\s　→，。]{1,8}(?:\s?T\d)?)\s*(?:約\s*)?\d\d?:\d\d\s*(?:前後\s*)?→\s*([^\s　，。]{1,8}(?:\s?T\d)?)/.exec(all);if(m){A=m[1];B=m[2];}}
+    if(!B){const s0=S[si],tg=gi==null&&(s0.go||[]).find(x=>x.to&&x.fold==='hide');if(tg&&NAMES[tg.to])B=clean(NAMES[tg.to][0]);}
+    if(!B){const m=/(?:前往|到)\s*([^\s　（(，,、]{2,6})/.exec(String(nm).replace(/<[^>]+>/g,''));if(m&&!/^\d/.test(m[1]))B=m[1].replace(/站$/,'');}
+    if(!A||!B){try{const e=goEnds(d,S,si,gi==null?-1:gi);if(e){if(!A&&e.a&&NAMES[e.a])A=clean(NAMES[e.a][0]);if(!B&&e.b&&NAMES[e.b])B=clean(NAMES[e.b][0]);}}catch(_){}}
+    let dur='';{const P=re=>{const m=re.exec(all);return m?'約 '+m[1].replace(/\s+/g,' ').trim():'';},fl=P(/飛行約\s*(\d+\s*小時(?:\s*\d+\s*分)?|\d+\s*分)/);
+      const ex=[...all.matchAll(/約\s*(?:(\d+)\s*小時)?\s*(?:(\d+)\s*分)?/g)].filter(m=>m[1]||m[2]).map(m=>[(+m[1]||0)*60+(+m[2]||0),m]).sort((a,b)=>b[0]-a[0])[0];
+      if(ic==='✈'&&fl)dur=fl;else if(ex&&ic!=='✈'){const q=ex[0];dur='約 '+(q>=60?Math.floor(q/60)+' 小時'+(q%60?' '+q%60+' 分':''):q+' 分');}
+      else if(/^\d/.test(T.dep||'')&&/^\d/.test(T.arr||'')&&ic!=='✈'){const mm=x=>{const[h,mi]=x.split(':');return h*60+ +mi;};let df=mm(T.arr)-mm(T.dep);if(df>0)dur='約 '+(df>=60?Math.floor(df/60)+' 小時'+(df%60?' '+df%60+' 分':''):df+' 分');}
+      if(!dur)dur=P(/約\s*(\d+\s*小時(?:\s*\d+\s*分)?|\d+\s*分)/);}
+    if(!/^\d/.test(T.arr||'')&&/^\d/.test(T.dep||'')&&dur){try{T.arr=tlEnd(T.dep,dur.replace('約 ',''))||'';}catch(_){}}
+    const v=T.v&&T.v!==T.ti&&!/^(回|前往|到|往)/.test(T.v)?T.v:'',pills=[];
+    if(/不用劃位|不用訂|刷\s*Suica/.test(all))pills.push(['ok','✓ 不用訂・刷 Suica']);
+    else if(/免費/.test(all))pills.push(['ok','✓ 免費']);
+    else if(/先訂|smart EX|えきねっと|要訂|要預約|預約|指定席|踊子|\d\/\d+\s*訂/.test(all)){const st=(/smart\s*EX/i.exec(all)||/えきねっと/.exec(all)||/網頁表單/.exec(all)||[''])[0],dt=(/(\d{1,2}\/\d{1,2})[^。]{0,14}(?:smart|えきねっと|開賣|訂)/.exec(all)||[])[1];pills.push(['need','🎫 要先訂'+(dt?'・'+dt:'')+(st?' '+st:'')]);}
+    if(T.xf)pills.push(['need','⇄ '+T.xf]);if(/特大荷物/.test(all))pills.push(['','🧳 特大荷物座位']);
+    let tip='';{const ss=gd.split(/[。；]/).map(x=>x.trim()).filter(Boolean);const hit=['不要','也可以','記得','錯過','注意','上車處','塞車','先在'].map(w=>ss.find(x=>x.includes(w))).find(Boolean)||ss.slice(1).find(x=>!/先訂|smart|えきねっと|特大荷物/.test(x)&&x.length>6);if(hit){tip=hit.trim();{const o=(tip.match(/[（(]/g)||[]).length,c=(tip.match(/[）)]/g)||[]).length;if(c>o)tip=tip.replace(/[）)]/g,(m)=>'').trim();else if(o>c)tip=tip.replace(/^[（(]/,'');if((tip.match(/[（(]/g)||[]).length>(tip.match(/[）)]/g)||[]).length)tip+='）';}if(tip.length>48)tip=tip.slice(0,47)+'…';}}
+    const tm=x=>/^\d/.test(x||'')?x:'';
+    return `<div class="dk-pta"><div class="ic">${ic||''}</div>${tm(T.dep)?`<div class="tt"><div class="st"><b>${T.dep}</b><span>${A||''}</span></div><div class="ln">${v}<i></i>${dur}</div><div class="st"><b>${tm(T.arr)||'—'}</b><span>${B||''}</span></div></div>`:''}
+      <div class="rt"><div class="t">${T.ti}</div>${pills.length?`<div class="pl">${pills.map(([c,x])=>`<span class="pill ${c}">${x}</span>`).join('')}</div>`:''}${tip?`<div class="tip" title="${escH(gd)}">💡 ${tip}</div>`:(!tm(T.dep)&&gd?`<div class="tip">${gd.slice(0,80)}</div>`:'')}</div>
+      <button type="button" class="x" data-pclose aria-label="關閉">✕</button></div>`;}
   function dkIsTr(s,gi){return gi!=null||(s&&s.k==='交通');}
   function dkOpen(sec,si,gi){const n=+sec.id.slice(3),d=DAYS[n-1],S=actStops(d),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');if(!S[si])return;
     gi=gi==null?null:gi;lay.classList.toggle('trp',dkIsTr(S[si],gi));requestAnimationFrame(()=>lay.style.setProperty('--trh',(pn.offsetHeight+12)+'px'));{const mb=lay.querySelector('.dk-map');pn.style.right=dkIsTr(S[si],gi)?Math.max(16,lay.getBoundingClientRect().right-mb.getBoundingClientRect().right+16)+'px':'';}
