@@ -2662,6 +2662,8 @@ html.app #maRoute{position:absolute;left:0;right:0;bottom:0;top:auto;height:300p
 html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機上日期列被狀態列（時間、電量）蓋住：地圖從狀態列下面開始 */
 /* 變更（二百四十九）：面板上的前一站淡色（點了就換到前一站，地圖改畫「前一站 → 這站」） */
 .msr.prv,.msg.prv{opacity:.45}.msr.prv .mst b{font-weight:600}
+/* 變更（二百五十一）：手機地圖一站的餐廳字卡 */
+#msCard.rs .ln{font-size:12.5px;line-height:1.5;color:#e8ddd0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msCard.rs b{margin-bottom:2px}#msCard.rs .in{align-items:center}
 </style>
 </head>
 <body>
@@ -6562,7 +6564,7 @@ function normK(kind){kind=kind||'';if(/餐|咖啡/.test(kind))return /選項/.te
 function kpill(k){const c=KSTY[k]||KSTY['景點'];return `<span class="kp" style="background:${c[0]};color:${c[1]}">${k}</span>`;}
 function cardImg(k){const v=IMG[k];if(v)return Array.isArray(v)?v[0]:v;const W=window.WIKI_THUMB||{},c=CARDS[k];const w=c&&(c.wiki||[]).map(t=>W[t]).find(Boolean);if(w)return w;const im=document.querySelector(`.card[data-card="${k}"] .ph img.ok`);return im?(im.currentSrc||im.src):'';}
 /* 時間軸右側的正方形小縮圖：有照片放照片，沒有就放地名前兩字 */
-function stopThumb(s){const R=stStore(s);if(R){const im=rsImgSrc(R);return `<div class="ma-th">${im?`<img src="${im}" alt="" loading="lazy">`:`<span>${esc(R.n.slice(0,2))}</span>`}</div>`;}const c=s.card&&CARDS[s.card];if(!c)return '';const src=cardImg(s.card);
+function stopThumb(s){const R=stStore(s);if(R){const im=rsImgSrc(R);return `<div class="ma-th">${im?`<img src="${im}" alt="" loading="lazy">`:`<span>${escH(R.n.slice(0,2))}</span>`}</div>`;}const c=s.card&&CARDS[s.card];if(!c)return '';const src=cardImg(s.card);
   return `<div class="ma-th">${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${c.name.replace(/[（(].*$/,'').slice(0,2)}</span>`}</div>`;}
 document.addEventListener('wikithumbs',()=>{if(MOB&&document.getElementById('maPlan'))renderPlan();});
 function packCount(){let d=0,t=0;APP.pack.groups.forEach(g=>g.items.forEach(([id])=>{t++;if(APP.pack.packed[id])d++;}));return [d,t];}
@@ -6631,7 +6633,7 @@ function renderRoute(){
     return ctx+`<div class="ma-row${isT?'':' opt'}${isCur(i)?' now':''}${hx?' hx':''}${xo?' xo':''}" data-stop="${i}" role="button" tabindex="0"${hx?` aria-expanded="${xo}"`:''}>
       <div class="ma-r${s.card&&CARDS[s.card]&&!isCheckin(s)&&!stayTBD(s.card)?' th':''}"><div class="ma-tm"><b class="${isT?'':'tx'}">${s.t}</b>${s.dur?`<span>${s.dur}</span>`:''}</div>
       <div class="ma-ax"><i class="ln" style="top:${i===0?'24px':'0'};bottom:${last&&!hasGo?'calc(100% - 24px)':'0'}"></i><i class="dt" style="background:${c[2]}"></i></div>
-      <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu||RS0?`<div class="xa">${RS0?`<button data-rsco="${esc(RS0.id)}">看店家介紹 ›</button>`:xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
+      <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu||RS0?`<div class="xa">${RS0?`<button data-rsco="${escH(RS0.id)}">看店家介紹 ›</button>`:xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)||RS0?'':stopThumb(s)}</div>
       ${G.map((g,gi)=>{if(FG.has(i,gi))return '';const gk=xpKey(i,gi),go=g.gd&&APP.xp.has(gk);return `<div class="ma-go${isCur(i,gi)?' now':''}${g.gd?' hx':''}${go?' xo':''}"${g.gd?` data-gx="${i}:${gi}" role="button" tabindex="0" aria-expanded="${go}"`:''}><div class="ma-gt">${g.at||''}</div><div class="ma-ax"><i class="dash"></i></div><div><span class="gp">${isCur(i,gi)?'<span class="nowtag">現在</span>':''}${g.i} ${g.t}${g.gd?'<i class="xv">⌄</i>':''}${g.gd?`<span class="gdx">${g.gd}</span>`:''}</span>${isNx(i,gi)?nxTag():''}</div></div>`;}).join('')}
     </div>`;}).join('');
   if(OP){const it=optItems(S);($a('msList')||$a('maRoute')).innerHTML=`${mopHTML(NO)}<div class="opl-h">這天的備案 ${it.length} 個・點一個，地圖才會標出位置</div>${it.length?`<div class="opl">${it.map(x=>optCardHTML(x,'data-opsi')).join('')}</div>`:'<div class="ma-optctx none">這天沒有備案</div>'}`;return;}
@@ -6667,6 +6669,7 @@ function hlRuns(L,tile,row){let h='',run=[];const flush=()=>{run.forEach((x,j)=>
 function hlTime(x){return x.t==='go'?(x.g.at||''):x.s.t;}
 function hlName(x){if(x.t==='go')return x.g.t.replace(/^.*後/,'').replace(/^搭/,'');const s=x.s;if(x.r&&x.r.n&&!(x.r.card&&x.r.card===s.card)&&!/訂位/.test(s.n))return x.r.n+(/晚餐/.test(s.n)?'・晚餐':/午餐/.test(s.n)?'・午餐':'');return s.n;}
 /* 變更（二百五十）：行程裡已定的餐廳＝連到餐廳資料庫那家店（mealStop 記在 s.rsid），照片、介紹、點了開店家詳細卡都讀那家店；換店就跟著變 */
+const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function stStore(s){if(!s||!s.rsid)return null;try{const r=rsFind(s.rsid);return r?(rsBase(r)||r):null;}catch(e){return null;}}
 function rsImgSrc(r){const yt=/^https:\/\//.test(r.v||'')?ytId(r.v):'';return r.card&&CARDS[r.card]?cardImg(r.card):rsPhs(r).length?rsPhs(r)[0]:yt?`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`:'';}
 function rsShortTxt(r){const a=[r.c,r.p].filter(Boolean).join('・'),nt=String(r.note||'').replace(/<[^>]+>/g,'').split(/[。\n]/)[0];return [a,nt&&nt.length<=60?nt:(nt?nt.slice(0,58)+'…':'')].filter(Boolean).join('｜');}
@@ -7101,6 +7104,10 @@ function msLayout(){const R=$a('maRoute'),box=$a('maMap');if(!R||!box)return 0;c
 function msCard(){const box=$a('maMap');if(!box)return;let c=$a('msCard');if(!c){c=document.createElement('div');c.id='msCard';c.className='ms-card';box.appendChild(c);}
   if(APP.ms!=='one'){c.classList.remove('on');return;}const {d,S,L,j}=msCur(),x=L[j];if(!x){c.classList.remove('on');return;}const s=x.s,im=msImg(s),sh=sbShort(s),k=s.card||stopLoc(d,S,x.i);
   const R=stStore(s);let gu='';try{gu=R?rsGmap(R):k?gUrl(k):'';}catch(_){}const info=!!R||!!(s.card&&(CARDS[s.card]||stayRgOfCard(s.card)))||!!s.d;
+  if(R){const m=rsMealOf(s.t)||'',hr=(typeof shopHrOf==='function'&&shopHrOf(R,m))||R.hr||'',ss=(typeof shopSs==='function'&&shopSs(R,m))||{},mn=String(ss.mn||R.c||'').replace(/<[^>]+>/g,''),cut=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t; // 變更（二百五十一）：餐廳字卡只放 圖片、店名、營業時間、吃什麼、導航、詳細介紹
+    c.innerHTML=`<div class="in">${im?`<img src="${im}" alt="">`:`<span class="msic big">🍽</span>`}<div class="tx"><b>${escH(R.n)}</b>${hr?`<div class="ln">🕘 ${escH(cut(hr,28))}</div>`:''}${mn?`<div class="ln">🍽 ${escH(cut(mn,30))}</div>`:''}</div></div>
+    <div class="bt">${gu?`<a class="a" href="${gu}" target="_blank" rel="noopener noreferrer">📍 導航</a>`:''}<button data-msinfo>詳細介紹 ›</button></div>`;c.classList.add('on','rs');return;}
+  c.classList.remove('rs');
   c.innerHTML=`<div class="in">${im?`<img src="${im}" alt="">`:`<span class="msic big">${s.i||'📍'}</span>`}<div class="tx"><b>${s.n}</b><div class="m">${/^\d/.test(s.t)?s.t:s.t||''}${s.dur?'・停留 '+s.dur:''}</div>${sh?`<p>${sh.length>64?sh.slice(0,62)+'…':sh}</p>`:''}</div></div>
   <div class="bt">${gu?`<a class="a" href="${gu}" target="_blank" rel="noopener noreferrer">📍 導航</a>`:''}${info?`<button data-msinfo>看介紹 ›</button>`:''}<button data-msx aria-label="關閉" class="x">✕</button></div>`;
   c.classList.add('on');}
@@ -7733,9 +7740,9 @@ function deskInit(){
     document.querySelectorAll('[data-dkop]').forEach(b=>{const on=(b.dataset.dkop==='1')===DKOP;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
     document.querySelectorAll('[data-dkv]').forEach(b=>{b.classList.toggle('on',b.dataset.dkv===DKVM);b.setAttribute('aria-pressed',b.dataset.dkv===DKVM);});
     document.querySelectorAll('[data-dkcol]').forEach(b=>{b.textContent=DKCOL[DKVM]?(DKVM==='s'?'◀ 展開照片':'◀ 展開行程'):'收起 ▶';});}
-  const dkStopImgs=s=>{const k=s.card||locOf(s)||'';const St=STAYS.find(x=>x.key===k);let L=[].concat(IMG[k]||[]);if(St&&L.length){const h=St.hero||0;L=[L[h]].concat(L.filter((_,j)=>j!==h));}if(!L.length&&k&&CARDS[k]){const w=cardImg(k);if(w)L=[w];}return L;};
+  const dkStopImgs=s=>{const R=stStore(s);if(R){const L=[].concat(R.card&&CARDS[R.card]?[].concat(IMG[R.card]||[cardImg(R.card)]):[],rsPhs(R)).filter(Boolean);if(L.length)return L;const im=rsImgSrc(R);if(im)return [im];}const k=s.card||locOf(s)||'';const St=STAYS.find(x=>x.key===k);let L=[].concat(IMG[k]||[]);if(St&&L.length){const h=St.hero||0;L=[L[h]].concat(L.filter((_,j)=>j!==h));}if(!L.length&&k&&CARDS[k]){const w=cardImg(k);if(w)L=[w];}return L;};
   const dkName=s=>{const c=s.card&&CARDS[s.card];return stayRgOfCard(s.card)?s.n:(c?c.name:s.n);};
-  const dkShort=s=>{const c=s.card&&CARDS[s.card];return c&&c.short?c.short:(s.d||'').split(/[；。]/)[0];};
+  const dkShort=s=>{const R=stStore(s);if(R){const t=rsShortTxt(R);if(t)return t;}const c=s.card&&CARDS[s.card];return c&&c.short?c.short:(s.d||'').split(/[；。]/)[0];};
   const dkTm=s=>{const e=tlEnd(s.t,s.dur);return /^\d/.test(s.t)?s.t+(e?'–'+e:''):s.t;};
   function dkGalItems(d){const seen=new Set();return hlList(d).out.filter(x=>x.t!=='go').map(x=>Object.assign({},x,{L:locOf(x.s)})).filter(x=>{if(!x.L)return true;if(seen.has(x.L))return false;seen.add(x.L);return true;});}
   function dkGalHTML(d){const S=actStops(d),R=routeInfo(d,S),nums=R.nums||{},it=dkGalItems(d),gr=[['上午',0,660],['中午',660,840],['下午',840,1080],['晚上',1080,2000]];
@@ -7748,10 +7755,10 @@ function deskInit(){
       <div class="dk-gbt"><button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button><span class="dk-bp" data-wxs="${d.n}">${wxPillTxt(d)}</span><button type="button" class="dk-bp" data-jrgo="${d.n-1}" title="這天的旅途傳記">✍ 傳記 ${jrCnt(d.n)||''}</button></div></div>${body||'<p class="mute" style="margin:20px 4px">這天主要在移動，沒有特別的景點。</p>'}`;}
   function dkPanelHTML(d,S,si,gi){const s=S[si];const top=`<div class="dk-ph"><button type="button" data-pclose>‹ 今天的行程</button><button type="button" data-pclose aria-label="關閉">✕</button></div>`;
     if(gi!=null){const g=(s.go||[])[gi]||{};return top+`<div class="dk-pb"><div class="dk-pleg">${g.i||''}</div><h3>${g.t||''}</h3><span class="dk-ptm">🕘 ${g.at||''} 出發</span>${g.gd?`<p class="dk-pd">${g.gd}</p>`:''}</div>`;}
-    const c=s.card&&CARDS[s.card],ims=dkStopImgs(s),gu=s.card?gUrl(s.card):'',rg=stayRgOfCard(s.card);
+    const RS=stStore(s),c=s.card&&CARDS[s.card],ims=dkStopImgs(s),gu=RS?rsGmap(RS):s.card?gUrl(s.card):'',rg=stayRgOfCard(s.card);
     const lst=DKVM==='s'?dkGalItems(d).map(x=>x.i):S.map((x,i)=>i).filter(i=>locOf(S[i])||S[i].card);const at=lst.indexOf(si),pv=at>0?lst[at-1]:null,nx=at>=0&&at<lst.length-1?lst[at+1]:null;
-    const act=`<div class="dk-pact">${gu?`<a class="pr" href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}${rg?`<button type="button" data-stj="${rg}">看住宿頁 ›</button>`:c?`<button type="button" data-xcard="${s.card}">看完整介紹 ›</button>`:''}</div>`;
-    const act2=(gu||rg||c)?`<div class="dk-pa2">${gu?`<a class="g" href="${gu}" target="_blank" rel="noopener noreferrer"><i>📍</i>Google 地圖</a>`:''}${rg?`<button type="button" class="c" data-stj="${rg}"><i>🏨</i>看住宿頁</button>`:c?`<button type="button" class="c" data-xcard="${s.card}"><i>📖</i>看完整介紹</button>`:''}</div>`:'';
+    const act=`<div class="dk-pact">${gu?`<a class="pr" href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}${RS?`<button type="button" data-rsco="${escH(RS.id)}">看店家介紹 ›</button>`:rg?`<button type="button" data-stj="${rg}">看住宿頁 ›</button>`:c?`<button type="button" data-xcard="${s.card}">看完整介紹 ›</button>`:''}</div>`;
+    const act2=(gu||rg||c||RS)?`<div class="dk-pa2">${gu?`<a class="g" href="${gu}" target="_blank" rel="noopener noreferrer"><i>📍</i>Google 地圖</a>`:''}${RS?`<button type="button" class="c" data-rsco="${escH(RS.id)}"><i>📖</i>看店家介紹</button>`:rg?`<button type="button" class="c" data-stj="${rg}"><i>🏨</i>看住宿頁</button>`:c?`<button type="button" class="c" data-xcard="${s.card}"><i>📖</i>看完整介紹</button>`:''}</div>`:'';
     if(DKVM==='s'){return top+`<div class="dk-pb">${ims.length?`<div class="dk-pim" data-pbig style="background-image:url('${ims[0]}')"></div>${ims.length>1?`<div class="dk-pth">${ims.map((x,j)=>`<b data-pim="${x}"${j?'':' class="on"'} style="background-image:url('${x}')"></b>`).join('')}</div>`:''}`:''}
       <h3>${dkName(s)}</h3>${c&&c.jp?`<div class="jp">${c.jp}</div>`:''}${act2}<span class="dk-ptm">🕘 ${dkTm(s)}${s.dur?' · '+s.dur:''}</span><p class="dk-pone">${dkShort(s)}</p>${c&&c.chips?`<div class="dk-pch">${c.chips.slice(0,4).map(x=>`<span>${x}</span>`).join('')}</div>`:''}
       <div class="dk-pnav"><button type="button" ${pv!=null?`data-pgo="${pv}"`:'disabled'}>${pv!=null?`‹ 上一站 <b>${dkName(S[pv])}</b>`:''}</button><button type="button" ${nx!=null?`data-pgo="${nx}"`:'disabled'}>${nx!=null?`下一站 <b>${dkName(S[nx])}</b> ›`:''}</button></div></div>`;}
