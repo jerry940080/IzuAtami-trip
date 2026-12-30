@@ -6831,13 +6831,13 @@ Z.apply=function(){
   const box=svg.closest('.ma-map,.sp-map');if(box)box.classList.toggle('zoomed',z>1.01);
 };
 Z.set=function(z,px,py,fx,fy){if(!Z._anim){Z._reg=null;if(Z.svg)regChip(Z.svg,'');} // 讓 viewBox 上的點 (px,py) 落在畫面比例位置 (fx,fy)
-  z=Math.max(1,Math.min(Z.zmax,z));const w=Z.BW/z,h=Z.BH/z;
+  z=Math.max(Z.free?.2:1,Math.min(Z.zmax,z));const w=Z.BW/z,h=Z.BH/z; // free（手機三站／一站）時可以縮到比全圖還小，選中的站放中間時其他站才放得進畫面
   Z.z=z;Z.vb=Z.free?[px-fx*w,py-fy*h,w,h]:[Math.max(0,Math.min(Z.BW-w,px-fx*w)),Math.max(0,Math.min(Z.BH-h,py-fy*h)),w,h];Z.apply(); // free：手機地圖三站／一站時可以移出地圖範圍，站點才能放在正中央（變更（二百四十三））
 };
 Z.mid=function(){const [x,y,w,h]=Z.vb;return [x+w/2,y+h/2];};
 Z.center=function(px,py){Z.anim(Z.z,px,py);};
 Z.anim=function(z1,cx,cy,done,D,fy,fxr){ // fy／fxr：目標點落在畫面的縱向／橫向比例（預設正中）
-  z1=Math.max(1,Math.min(Z.zmax,z1));fy=fy==null?.5:fy;fxr=fxr==null?.5:fxr;const z0=Z.z,[x0,y0]=Z.vb,t0=performance.now(),g=Z.gen;D=D||220;
+  z1=Math.max(Z.free?.2:1,Math.min(Z.zmax,z1));fy=fy==null?.5:fy;fxr=fxr==null?.5:fxr;const z0=Z.z,[x0,y0]=Z.vb,t0=performance.now(),g=Z.gen;D=D||220;
   const cl=(v,z,B)=>Z.free?v:Math.max(0,Math.min(B-B/z,v)),x1=cl(cx-fxr*Z.BW/z1,z1,Z.BW),y1=cl(cy-fy*Z.BH/z1,z1,Z.BH),r=z0/z1,zoom=Math.abs(Math.log(r))>.01;
   // 倍率在對數上內插，並繞著「起點畫面與終點畫面共用的不動點」縮放：目標區一路留在畫面裡，不會先飛走再拉回來
   const fx=zoom?(x1-x0*r)/(1-r):0,fyy=zoom?(y1-y0*r)/(1-r):0;
@@ -7087,7 +7087,7 @@ function msRender(fresh){const R=$a('maRoute');if(!R)return;const {d,S,L,j}=msCu
   else{h=`<div class="ms-h" data-msh><i class="ms-gr"></i></div><div class="ms-one"><button data-msstep="-1" aria-label="上一站"${j<=0?' disabled':''}>‹</button><div class="c" data-msup><b>${x.s.n}</b><small>${j+1} / ${L.length}${/^\d/.test(x.s.t)?'・'+x.s.t:''}${x.s.dur?'・停留 '+x.s.dur:''}</small></div><button data-msstep="1" aria-label="下一站"${j>=L.length-1?' disabled':''}>›</button></div>`;}
   R.innerHTML=`<div class="ms-wrap">${h}</div>`;
   if(APP.ms==='full')renderRoute();
-  msCard();msLayout();msMap();}
+  msCard();msLayout();clearTimeout(msRender._t);msRender._t=setTimeout(msMap,40);} // 連續重畫（換分頁＋換天＋換段）只對焦一次，避免好幾段縮放動畫互相打架
 function msLayout(){const R=$a('maRoute'),box=$a('maMap');if(!R||!box)return 0;const H=box.clientHeight||640;let h;
   if(APP.ms==='full')h=Math.round(H*.8);else{const w=R.querySelector('.ms-wrap');h=Math.min(Math.round(H*.6),(w?w.scrollHeight:120)+6);}
   R.style.height=h+'px';const z=box.querySelector('.mm-zoom');if(z){z.style.bottom=(h+14)+'px';z.style.display=APP.ms==='full'?'none':'';}APP._msH=h;return h;}
@@ -7116,9 +7116,9 @@ function msMap(){const svg=MZ.svg;if(!svg)return;const gen=++MS_GEN;msClear(svg)
   s1.concat(s2).forEach(i=>{const l=svg.querySelector(`.leg[data-i="${i}"]`);if(l)try{const b=l.getBBox();add(b.x,b.y);add(b.x+b.width,b.y+b.height);}catch(_){}});
   const vh=(bot-top)*k,mn=ppk*.5;let z;
   if(APP.ms==='one')z=Math.max(MZ.z>1.5?MZ.z:1,Math.min(MZ.zmax,170/ppk));
-  else z=Math.max(1,Math.min(MZ.zmax,(MZ.BW-230)/Math.max(x1-x0,mn),(vh-70*k)/Math.max(y1-y0,mn*.7)));
-  const cx=APP.ms==='one'?pos(kc)[0]:(x0+x1)/2, // 左右各留約 110px：左邊有縮放鈕、右邊是前後站名稱
-       cy=APP.ms==='one'?pos(kc)[1]:(y0+y1)/2,fy=((top+bot)/2)/BH;
+  // 三站（變更（二百四十七））：只算三個站點（路線繞遠的部分可以超出畫面），這站放在可見區正中央，倍率取「三站與路線都還在畫面裡」的最大值；左右各留約 48px（前後站名稱在畫面右半邊的會寫在左邊）
+  else{const c=pos(kc),P3=[kp,kn].map(q=>q&&pos(q)).filter(Boolean),dx=Math.max(0,...P3.map(v=>Math.abs(v[0]-c[0]))),dy=Math.max(0,...P3.map(v=>Math.abs(v[1]-c[1])));z=Math.max(.2,Math.min(MZ.zmax,(MZ.BW/2-48)/Math.max(dx,mn/2),(vh/2-34*k)/Math.max(dy,mn*.35)));}
+  const cx=pos(kc)[0],cy=pos(kc)[1],fy=((top+bot)/2)/BH;
   svg.classList.add('ms-on');MZ._reg=null;
   MZ.anim(z,cx,cy,()=>{if(gen!==MS_GEN)return;MZ.relayout();msDraw(svg,{d,S,L,j,kc,kp,kn,s1,s2,p,n,x,gen});},Math.round(420+120*Math.log(Math.max(1,Math.max(MZ.z/z,z/MZ.z)))),fy,.5);}
 var MS_GEN=0;
