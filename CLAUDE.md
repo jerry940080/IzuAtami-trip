@@ -2806,6 +2806,13 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 使用者：地圖頁也要能直接選日期。上方 Day 膠囊（‹ ›）下面加一排 8 天日期鈕 `.mm-days`（星期＋日期，目前那天橘底；沿用 `.ma-week [data-day]` 的點擊處理 → `setDay`）。
 為了讓出位置：地圖 `padT` 76 → 124、三站可見區上緣 84 → 128、一站資訊卡 `#msCard` top 78 → 122、`© OpenStreetMap` 往下移到 124px。驗證 scratchpad `ms/dd.js`（點 2/15 換到 Day 6、一站、整天截圖、無錯誤）。
 
+### 2026-12-30 變更（二百四十五）：手機地圖頁日期列和 Day 標題合成一條、可左右滑；地圖從狀態列下面開始
+使用者：日期列要能左右滑、字大一點，並和「Day x・xxx → xxx」合併成一條，給地圖多留空間。取代變更（二百四十四）的兩條。
+- `.mm-pill.mm-bar`（仍帶 `ma-week`，沿用 `[data-day]` 點擊 → `setDay`）：一顆一天，日期 19px＋星期；選中那天橘底展開成「日期大字｜週幾／Day n・標題」。橫向捲動、換天後把選中那天捲到中間。前一天／後一天的 ‹ › 拿掉（用滑的）。
+- 版面回到只有一條：地圖 `padT` 76、三站可見區上緣 84、`#msCard` top 78、`© OpenStreetMap` 回原位。
+- 使用者手機截圖：iPhone 上日期列被狀態列（時間、電量）蓋住，因為變更（二百四十三）把地圖改成 `inset:0` 忽略了 `.ma-scr` 的安全區 padding。地圖改成 `top:env(safe-area-inset-top)`。
+- 驗證 scratchpad `ms/dd.js`（點 2/15 換到 Day 6、選中那天顯示標題、一站、整天、無錯誤）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

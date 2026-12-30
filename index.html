@@ -2626,7 +2626,7 @@ html.app #maRoute{position:absolute;left:0;right:0;bottom:0;top:auto;height:300p
 .ms-one button{width:40px;height:40px;border-radius:50%;background:var(--color-neutral-100,#efe4d3);border:0;font:900 20px var(--font-body);color:var(--color-neutral-700,#6b5236);flex:none}
 .ms-one button:disabled{opacity:.35}
 .ms-one .c{flex:1;text-align:center;min-width:0;cursor:pointer}.ms-one b{display:block;font:800 15px var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-one small{font-size:11.5px;color:var(--color-neutral-600,#8a7b6c);font-weight:600}
-#msCard{position:absolute;left:12px;right:12px;top:122px;z-index:5;background:rgba(43,33,24,.92);color:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .25s,transform .25s}
+#msCard{position:absolute;left:12px;right:12px;top:78px;z-index:5;background:rgba(43,33,24,.92);color:#fff;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:10px;opacity:0;transform:translateY(-12px);pointer-events:none;transition:opacity .25s,transform .25s}
 #msCard.on{opacity:1;transform:none;pointer-events:auto}
 #msCard .in{display:flex;gap:10px}
 #msCard img,#msCard .msic.big{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none;background:rgba(255,255,255,.1);font-size:30px;display:grid;place-items:center}
@@ -2658,13 +2658,18 @@ html.app #maRoute{position:absolute;left:0;right:0;bottom:0;top:auto;height:300p
 #mapp .pa-go{display:inline-flex;gap:6px;align-items:center;font:700 12.5px/1.3 var(--font-body);color:#2f578a;background:#e2e9f0;border-radius:10px;padding:5px 10px;cursor:pointer}
 #mapp .pa-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--color-neutral-600,#7a6b5c);margin-top:4px;font-weight:500}
 #mapp .pa-r.rs .hl-rs{margin:0}
-/* 變更（二百四十四）：手機地圖頁上方加日期列 */
-#maMap .mm-days{position:absolute;top:74px;left:16px;right:16px;z-index:4;display:flex;gap:4px;justify-content:space-between;padding:4px 6px;border-radius:999px;background:var(--color-bg);box-shadow:var(--shadow-md);margin:0}
-#maMap .mm-days button{flex:1;min-width:0;height:38px;border-radius:19px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:transparent}
-#maMap .mm-days button span{font-size:9.5px;line-height:1;opacity:.7}#maMap .mm-days button b{font-size:14px;line-height:1.15}
-#maMap .mm-days button.on{background:var(--color-accent,#c67139);color:#fff}#maMap .mm-days button.on span{opacity:.9}
-#maMap .mm-days button b{width:auto;height:auto;background:none;border-radius:0;display:block;font:400 15px/1.15 var(--font-heading)}#maMap .mm-days button.on b{background:none;color:#fff}
-#maMap .osm-attr{top:124px!important}
+/* 變更（二百四十五）：手機地圖頁的日期列和 Day 標題合成一條、左右滑；選中那天展開寫標題 */
+#maMap .mm-pill.mm-bar{display:flex;gap:2px;justify-content:flex-start;align-items:center;overflow-x:auto;overflow-y:hidden;padding:0 6px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0;grid-template-columns:none}
+#maMap .mm-bar::-webkit-scrollbar{display:none}
+html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機上日期列被狀態列（時間、電量）蓋住：地圖從狀態列下面開始 */
+#maMap .mm-bar button{flex:none;width:auto;min-width:50px;height:46px;border-radius:23px;padding:0 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:transparent;scroll-snap-align:center}
+#maMap .mm-bar button b{width:auto;height:auto;background:none;border-radius:0;display:block;font:400 19px/1.05 var(--font-heading)}
+#maMap .mm-bar button span{font-size:11px;line-height:1.1;opacity:.7;color:inherit}
+#maMap .mm-bar button.today b{color:var(--color-accent,#c67139)}
+#maMap .mm-bar button.on{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:9px;align-items:center;background:var(--color-accent,#c67139);color:#fff;padding:0 16px 0 14px;max-width:72vw}
+#maMap .mm-bar button.on b{grid-row:1/3;color:#fff;font-size:22px}
+#maMap .mm-bar button.on span{opacity:.88;text-align:left;font-size:11px}
+#maMap .mm-bar button.on em{font-style:normal;font:700 14px/1.2 var(--font-body);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
 </style>
 </head>
 <body>
@@ -7029,13 +7034,13 @@ const MC_H=86; // 卡片列高度（px）；變更（一百三十四）起是矮
 function renderMap(){
   const d=DAYS[APP.day],AS=actStops(d),R=routeInfo(d,AS),box=$a('maMap');
   box.innerHTML=`<div class="mm-svg"></div>
-  <div class="mm-pill"><button data-prev ${APP.day===0?'disabled':''} aria-label="前一天">${ico('left')}</button><div><b>Day ${d.n} · ${d.title}</b><span>${d.date} 週${d.wd}</span></div><button data-next ${APP.day===DAYS.length-1?'disabled':''} aria-label="後一天">${ico('right')}</button></div>
-  <div class="mm-days ma-week" role="tablist" aria-label="選日期">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===todayIdx()?' today':''}" role="tab" aria-selected="${i===APP.day}" aria-label="Day ${x.n} ${x.date}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>
+  <div class="mm-pill mm-bar ma-week" role="tablist" aria-label="選日期">${DAYS.map((x,i)=>i===APP.day?`<button data-day="${i}" class="on" role="tab" aria-selected="true" aria-label="Day ${x.n} ${x.date}"><b>${x.date.split('/')[1]}</b><span>週${x.wd}</span><em>Day ${x.n}・${x.title}</em></button>`:`<button data-day="${i}" class="${i===todayIdx()?'today':''}" role="tab" aria-selected="false" aria-label="Day ${x.n} ${x.date}"><b>${x.date.split('/')[1]}</b><span>${x.wd}</span></button>`).join('')}</div>
   <div class="mm-zoom"><button data-mz="in" aria-label="放大">${ico('plus',18)}</button><button data-mz="out" aria-label="縮小"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="round"><path d="M5 12h14"/></svg></button><button data-mz="reset" aria-label="還原" class="rs"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button></div>`;
   const OP=!!APP.op,NO=AS.filter(x=>x.k==='選項').length,cfg=OP?dayMapCfg(d,AS):dayMapCfgF(d,AS),bw=box.clientWidth||390,bh=box.clientHeight||640,MH=Math.round(390*bh/bw),sc=MH/bh;
-  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:124,padB:Math.round(20*sc)});
+  const sv=box.querySelector('.mm-svg');sv.innerHTML=buildMap(cfg,{W:390,H:MH,big:true,aria:'第'+d.n+'天路線圖',padT:76,padB:Math.round(20*sc)});
   const svg=sv.querySelector('svg');if(!svg)return;svg._cfg=cfg;svg.querySelectorAll('.mk>text').forEach(t=>{if(!/^\d+$/.test(t.textContent.trim()))t.classList.add('mlab');});layoutLabels(svg);animateMap(svg);MZ.init(svg,390,MH);addZones(svg,d);addWxBadges(svg,d);if(OP)optMapPrep(svg,d,AS);
   msBind();msRender(true);
+  {const bar=box.querySelector('.mm-bar'),on=bar&&bar.querySelector('.on');if(on)bar.scrollLeft=on.offsetLeft-(bar.clientWidth-on.offsetWidth)/2;}
 }
 function mcSettle(){const tr=$a('maRoute');if(!tr||APP.tab!=='map')return;const cx=tr.getBoundingClientRect().left+tr.clientWidth/2;let best=null,bd=1e9;
   tr.querySelectorAll('.mc-card').forEach(c=>{const r=c.getBoundingClientRect(),dd=Math.abs(r.left+r.width/2-cx);if(dd<bd){bd=dd;best=c;}});
@@ -7115,7 +7120,7 @@ function msMap(){const svg=MZ.svg;if(!svg)return;const gen=++MS_GEN;msClear(svg)
   const key=i=>stopLoc(d,S,i),mk=q=>q&&svg.querySelector(`.mk[data-key="${q}"]`),pos=q=>{const g=mk(q);return g?[+g.dataset.bx,+g.dataset.by]:(P[q]?null:null);};
   const kc=key(x.i),p=APP.ms==='three'?L[j-1]:null,n=APP.ms==='three'?L[j+1]:null,kp=p&&key(p.i),kn=n&&key(n.i);if(!pos(kc)){MZ.anim(1,MZ.BW/2,MZ.BH/2,()=>MZ.relayout(),420);return;}
   const legs=(svg._cfg&&svg._cfg.legs)||[],s1=APP.ms==='three'?msSegIdx(legs,kp,kc):[],s2=APP.ms==='three'?msSegIdx(legs,kc,kn):[];
-  const ppk=MZ.sbar?MZ.sbar.ppk:20;let top=128,bot=sheetTop-14;
+  const ppk=MZ.sbar?MZ.sbar.ppk:20;let top=84,bot=sheetTop-14;
   if(APP.ms==='one'){const c=$a('msCard');if(c&&c.classList.contains('on'))top=c.offsetTop+c.offsetHeight+16;}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,b)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b);};
   [kc,kp,kn].forEach(q=>{const v=q&&pos(q);if(v)add(v[0],v[1]);});
