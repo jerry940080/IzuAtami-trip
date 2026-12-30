@@ -2668,6 +2668,18 @@ html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機
 html.app #maRoute{transition:height .34s cubic-bezier(.22,.9,.25,1)}html.app #maRoute.drag{transition:none}#maMap .mm-zoom{transition:bottom .34s cubic-bezier(.22,.9,.25,1)}#maRoute.drag~*,#maMap:has(~#maRoute.drag) .mm-zoom{transition:none}
 /* 變更（二百五十三）：跨天的前一站／下一站 */
 .msr.xday small{color:var(--color-accent-700,#a85a2a)}.msg.xd span:nth-child(3){color:var(--color-neutral-600,#8a7b6c)}
+/* 變更（二百五十四）：面板段落指示三格各自顏色；地圖頁換天動畫 */
+.ms-seg i.s0{background:#d6dcc8}.ms-seg i.s1{background:#efd2b8}.ms-seg i.s2{background:#dcc4b2}
+.ms-seg i.s0.on{background:#7a8a5e}.ms-seg i.s1.on{background:#c67139}.ms-seg i.s2.on{background:#8c491a}
+@keyframes dfxMap{0%{opacity:.25;transform:scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes dfxInN{0%{opacity:0;transform:translateX(42px)}100%{opacity:1;transform:none}}
+@keyframes dfxInP{0%{opacity:0;transform:translateX(-42px)}100%{opacity:1;transform:none}}
+@keyframes dfxCard{0%{opacity:0;transform:translate(-50%,-50%) scale(.86)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-56%) scale(.96)}}
+#maMap.dfx-n .mm-svg,#maMap.dfx-p .mm-svg{animation:dfxMap .6s cubic-bezier(.22,.9,.25,1)}
+#maMap.dfx-n .mm-pill{animation:dfxInN .45s cubic-bezier(.22,.9,.25,1)}#maMap.dfx-p .mm-pill{animation:dfxInP .45s cubic-bezier(.22,.9,.25,1)}
+#maRoute.dfx-n .ms-wrap{animation:dfxInN .5s .08s cubic-bezier(.22,.9,.25,1) both}#maRoute.dfx-p .ms-wrap{animation:dfxInP .5s .08s cubic-bezier(.22,.9,.25,1) both}
+.dfx-card{position:absolute;left:50%;top:40%;z-index:30;pointer-events:none;background:rgba(43,30,20,.86);color:#fff;border-radius:18px;padding:14px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:dfxCard 1.2s ease forwards;white-space:nowrap}
+.dfx-card small{display:block;font-size:11px;letter-spacing:.18em;color:#f0b98d;font-weight:700}.dfx-card b{display:block;font-size:22px;margin:2px 0}.dfx-card span{font-size:13px;opacity:.85}
 </style>
 </head>
 <body>
@@ -6582,8 +6594,8 @@ function go(tab){
   renderTabs();if(tab==='acct')ttLoad(document.querySelector('#mapp .tt-tab .tt-fr'),'exp');if(tab==='map')renderMap();if(tab==='home')renderHome();if(tab==='jr'){renderJr();jrLoad();}if(tab==='plan'&&APP.day===todayIdx()&&APP.nowScrolled!==APP.day)renderPlan();saveApp();applyTheme();
 }
 function setDay(i){
-  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;APP.day=i;APP.pin=null;APP.xp.clear();APP.msj=null;APP.ms='three';if(APP.sbi)delete APP.sbi[i]; // 換天＝回到一進來的預設畫面（變更（八十六））
-  renderPlan();if(APP.tab==='map')renderMap();saveApp();applyTheme();
+  i=Math.max(0,Math.min(DAYS.length-1,i));if(i===APP.day)return;const dd=i>APP.day?1:-1;APP.day=i;APP.pin=null;APP.xp.clear();APP.msj=null;APP.ms='three';if(APP.sbi)delete APP.sbi[i]; // 換天＝回到一進來的預設畫面（變更（八十六））
+  renderPlan();if(APP.tab==='map'){renderMap();dayFxMap(dd);}saveApp();applyTheme();
   const b=$a('maPlan');if(b)b.scrollTop=0;
 }
 function renderHome(){
@@ -7090,7 +7102,12 @@ function msImg(s){return sbImg(s)||'';}
 function msRow(x,cls,j){const s=x.s,im=msImg(s),c=KSTY[s.k]||KSTY['景點'];
   return `<div class="msr ${cls}" data-msj="${j}" role="button" tabindex="0"><em>${/^\d/.test(s.t)?s.t:''}</em><i></i><div class="mst"><b>${s.n}</b><small>${s.dur?'停留 '+s.dur:s.k}</small></div>${im?`<img src="${im}" alt="">`:`<span class="msic" style="background:${c[0]}">${s.i||'📍'}</span>`}</div>`;}
 function msGo(t,cls){return `<div class="msg ${cls}"><span></span><span></span><span>${t||'　'}</span></div>`;}
-function msSeg(n){return `<div class="ms-seg">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;}
+/* 變更（二百五十四）：地圖頁換天動畫：地圖淡入、上方膠囊與下方面板從換天的方向滑進來，中間浮出一張日期卡 */
+function dayFxMap(dir){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=$a('maMap'),R=$a('maRoute');if(!box)return;const d=DAYS[APP.day];
+  const cls=dir>0?'dfx-n':'dfx-p';[box,R].forEach(e=>{if(!e)return;e.classList.remove('dfx-n','dfx-p');void e.offsetWidth;e.classList.add(cls);});
+  let c=box.querySelector('.dfx-card');if(c)c.remove();c=document.createElement('div');c.className='dfx-card '+cls;c.innerHTML=`<small>DAY ${d.n}</small><b>${d.date}（${d.wd}）</b><span>${d.title}</span>`;box.appendChild(c);
+  clearTimeout(dayFxMap._t);dayFxMap._t=setTimeout(()=>{c.remove();[box,R].forEach(e=>e&&e.classList.remove('dfx-n','dfx-p'));},1300);}
+function msSeg(n){return `<div class="ms-seg">${[0,1,2].map(k=>`<i class="s${k}${k<n?' on':''}"></i>`).join('')}</div>`;} // 變更（二百五十四）：三格各自顏色
 /* 變更（二百五十三）：一天的第一站往前、最後一站往後，接到前一天的最後一站、下一天的第一站（同樣的點選與 ‹ › 操作） */
 function msXDay(dir){if(APP.op)return null;const k=APP.day+dir;if(k<0||k>=DAYS.length)return null;const d2=DAYS[k],L2=msList(d2,actStops(d2));if(!L2.length)return null;return {d:d2,x:L2[dir<0?L2.length-1:0]};}
 function msRowX(X,cls,dir){const s=X.x.s,im=msImg(s),c=KSTY[s.k]||KSTY['景點'];
