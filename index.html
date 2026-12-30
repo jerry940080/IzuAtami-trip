@@ -4571,7 +4571,7 @@ async function rsNeedSet(k){const [dn,m]=k.split('|'),had=!!rsSlots(+dn).find(x=
   catch(e){if(old)RSC[k]=old;else delete RSC[k];lsSet('izu-rsc',RSC);rsRefresh();rsErr(e);}}
 /* 變更（二百三十一）：每一餐「收集完成」（rsdone＝{"天|餐":true}）與那一格排定／候選的順序（rso＝{"天|餐":"店id,店id"}），都存在 _cfg；主辦人、共辦人才能改 */
 var RSD=lsGet('izu-rsd',{})||{},RSO=lsGet('izu-rso',{})||{};
-function rsDoneOk(nIn,nC){return nIn>=1||nC>=2;} // 完成的條件：有一家排定（可再加候選），或同時有兩家以上候選
+function rsDoneOk(nIn,nC){return nIn+nC>=1;} // 變更（二百五十五）：完成只看主辦人有沒有勾，只要這餐至少有一家店就能勾（不再限兩家候選）
 function rsIsDone(k,nIn,nC){return !!(RSD||{})[k]&&rsDoneOk(nIn,nC);}
 function rsSlotIdx(k){const o=((RSO||{})[k]||'').split(',').filter(Boolean);return id=>{const i=o.indexOf(id);return i<0?999:i;};}
 function rsSlotSort(k,L){const ix=rsSlotIdx(k);return L.slice().sort((a,b)=>ix(a.base||a.id)-ix(b.base||b.id));}
@@ -5649,7 +5649,7 @@ function rsWkCard(x,W){const r=x.r,f=x.fit,esc=rsEsc,src=rsCardImg(r),own=RSP.ow
    <div class="wc-a">${bt}</div></div></div></div>`;}
 function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.filter(r=>r.st==='in'),C=A.filter(r=>r.st!=='in').concat(A.length?[]:rsPool(dn,m,A,sl));
   const stt=(W.done?`<em class="wk-st dn">✓ 收集完成</em>`:'')+(IN.length?`<em class="wk-st ok">✓ 已定：${rsEsc(IN.map(r=>r.n).join('、'))}</em>${C.length?`<em class="wk-st pend">候選 ${C.length} 家</em>`:''}`:C.length?`<em class="wk-st pend">？${C.length} 家候選，還沒定</em>`:`<em class="wk-st none">！還沒有候選</em>`);
-  const dnb=RSP.own&&W.exp&&!W.lock?(W.done?`<button class="wk-done on" data-wkdone="${W.k}" title="點了改回還在收集">✓ 已收集完成</button>`:`<button class="wk-done" data-wkdone="${W.k}"${W.canDone?'':' disabled'} title="${W.canDone?'標記之後，該地區其他店家會先收起來':'要有一家排定，或至少兩家候選，才能標記完成'}">這餐收集完成</button>`):'';
+  const dnb=RSP.own&&W.exp&&!W.lock?(W.done?`<button class="wk-done on" data-wkdone="${W.k}" title="點了改回還在收集">✓ 已收集完成</button>`:`<button class="wk-done" data-wkdone="${W.k}"${W.canDone?'':' disabled'} title="${W.canDone?'標記之後，該地區其他店家會先收起來':'這餐至少要有一家店，才能標記完成'}">這餐收集完成</button>`):'';
   const need=RSP.own&&!A.length?(rsSlots(dn).find(x=>x.m===m)?`<button class="rs-need" data-rsneed="${dn}|${m}">這餐不用排</button>`:`<button class="rs-need on" data-rsneed="${dn}|${m}">這餐要排</button>`):'';
   let h=`<div class="wk-low" id="wkLow"><div class="wk-hd"><b>${rsDayLab(dn)}${m}</b><span>🕘 預計 ${W.t}${ar?`・📍 ${rsEsc(ar[1])}`:''}</span>${stt}<span class="sp"></span>${need}${dnb}<button class="wk-add" data-rsadd="">＋ 新增店家</button></div>`;
   if(W.lock){h+=`<p class="wk-note">這一餐在飯店吃（${rsEsc(IN.map(r=>r.n).join('、'))}），不用另外找店。</p>`;}
@@ -6521,7 +6521,7 @@ function actStops0(d){return APP.rain&&d.rainStops?d.rainStops:(d.stops||[]);}
 let MS_C={},MS_V='';
 function mealPick(dn,m){let A=[];try{A=rsOff().filter(r=>r.d===dn&&r.m===m);}catch(e){return null;}const k=dn+'|'+m;
   const IN=rsSlotSort(k,A.filter(r=>r.st==='in')),C=rsSlotSort(k,A.filter(r=>r.st!=='in'));
-  if(IN.length)return {kind:'fix',L:IN};if(C.length>=2&&rsIsDone(k,0,C.length))return {kind:'cands',L:C};return {kind:'none',L:[]};}
+  if(IN.length)return {kind:'fix',L:IN};if(C.length&&rsIsDone(k,0,C.length))return {kind:'cands',L:C};return {kind:'none',L:[]};}
 function mealKey(r){if(!r.ll)return '';const k='rsf_'+String(r.base||r.id).replace(/[^\w]/g,'').slice(0,24);P[k]=r.ll;NAMES[k]=[r.n,'spot'];GQ[k]=r.q||r.n;return k;}
 function mealIsStore(s,A){const c=s.card,k=s.at||c,ll=k&&P[k];if(c&&(A.some(r=>r.card===c)||c==='kinmedai'||c==='katsumoto'))return true;return !!(ll&&A.some(r=>r.ll&&geoD(r.ll,ll)<80));}
 function mealStop(dn,s,m){if(rsNeedVal(dn,m)==='off')return s;const X=mealPick(dn,m);if(!X)return s;let all=[];try{all=rsOff();}catch(e){}
