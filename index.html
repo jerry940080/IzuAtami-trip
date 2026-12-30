@@ -2756,6 +2756,19 @@ html.dk.dk-vp .dk-tl .tl li.tr .h .hi{display:inline}
 #mapp .ma-go .gsub{display:block;font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
 #mapp .gsub2{font-size:12.5px;color:#5a6f8e;font-weight:600;margin-top:2px}
 .tl li .stb{display:none!important}
+
+html.dk .dk-dayl.trp.po .dk-map .mm-zoom{transform:translateY(calc(-1 * var(--trh,130px)));transition:transform .34s}
+/* 變更（二百六十九）：交通字卡改成地圖下方一條（約 20% 高） */
+html.dk .dk-dayl.trp .dk-pnl{left:16px!important;right:16px;top:auto!important;bottom:16px!important;width:auto!important;height:auto;max-height:22%;overflow-y:auto;transform:translateY(calc(100% + 30px))}
+html.dk .dk-dayl.trp.po .dk-pnl{transform:none}
+.dk-ptr{display:flex;align-items:flex-start;gap:14px;padding:14px 16px 14px 18px}
+.dk-ptr .ic{font-size:30px;line-height:1;flex:none;margin-top:2px}
+.dk-ptr .b{flex:1;min-width:0}
+.dk-ptr h3{margin:0;font:700 17px/1.3 Figtree,'Noto Sans TC',sans-serif}
+.dk-ptr .m{font-size:13.5px;margin-top:3px;opacity:.9}.dk-ptr .m .xf{font-style:normal;margin-left:8px;color:#f4b07a;font-weight:700}
+.dk-ptr p{margin:6px 0 0;font-size:13px;line-height:1.55;opacity:.85}
+.dk-ptr button{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:inherit;font-size:15px;cursor:pointer}
+html.dk.dk-vs .dk-ptr .m .xf{color:#c67139}
 </style>
 </head>
 <body>
@@ -7130,7 +7143,7 @@ function mapFocus(Z,d,S,i,gi,o={}){
     legs.forEach(l=>{try{const bb=l.getBBox();add(bb.x,bb.y);add(bb.x+bb.width,bb.y+bb.height);}catch(_){}});
     [e.a,e.b].forEach(k=>{const g=svg.querySelector(`.mk[data-key="${k}"]`);if(g)add(+g.dataset.bx,+g.dataset.by);});
     if(x0>x1)return;x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(Z.BW,x1);y1=Math.min(Z.BH,y1);
-    const vw=o.vw||Z.BW,vh=o.vh||Z.BH,z=Math.max(1,Math.min(Z.zmax,(vw-150)/Math.max(x1-x0,1),(vh-110)/Math.max(y1-y0,1))); // 左右多留一點，起訖的照片縮圖才不會被切到
+    const vw=o.vw||Z.BW,vh=o.vh||Z.BH,z=Math.max(Z.free?.2:1,Math.min(Z.zmax,(vw-150)/Math.max(x1-x0,1),(vh-110)/Math.max(y1-y0,1))); // 左右多留一點，起訖的照片縮圖才不會被切到
     Z._reg=null;
     Z.anim(z,(x0+x1)/2,(y0+y1)/2,()=>{Z.relayout();ride();},o.D||Math.round(420+120*Math.log(Math.max(1,Math.max(Z.z/z,z/Z.z)))),o.fy,o.fx);
   }else{
@@ -7153,10 +7166,10 @@ function mapFocus(Z,d,S,i,gi,o={}){
       if(!(ra&&ra===rb)){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);};
         try{const bb=arr.getBBox();add(bb.x,bb.y);add(bb.x+bb.width,bb.y+bb.height);}catch(_){}
         [arrFrom,k].forEach(q=>{const m=svg.querySelector(`.mk[data-key="${q}"]`);if(m)add(+m.dataset.bx,+m.dataset.by);});
-        if(x1>x0||y1>y0){const vw=o.vw||Z.BW,vh=o.vh||Z.BH,z=Math.max(1,Math.min(Z.zmax,(vw-150)/Math.max(x1-x0,1),(vh-120)/Math.max(y1-y0,1)));Z._reg=null;
+        if(x1>x0||y1>y0){const vw=o.vw||Z.BW,vh=o.vh||Z.BH,z=Math.max(Z.free?.2:1,Math.min(Z.zmax,(vw-150)/Math.max(x1-x0,1),(vh-120)/Math.max(y1-y0,1)));Z._reg=null;
           Z.anim(z,(x0+x1)/2,(y0+y1)/2,()=>{Z.relayout();ride();},o.D||Math.round(420+120*Math.log(Math.max(1,Math.max(Z.z/z,z/Z.z)))),o.fy,o.fx);return;}}}
     const r=regOfKey(k);if(r&&regViewTo(Z,r,o,ride))return;
-    const ppk=Z.sbar?Z.sbar.ppk:20;let z=Math.max(1,Math.min(Z.zmax,(o.ppk||70)/ppk));if(Z.z>z)z=Z.z;Z._reg=null;
+    const ppk=Z.sbar?Z.sbar.ppk:20;let z=Math.max(Z.free?.2:1,Math.min(Z.zmax,(o.ppk||70)/ppk));if(Z.z>z)z=Z.z;Z._reg=null;
     Z.anim(z,+g.dataset.bx,+g.dataset.by,()=>{Z.relayout();ride();},o.D||420,o.fy,o.fx);
   }
 }
@@ -7903,7 +7916,10 @@ function deskInit(){
     return `<div class="dk-gh"><small>DAY ${d.n}・${d.date}（${d.wd}）</small><h2>${d.title}</h2><nav class="dk-gdp" aria-label="換天">${DAYS.map(x=>`<a href="#day${x.n}"${x.n===d.n?' class="on"':''}>D${x.n}</a>`).join('')}</nav>
       <div class="dk-gbt"><button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button><span class="dk-bp" data-wxs="${d.n}">${wxPillTxt(d)}</span><button type="button" class="dk-bp" data-jrgo="${d.n-1}" title="這天的旅途傳記">✍ 傳記 ${jrCnt(d.n)||''}</button></div></div>${body||'<p class="mute" style="margin:20px 4px">這天主要在移動，沒有特別的景點。</p>'}`;}
   function dkPanelHTML(d,S,si,gi){const s=S[si];const top=`<div class="dk-ph"><button type="button" data-pclose>‹ 今天的行程</button><button type="button" data-pclose aria-label="關閉">✕</button></div>`;
-    if(gi!=null){const g=(s.go||[])[gi]||{};return top+`<div class="dk-pb"><div class="dk-pleg">${g.i||''}</div><h3>${g.t||''}</h3><span class="dk-ptm">🕘 ${g.at||''} 出發</span>${g.gd?`<p class="dk-pd">${g.gd}</p>`:''}</div>`;}
+    if(dkIsTr(s,gi)){ // 變更（二百六十九）：交通只用下方一條短字卡
+      const g=gi!=null?((s.go||[])[gi]||{}):null,ic=g?g.i:s.i,nm=g?g.t:s.n,gd=g?(g.gd||''):(s.d||''),t0=g?g.at:s.t,nxt=(S.slice(si+1).find(x=>/^\d/.test(x.t))||{}).t;
+      let T;try{T=trSum(ic,nm,gd,t0,g?'':s.dur,nxt);}catch(_){T={ti:nm,sub:t0||'',xf:''};}
+      return `<div class="dk-ptr"><div class="ic">${ic||''}</div><div class="b"><h3>${T.ti}</h3><div class="m">${trSubH(T)}</div>${gd&&gd!==nm?`<p>${gd}</p>`:''}</div><button type="button" data-pclose aria-label="關閉">✕</button></div>`;}
     const RS=stStore(s),c=s.card&&CARDS[s.card],ims=dkStopImgs(s),gu=RS?rsGmap(RS):s.card?gUrl(s.card):'',rg=stayRgOfCard(s.card);
     const lst=DKVM==='s'?dkGalItems(d).map(x=>x.i):S.map((x,i)=>i).filter(i=>(locOf(S[i])||S[i].card)&&(DKOP?S[i].k==='選項':S[i].k!=='選項'&&S[i].k!=='提醒'));const at=lst.indexOf(si),pv=at>0?lst[at-1]:null,nx=at>=0&&at<lst.length-1?lst[at+1]:null;
     const act=`<div class="dk-pact">${gu?`<a class="pr" href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}${RS?`<button type="button" data-rsco="${escH(RS.id)}">看店家介紹 ›</button>`:rg?`<button type="button" data-stj="${rg}">看住宿頁 ›</button>`:c?`<button type="button" data-xcard="${s.card}">看完整介紹 ›</button>`:''}</div>`;
@@ -7928,11 +7944,12 @@ function deskInit(){
   function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po')||DKVM==='s')return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(460,Math.max(360,innerWidth*.31)):440);
     let pw=Math.min(400,vw*.6-col);if(pw<320){lay.classList.add('acol');pw=Math.min(400,vw*.6);}lay.style.setProperty('--pw',Math.round(pw)+'px');} // 地圖至少佔 40%：放不下就先把右欄收起來
   function dkFocusMap(n,o={}){const d=DAYS[n-1],Z=DZ[n],lay=document.querySelector(`.dk-map[data-day="${n}"]`).closest('.dk-dayl');if(!Z||!Z.svg||!lay._sel)return;
-    Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,Object.assign({ppk:110,D:o.noAnim?1:460},dkVis(lay,Z)));
+    Z.svg.classList.add('pm');Z.free=lay.classList.contains('trp')?1:0;const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,Object.assign({ppk:110,D:o.noAnim?1:460},dkVis(lay,Z)));
     Z.svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));let ks=[];if(sl.gi!=null){const e=goEnds(d,S,sl.si,sl.gi);if(e)ks=[e.a,e.b];}else ks=[stopLoc(d,S,sl.si)];
     ks.filter(Boolean).forEach(k=>{const g=Z.svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('pk');mapFront(g);}});try{layoutLabels(Z.svg);}catch(_){}} // 只有點的那一站是紅色地標
+  function dkIsTr(s,gi){return gi!=null||(s&&s.k==='交通');}
   function dkOpen(sec,si,gi){const n=+sec.id.slice(3),d=DAYS[n-1],S=actStops(d),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');if(!S[si])return;
-    gi=gi==null?null:gi;
+    gi=gi==null?null:gi;lay.classList.toggle('trp',dkIsTr(S[si],gi));requestAnimationFrame(()=>lay.style.setProperty('--trh',(pn.offsetHeight+12)+'px'));{const mb=lay.querySelector('.dk-map');pn.style.right=dkIsTr(S[si],gi)?Math.max(16,lay.getBoundingClientRect().right-mb.getBoundingClientRect().right+16)+'px':'';}
     if(DKVM==='p'){ // 規劃版（G）：不開左邊看板，時間軸那一列原地展開（一次一列）；再點同一列收起、地圖回全天
       const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);
       if(lay._sel&&lay._sel.si===si&&lay._sel.gi===gi){dkClose(sec);return;}
@@ -7950,11 +7967,13 @@ function deskInit(){
     const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);}
   /* 簡易版浮動卡片（變更（一百八十五））：開關不重畫地圖；地圖可見區＝卡片右邊那塊；關掉時地圖留在原地，只把地標換回照片 */
   function dkVis(lay,Z){const pw=parseFloat(getComputedStyle(lay).getPropertyValue('--pw'))||400,BW=Z.BW;if(!lay.classList.contains('po'))return {vw:BW-130,vh:Z.BH-90};
+    if(lay.classList.contains('trp')){const pn=lay.querySelector('.dk-pnl'),bh=(pn?pn.offsetHeight:0)+50,BH=Z.BH;return {vw:BW-130,vh:BH-bh-60,fy:(BH-bh)/2/BH};}
     const L=pw+16;return {vw:BW-L-130,vh:Z.BH-90,fx:(L+(BW-L)/2)/BW};}
-  function dkSoftClose(sec){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');lay.classList.remove('po');lay.classList.add('closing');lay._sel=null;
+  function dkSoftClose(sec){if(DZ[+sec.id.slice(3)])DZ[+sec.id.slice(3)].free=0;const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');lay.classList.remove('po');lay.classList.add('closing');lay._sel=null;
     clearTimeout(lay._ct);lay._ct=setTimeout(()=>{lay.classList.remove('closing');},360);
     sec.querySelectorAll('.pa-r.on,.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('on','sel','xo'));const Z=DZ[n];if(Z&&Z.svg){rideLeg(Z,null);const svg=Z.svg;svg.classList.remove('pm');svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));mapClearSel(svg);Z.apply();try{layoutLabels(svg);}catch(_){}}} // 地圖留在原地，只把地標換回照片
   function dkClose(sec,quiet){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl');if(!lay)return;
+    if(DZ[+sec.id.slice(3)])DZ[+sec.id.slice(3)].free=0;
     if(!quiet&&lay.classList.contains('po')){dkSoftClose(sec);return;}const was=!!lay._sel;lay._sel=null;const pn=lay.querySelector('.dk-pnl');pn.hidden=true;lay.classList.remove('po','acol');
     sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));sec.querySelectorAll('.pa-r.on,.dk-opl .opc.on').forEach(x=>x.classList.remove('on'));
     if(!quiet&&was){if(DZ[n]&&DZ[n].svg)rideLeg(DZ[n],null);dkMapBuild(n,{quiet:1});}}
