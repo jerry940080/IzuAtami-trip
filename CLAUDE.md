@@ -2920,6 +2920,12 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 原本成田降落那站的 `nz:1`（對焦時地圖不動）跟著拿掉了。
 - 驗證 scratchpad `dks/air.js`（地圖路線 台北 → 桃園 開車、桃園 → 成田 飛機、成田 → COMPASS 鐵道；Day 8 COMPASS → 成田 → 桃園；規劃版 Day 1 五列、點機場那站字卡顯示合併說明；手機簡易版 Day 1／8；無錯誤）、`check.js` 通過。
 
+### 2026-12-30 變更（二百六十一）：時間軸不再放住宿小卡，改寫 Check-in／Check-out 時間
+使用者：住宿不用再放「住這裡」小卡，入住那天寫 check-in 時間、退房那天寫 check-out。
+- `stayChkTxt(站名,card,at,天)`：站名含 check-in／入住 → 「Check-in 時間」，含 check-out／退房 → 「Check-out 時間」，時間從 `STAYS.chk` 抓（「入住 16:00」「退房 10:00 前」）；退房那站沒掛住宿時用 `lodgingAt` 找當天早上的住宿；`chk` 寫待確認（La Vista）就顯示「時間待確認」。
+- 手機地圖「整天」面板（`renderRoute`）check-in 列的 `stayBriefHTML` 小卡換成一行「🛏 Check-in 15:00 後」（`.chk`）；電腦規劃版那一列的「分類・停留」改成「住宿・Check-in …」（`stopsToTl` 多輸出 `at`）。住宿小卡程式（`stayBriefHTML`、`.stbf`）留著，時間軸已不顯示。
+- 驗證 scratchpad `dks/chk.js`（電腦規劃版與手機整天面板 Day 1／2／4／6／8 都只有 Check-in／Check-out 一行、沒有住宿小卡、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
