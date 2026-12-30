@@ -2724,6 +2724,17 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 有排定但還沒確認的票根改成淡色（和還在選一樣），標橘色「還沒確認」。日期列的狀態點：那天每一餐都確認完成才是綠點，有沒候選的餐是紅點，其他是空心圈。
 驗證 scratchpad `uni/grm.js`（2/16 午餐確認前淡色、按完成後變綠）、`uni/g3.js`。
 
+### 2026-12-30 變更（二百三十六）：交通時間接 Google 大眾運輸路線；一週表比對「這一餐的前一站、下一站」
+使用者看過額度（Routes API 依 SKU 每月免費，基本層級 10,000 次）後選接 Google 公共運輸路線。
+- **Worker**（`tools/ai-worker.js`）新模式 `only:'transit'`：`{o:[lat,lng],d:[lat,lng],dow,hm}` → Routes API `directions/v2:computeRoutes`（`travelMode:TRANSIT`、`languageCode:ja`、單一路線不用矩陣），
+  回 `{min,m,transfers,walk,lines:[[線名,上車站,下車站]],g:[[lat,lng]…]}`。出發時間用「接下來最近的同星期幾、同時刻」（`nextDep`，至少 2 小時後；2027 年 2 月時刻表現在查不到）。
+  和查店家資料一樣要記帳成員的登入憑證（非成員 403、沒登入 401），但**不算查詢次數**；另有每月上限 `MONTHLY_ROUTES`（預設 1000，KV `g:月份:rt`），查過的同一段（座標到小數 4 位＋星期＋時刻）存 KV `rt:…` 60 天，大家共用。沒綁 KV 就不查。GET 的 `used` 多「Google大眾運輸」。
+- **網站**：`nearInfo(ll,ctx)`：東京、熱海、河津超過 1.5 km 改問 Worker（`rtGet`：一次一筆、間隔 1.1 秒，結果存 localStorage `izu-rt`），查不到（沒登入、額度用完、Google 沒路線）才退回車站粗估；靜岡照舊開車／走路（OSRM）。
+  一週表下方店家卡片帶 `ctx={dn,m}`：`nearTargets` 取當天行程裡這一餐**前一站、下一站**（沒有就用早上／晚上的住宿），兩段都算；交通格顯示「吃完往下一站」，說明列寫「⬅ 從 ○○：… ➡ 往 ○○：…」，滑過卡片地圖畫兩段路線（前／後標記）、泡泡列兩段時間與轉乘。
+  店家詳細卡、照片帶等沒有時段的地方仍比「整趟最近的景點」，但大眾運輸也改用 Google。偏離提醒：兩段都超過 20 分才算。
+- **使用者要做**：Google Cloud 啟用 **Routes API**、在 `GOOGLE_PLACES_KEY` 那把金鑰的 API 限制多勾 Routes API、重新把 `tools/ai-worker.js` 貼到 Cloudflare。計費層級（轉乘細節欄位是否算 Pro）接上後看帳單報表確認。
+- 驗證：scratchpad `rt/t.mjs`（Worker 20 項：回傳欄位、出發時間週二 12:30、快取不重查、不算查詢次數、月上限、403／查不到、沒登入／非成員／壞座標、沒 KV 拒絕、GET 用量）、`rt/s.js`（2/16 午餐前一站 COMPASS STAY、下一站秋葉原、送出的參數、滑過畫兩段、靜岡格不呼叫 Worker、無錯誤）、`check.js` 通過。真的 Google 回應沒測（這個環境沒有金鑰）。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，

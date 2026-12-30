@@ -5564,13 +5564,15 @@ function rsWkLowHTML(W){const {dn,m,sl,A,R}=W,d=DAYS[dn-1],ar=rsArea(dn,m),IN=A.
    <div class="wk-m"><div class="rs-mapw"><div class="rs-map"></div><div class="rs-zm"><button data-rsz="in" aria-label="放大">＋</button><button data-rsz="out" aria-label="縮小">－</button><button data-rsz="reset" aria-label="還原">↺</button></div></div>
    <p class="wk-lg">滑鼠移到店家（左邊卡片或地圖號碼）＝畫出到最近行程地點的路線　<span><i style="background:${RS_FITC.fix}"></i>已定</span><span><i style="background:${RS_FITC.ok}"></i>有開</span><span><i style="background:${RS_FITC.warn}"></i>會趕</span><span><i style="background:${RS_FITC.no}"></i>不開</span></p></div></div></div>`;
   return h;}
-const RS_MDI={walk:['🚶','走路','#3d7a4a'],car:['🚗','開車','#c0392b'],train:['🚆','電車','#2b4c7e']};
+const RS_MDI={walk:['🚶','走路','#3d7a4a'],car:['🚗','開車','#c0392b'],train:['🚆','電車','#2b4c7e'],transit:['🚇','大眾運輸','#2b4c7e']};
 function rsWkAfter(p,W){const L=[...W.top,...W.oth,...W.no],pts=L.filter(x=>x.num).map(x=>({num:x.num,ll:x.ll,m:W.m,n:x.r.n,card:x.r.card&&CARDS[x.r.card]?x.r.card:'',col:x.st==='fix'?RS_FITC.fix:RS_FITC[x.fit[0]],dim:!x.st&&x.fit[0]==='no'}));
-  const low=p.querySelector('.wk-low');if(!low)return;
+  const low=p.querySelector('.wk-low');if(!low)return;low._W=W;
   if(pts.length)rsDrawMap(low,pts,{nothumb:1,minSpan:.004,pad:44});else{const mw=low.querySelector('.wk-m');if(mw)mw.hidden=true;}
-  low.querySelectorAll('.wc[data-ll]').forEach(c=>{const ll=c.dataset.ll.split(',').map(Number);nearInfo(ll).then(R=>{if(!R||!c.isConnected)return;const tr=c.querySelector('.wc-c.tr b'),nr=c.querySelector('.wc-nr');
-    if(R.self){tr.innerHTML='📍 就在行程裡';tr.style.color='#56633f';nr.innerHTML=`就是行程裡的「${rsEsc(R.n)}」`;return;}
-    const md=RS_MDI[R.mode];tr.innerHTML=`${md[0]} ${R.est?"約 ":""}${R.min} 分`;tr.style.color=md[2];tr.previousElementSibling.textContent='交通・'+md[1];nr.innerHTML=`🧭 離 ${rsEsc(R.n)} ${nearKm(R.m)}${R.est?'（估的）':''}`;if(R.far)c.classList.add('far');});});
+  low.querySelectorAll('.wc[data-ll]').forEach(c=>{const ll=c.dataset.ll.split(',').map(Number);nearInfo(ll,{dn:W.dn,m:W.m}).then(R=>{if(!R||!c.isConnected)return;const tr=c.querySelector('.wc-c.tr b'),nr=c.querySelector('.wc-nr');
+    if(R.self&&!R.pair){tr.innerHTML='📍 就在行程裡';tr.style.color='#56633f';nr.innerHTML=`就是行程裡的「${rsEsc(R.n)}」`;return;}
+    const leg=x=>{if(x.self)return `就在「${rsEsc(x.n)}」`;const md=RS_MDI[x.mode]||RS_MDI.walk;return `${md[0]} ${x.est?'約 ':''}${x.min} 分${x.mode==='transit'?'（'+rsEsc(nearTrTxt(x))+'）':x.est?'（估的）':''}`;};
+    if(R.self){tr.innerHTML='📍 就在行程裡';tr.style.color='#56633f';}else{const md=RS_MDI[R.mode]||RS_MDI.walk;tr.innerHTML=`${md[0]} ${R.est?"約 ":""}${R.min} 分${R.mode==='transit'&&R.tf?`<small>・轉 ${R.tf}</small>`:''}`;tr.style.color=md[2];tr.previousElementSibling.textContent=(R.role==='next'?'吃完往下一站・':R.role==='prev'?'從上一站・':'交通・')+md[1];}
+    nr.innerHTML=R.pair?R.pair.map(x=>`${x.role==='prev'?'⬅ 從':'➡ 往'} ${rsEsc(x.n)}：${leg(x)}`).join('　'):`🧭 離 ${rsEsc(R.n)} ${nearKm(R.m)}${R.est?'（估的）':''}`;nr.title=nr.textContent;if(R.far)c.classList.add('far');});});
   const svg=low.querySelector('.rs-map svg');
   low.querySelectorAll('.wc[data-wcn]').forEach(c=>{c.addEventListener('mouseenter',()=>rsWkHov(low,+c.dataset.wcn));c.addEventListener('mouseleave',()=>rsWkHov(low,0));});
   if(svg){svg.addEventListener('mouseover',e=>{const g=e.target.closest&&e.target.closest('.mk[data-key^="rs_"]');if(g)rsWkHov(low,+g.dataset.key.slice(3),1);});
@@ -5579,15 +5581,16 @@ function rsWkHov(low,num,fromMap){low.querySelectorAll('.wc.hov').forEach(c=>c.c
   if(svg){svg.querySelectorAll('.wk-hl').forEach(x=>x.remove());svg.querySelectorAll('.mk.wk-on').forEach(g=>g.classList.remove('wk-on'));}const tip=box&&box.querySelector('.wk-tip');if(tip)tip.hidden=true;
   low._hov=num;if(!num)return;const c=low.querySelector(`.wc[data-wcn="${num}"]`);if(c){c.classList.add('hov');if(fromMap){const det=c.closest('details');if(det&&!det.open)det.open=true;c.scrollIntoView({block:'nearest',behavior:'smooth'});}}
   if(!svg)return;const key='rs_'+num,g=svg.querySelector(`.mk[data-key="${key}"]`);if(g)g.classList.add('wk-on');const ll=P[key];if(!ll)return;
-  nearInfo(ll).then(R=>{if(!R||low._hov!==num||!svg.isConnected)return;const G=mapGeo(svg);if(!G)return;const Z=low.querySelector('.rs-map')._z,z=Z?Z.z:1,NS='http://www.w3.org/2000/svg';
+  nearInfo(ll,low._W?{dn:low._W.dn,m:low._W.m}:null).then(R0=>{if(!R0||low._hov!==num||!svg.isConnected)return;const LEGS=R0.pair||[R0];const R=R0;const G=mapGeo(svg);if(!G)return;const Z=low.querySelector('.rs-map')._z,z=Z?Z.z:1,NS='http://www.w3.org/2000/svg';
     const hl=document.createElementNS(NS,'g');hl.setAttribute('class','wk-hl');hl.setAttribute('pointer-events','none');let inner='';
-    if(!R.self){const pts=R.g||[ll,P[R.k]],dd='M'+pts.map(q=>G.pt(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join('L'),col=RS_MDI[R.mode][2];
-      inner+=`<path d="${dd}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${dd}" fill="none" stroke="${col}" stroke-width="4" ${R.g?'':'stroke-dasharray="2 8"'} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
-      const [sx,sy]=G.pt(P[R.k][0],P[R.k][1]);inner+=`<g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)}) scale(${1/z})"><circle r="10" fill="${NAMES[R.k]&&NAMES[R.k][1]==='hotel'?'#2b2118':'#7a8a5e'}" stroke="#fff" stroke-width="2.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${NAMES[R.k]&&NAMES[R.k][1]==='hotel'?'宿':'景'}</text><text x="14" y="4.5" font-size="13" font-weight="700" fill="#2b2118" stroke="#fff" stroke-width="3.5" paint-order="stroke">${rsEsc(R.n)}</text></g>`;}
+    LEGS.forEach(L=>{if(L.self||!P[L.k])return;const pts=L.g||[ll,P[L.k]],dd='M'+pts.map(q=>G.pt(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join('L'),col=(RS_MDI[L.mode]||RS_MDI.walk)[2],dim=L!==R&&LEGS.length>1;
+      inner+=`<path d="${dd}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"${dim?' opacity=".55"':''}/><path d="${dd}" fill="none" stroke="${col}" stroke-width="4" ${L.g?'':'stroke-dasharray="2 8"'} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"${dim?' opacity=".55"':''}/>`;
+      const [sx,sy]=G.pt(P[L.k][0],P[L.k][1]),ht=NAMES[L.k]&&NAMES[L.k][1]==='hotel';inner+=`<g transform="translate(${sx.toFixed(1)},${sy.toFixed(1)}) scale(${1/z})"><circle r="10" fill="${ht?'#2b2118':'#7a8a5e'}" stroke="#fff" stroke-width="2.5"/><text y="4" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${L.role==='prev'?'前':L.role==='next'?'後':ht?'宿':'景'}</text><text x="14" y="4.5" font-size="13" font-weight="700" fill="#2b2118" stroke="#fff" stroke-width="3.5" paint-order="stroke">${rsEsc(L.n)}</text></g>`;});
     hl.innerHTML=inner;const mk=svg.querySelector(':scope>.mks');if(mk)mk.before(hl);else svg.appendChild(hl);
     let t=box.querySelector('.wk-tip');if(!t){t=document.createElement('div');t.className='wk-tip';box.appendChild(t);}
     const md=RS_MDI[R.mode]||RS_MDI.walk,x=low.querySelector(`.wc[data-wcn="${num}"] .wc-t`);
-    t.innerHTML=`<b>${x?x.textContent:''}</b>${R.self?`📍 就是行程裡的「${rsEsc(R.n)}」`:`${md[0]} 離 ${rsEsc(R.n)} ${md[1]}${R.est?'約':''} <b>${R.min} 分</b>・${nearKm(R.m)}${R.est?'<small>（估的）</small>':''}`}`;
+    const lg=L=>{const m2=RS_MDI[L.mode]||RS_MDI.walk;return L.self?`📍 就是行程裡的「${rsEsc(L.n)}」`:`${m2[0]} ${L.role==='prev'?'從':L.role==='next'?'往':'離'} ${rsEsc(L.n)} ${m2[1]}${L.est?'約':''} <b>${L.min} 分</b>・${nearKm(L.m)}${L.mode==='transit'?`<small>（${rsEsc(nearTrTxt(L))}）</small>`:L.est?'<small>（估的）</small>':''}`;};
+    t.innerHTML=`<b>${x?x.textContent:''}</b>${LEGS.map(lg).join('<br>')}`;
     const [px,py]=G.pt(ll[0],ll[1]),pt=svg.createSVGPoint();pt.x=px;pt.y=py;const M=svg.getScreenCTM();if(!M)return;const sp=pt.matrixTransform(M),bb=box.getBoundingClientRect();
     t.hidden=false;const tw=t.offsetWidth;t.style.left=Math.max(6,Math.min(bb.width-tw-6,sp.x-bb.left-tw/2))+'px';t.style.top=Math.max(6,sp.y-bb.top-t.offsetHeight-34)+'px';});}
 async function rsWkFix(id,on,k,cand){const [dn,m]=k?[+k.split('|')[0],k.split('|')[1]]:[APP.rday,APP.rmeal],b=rsBase(rsFind(id));if(!b)return;
@@ -5722,17 +5725,42 @@ async function osrm(a,b,car){const key=(car?'c':'w')+a.map(x=>x.toFixed(4))+b.ma
     let g=R.geometry.coordinates.map(c=>[+c[1].toFixed(5),+c[0].toFixed(5)]);if(g.length>80){const st=Math.ceil(g.length/80);g=g.filter((x,i)=>i%st===0||i===g.length-1);}
     const v={s:Math.round(R.duration),m:Math.round(R.distance),g};NEAR_C[key]=v;try{localStorage.setItem('izu-near',JSON.stringify(NEAR_C));}catch(e){NEAR_C={};NEAR_C[key]=v;}return v;}
   catch(e){clearTimeout(tm);return null;}}
-async function nearInfo(ll){if(!ll)return null;const id=ll.join(',');if(NEAR_M[id])return NEAR_M[id];
-  const C=nearCands().map(c=>({...c,d:geoD(ll,P[c.k])})).sort((a,b)=>a.d-b.d),c=C[0];if(!c)return null;const to=P[c.k],rg=shopRegLL(ll),sz=!!NEAR_SZ[rg];
-  let R={k:c.k,n:c.n,days:[...c.days].sort(),d:c.d,rg};if(c.d<60){Object.assign(R,{self:1,min:0,m:0,mode:'walk',far:false});NEAR_M[id]=R;return R;}
-  if(c.d<(sz?1000:1500)){const o=await osrm(ll,to,false);Object.assign(R,{mode:'walk',min:o?Math.max(1,Math.round(o.s/60)):Math.max(1,Math.round(c.d*1.3/80)),m:o?o.m:Math.round(c.d*1.3),g:o?o.g:null,est:!o});}
-  else if(sz){const o=await osrm(ll,to,true);Object.assign(R,{mode:'car',min:o?Math.max(1,Math.round(o.s/60)):Math.round(c.d*1.4/1000/30*60)+3,m:o?o.m:Math.round(c.d*1.4),g:o?o.g:null,est:!o});}
-  else{const a=nearStation(ll),b=nearStation(to);
-    if(a&&b&&a.k!==b.k){const ride=geoD(P[a.k],P[b.k])*1.25,wk=(a.d+b.d)*1.3;Object.assign(R,{mode:'train',min:Math.round(wk/80+ride/1000/40*60+6),m:Math.round(ride+wk),g:null,est:true,sa:a.n,sb:b.n});}
-    else{const o=await osrm(ll,to,false);Object.assign(R,{mode:'walk',min:o?Math.max(1,Math.round(o.s/60)):Math.max(1,Math.round(c.d*1.3/80)),m:o?o.m:Math.round(c.d*1.3),g:o?o.g:null,est:!o});}}
-  R.far=R.min>NEAR_FAR;NEAR_M[id]=R;return R;}
+/* 變更（二百三十六）：東京、熱海、河津超過走路距離 → 問 Worker 查 Google 大眾運輸路線（Routes API，Worker 有每月上限＋KV 共用快取）；查不到才用車站粗估。
+   有 ctx={dn,m}（一週表某一格）時，比的是「這一餐的前一站、下一站」，不是整趟最近的景點。 */
+var RT_C=null;try{RT_C=JSON.parse(localStorage.getItem('izu-rt')||'{}')}catch(e){RT_C={};}
+let RT_Q=Promise.resolve();
+function rtGet(a,b,dow,hm){const key=[a,b].map(p=>p.map(x=>(+x).toFixed(4)).join(',')).join('|')+'|'+dow+'|'+hm;if(RT_C[key])return Promise.resolve(RT_C[key]);
+  if(!RSP.ai||!window.fetch||navigator.onLine===false)return Promise.resolve(null);
+  const job=RT_Q.then(async()=>{if(RT_C[key])return RT_C[key];const tok=await ttToken().catch(()=>null);if(!tok)return null;
+    try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);const r=await fetch(RSP.ai,{method:'POST',signal:ac.signal,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify({trip:TT.trip,only:'transit',o:a,d:b,dow,hm})});clearTimeout(tm);
+      const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)return null;if(j.none){if(j.why)console.warn('transit:',j.why);return j.why&&/額度|403|429/.test(j.why)?null:{none:1};}
+      const v={min:j.min,m:j.m,tf:j.transfers||0,wk:j.walk||0,ln:(j.lines||[]).map(x=>(x||[]).map(String)),g:j.g||null};RT_C[key]=v;try{localStorage.setItem('izu-rt',JSON.stringify(RT_C));}catch(e){}return v;}
+    catch(e){return null;}finally{await new Promise(r=>setTimeout(r,1100));}});
+  RT_Q=job.catch(()=>{});return job;}
+const nearTm=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;};
+function nearTargets(dn,m){const d=DAYS[dn-1];if(!d)return null;const sl=rsSlots(dn).find(x=>x.m===m),t=(sl&&/^\d/.test(sl.t||'')?sl.t:'')||RS_T0[m]||'12:00',T=nearTm(t);
+  const L=(d.stops||[]).map(s=>({s,tm:nearTm(s.t),k:locOf(s)})).filter(x=>x.tm!=null&&x.k&&P[x.k]&&NAMES[x.k]&&x.s.k!=='選項'&&x.s.k!=='提醒'&&x.s.k!=='美食');
+  const pv=L.filter(x=>x.tm<T).pop(),nx=L.find(x=>x.tm>T),wrap=(k,lab)=>k&&P[k]?{k,n:NAMES[k]?NAMES[k][0]:k,lab}:null;
+  return {t,dow:'日一二三四五六'.indexOf(d.wd),prev:pv?wrap(pv.k,pv.s.n):wrap(lodgingAt(dn),'早上的住宿'),next:nx?wrap(nx.k,nx.s.n):wrap(lodgingAt(dn+1),'晚上的住宿')};}
+async function nearLeg(ll,to,rg,o){const d=geoD(ll,to),sz=!!NEAR_SZ[rg];
+  if(d<60)return {self:1,min:0,m:0,mode:'walk',d};
+  if(d<(sz?1000:1500)){const w=await osrm(ll,to,false);return {mode:'walk',min:w?Math.max(1,Math.round(w.s/60)):Math.max(1,Math.round(d*1.3/80)),m:w?w.m:Math.round(d*1.3),g:w?w.g:null,est:!w,d};}
+  if(sz){const c=await osrm(ll,to,true);return {mode:'car',min:c?Math.max(1,Math.round(c.s/60)):Math.round(d*1.4/1000/30*60)+3,m:c?c.m:Math.round(d*1.4),g:c?c.g:null,est:!c,d};}
+  const rt=await rtGet(ll,to,o.dow,o.hm);if(rt&&!rt.none)return {mode:'transit',min:rt.min,m:rt.m,tf:rt.tf,wk:rt.wk,ln:rt.ln,g:rt.g,d};
+  const a=nearStation(ll),b=nearStation(to);
+  if(a&&b&&a.k!==b.k){const ride=geoD(P[a.k],P[b.k])*1.25,wk=(a.d+b.d)*1.3;return {mode:'train',min:Math.round(wk/80+ride/1000/40*60+6),m:Math.round(ride+wk),g:null,est:true,sa:a.n,sb:b.n,d};}
+  const w=await osrm(ll,to,false);return {mode:'walk',min:w?Math.max(1,Math.round(w.s/60)):Math.max(1,Math.round(d*1.3/80)),m:w?w.m:Math.round(d*1.3),g:w?w.g:null,est:!w,d};}
+async function nearInfo(ll,ctx){if(!ll)return null;const id=ll.join(',')+(ctx?'|'+ctx.dn+ctx.m:'');if(NEAR_M[id])return NEAR_M[id];const rg=shopRegLL(ll);
+  if(ctx&&ctx.dn){const TG=nearTargets(ctx.dn,ctx.m);if(TG&&(TG.prev||TG.next)){const o={dow:TG.dow,hm:TG.t};
+    const mk=async(tg,role)=>tg?{...(await nearLeg(ll,P[tg.k],rg,o)),k:tg.k,n:tg.n,lab:tg.lab,role,days:[ctx.dn]}:null;
+    const [pv,nx]=await Promise.all([mk(TG.prev,'prev'),mk(TG.next,'next')]),pri=nx||pv,R={...pri,rg,pair:[pv,nx].filter(Boolean),ctx:1};
+    R.far=R.pair.every(x=>!x.self&&x.min>NEAR_FAR);NEAR_M[id]=R;return R;}}
+  const C=nearCands().map(c=>({...c,d:geoD(ll,P[c.k])})).sort((a,b)=>a.d-b.d),c=C[0];if(!c)return null;
+  const f=[...c.days].sort()[0],dd=DAYS[f-1],o={dow:dd?'日一二三四五六'.indexOf(dd.wd):1,hm:'12:00'};
+  const R={...(await nearLeg(ll,P[c.k],rg,o)),k:c.k,n:c.n,days:[...c.days].sort(),rg};R.far=!R.self&&R.min>NEAR_FAR;NEAR_M[id]=R;return R;}
+const nearTrTxt=R=>(R.tf?R.tf+' 次轉乘':'不用轉乘')+(R.ln&&R.ln.length?'・'+R.ln.map(x=>x[0]).filter(Boolean).join(' → '):'');
 const nearKm=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
-function nearTxt(R){if(!R)return '';if(R.self)return `✓ 就在行程裡：<b>${R.n}</b>（${R.days.map(n=>DAYS[n-1].date).join('、')}）`;const md={walk:'走路',car:'開車',train:'搭電車'}[R.mode],dl=R.days.map(n=>DAYS[n-1].date).join('、');
+function nearTxt(R){if(!R)return '';if(R.self)return `✓ 就在行程裡：<b>${R.n}</b>（${R.days.map(n=>DAYS[n-1].date).join('、')}）`;const md={walk:'走路',car:'開車',train:'搭電車',transit:'搭車'}[R.mode],dl=R.days.map(n=>DAYS[n-1].date).join('、');if(R.mode==='transit')return `離 <b>${R.n}</b>（${dl}）搭車 <b>${R.min} 分</b>・${nearKm(R.m)}<small>（${nearTrTxt(R)}，Google 大眾運輸）</small>`;
   return `離 <b>${R.n}</b>（${dl}）${md}${R.est?'約':''} <b>${R.min} 分</b>・${nearKm(R.m)}${R.mode==='train'?`<small>（${R.sa} → ${R.sb}，含走到車站，估的）</small>`:R.est?'<small>（估的）</small>':''}`;}
 /* 在 .nr-box[data-ll] 裡畫：一行文字＋小地圖（店、最近的地點、路線） */
 function nearPaint(root){(root||document).querySelectorAll('.nr-box[data-ll]:not([data-done])').forEach(async box=>{box.dataset.done=1;const ll=box.dataset.ll.split(',').map(Number);if(ll.length!==2||!isFinite(ll[0]))return;

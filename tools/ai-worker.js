@@ -16,6 +16,8 @@
 //   YOUTUBE_KEY         （選填，類型選 Secret）Google Cloud 的 API 金鑰，要開「YouTube Data API v3」（可以和 Places 同一把，只要在金鑰限制裡多勾這個 API）。
 //                       有設就用 YouTube 官方搜尋找介紹影片；沒設就請 Claude 用網路搜尋找，準確度差一些。
 //   DAILY_YOUTUBE       （選填）每天最多呼叫 YouTube 搜尋幾次，預設 90（每次 100 單位，免費每天 10,000 單位）
+//   MONTHLY_ROUTES      （選填）Google 大眾運輸路線（Routes API）每月最多查幾次，預設 1000。同一段路查過就存在 KV 60 天，大家共用、不重算。
+//                       要在 Google Cloud 啟用「Routes API」，並在 GOOGLE_PLACES_KEY 那把金鑰的限制裡多勾 Routes API。
 // 一定要建一個 KV 命名空間並綁定成 AIQ（Settings → Bindings → KV namespace）：
 //   沒綁 AIQ 就不限 Claude 的次數，而且為了不超出 Google 免費額度，**沒綁 AIQ 就完全不呼叫 Google**。
 //
@@ -87,7 +89,7 @@ const month = () => jst().slice(0, 7);
 // 原本每抓一張照片就寫一次 g:月份:ph，連寫 10 次會被拒絕、整次查詢失敗；計數寫入失敗也不再讓查詢失敗。
 async function gTake(env, sku, want = 1) {
   if (!env.AIQ) return 0;
-  const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = sku === 'ph' ? (+env.MONTHLY_PHOTOS || 900) : (+env.MONTHLY_GOOGLE || 500);
+  const k = `g:${month()}:${sku}`, n = +(await env.AIQ.get(k)) || 0, L = sku === 'ph' ? (+env.MONTHLY_PHOTOS || 900) : sku === 'rt' ? (+env.MONTHLY_ROUTES || 1000) : (+env.MONTHLY_GOOGLE || 500);
   const take = Math.max(0, Math.min(want, L - n));
   if (!take) return 0;
   await env.AIQ.put(k, String(n + take), { expirationTtl: 40 * 86400 }).catch(() => { });
@@ -442,11 +444,60 @@ function merge(c, g) {
 }
 
 // 打開 Worker 網址（GET）時顯示這個月用了多少（只有次數，沒有其他資料）
+/* ---------- 大眾運輸路線（Routes API computeRoutes，travelMode TRANSIT；變更（二百三十六）） ---------- */
+// 2027 年 2 月的時刻表現在查不到，所以用「接下來最近的同星期幾、同時刻」去查（至少 2 小時後），轉乘方式與大約時間可參考。
+function nextDep(dow, hm) {
+  const [h, mi] = String(hm || '12:00').split(':').map(Number), now = Date.now();
+  for (let i = 0; i < 9; i++) {
+    const j = new Date(now + 9 * 3600e3 + i * 86400e3); // 日本時間的日期
+    if (j.getUTCDay() !== ((+dow % 7) + 7) % 7) continue;
+    const t = Date.UTC(j.getUTCFullYear(), j.getUTCMonth(), j.getUTCDate(), (h || 0) - 9, mi || 0);
+    if (t > now + 2 * 3600e3) return new Date(t).toISOString();
+  }
+  return new Date(now + 7 * 86400e3).toISOString();
+}
+function decPoly(str) { // Google encoded polyline → [[lat,lng],…]
+  const out = []; let i = 0, lat = 0, lng = 0;
+  while (i < str.length) {
+    for (const k of [0, 1]) { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32 && i < str.length); const d = (r & 1) ? ~(r >> 1) : (r >> 1); if (k) lng += d; else lat += d; }
+    out.push([+(lat / 1e5).toFixed(5), +(lng / 1e5).toFixed(5)]);
+  }
+  if (out.length > 90) { const st = Math.ceil(out.length / 90); return out.filter((x, j) => j % st === 0 || j === out.length - 1); }
+  return out;
+}
+const secs = v => Math.round(parseFloat(String(v || '0').replace('s', '')) || 0);
+async function transit(env, o, d, dow, hm) {
+  const ok = a => Array.isArray(a) && a.length === 2 && a.every(x => Number.isFinite(+x)) && Math.abs(+a[0]) < 90 && Math.abs(+a[1]) < 180;
+  if (!ok(o) || !ok(d)) throw { status: 400, msg: '起點或終點座標不對' };
+  if (!env.GOOGLE_PLACES_KEY) throw { status: 500, msg: '後端還沒設 Google 金鑰' };
+  if (!env.AIQ) throw { status: 500, msg: '後端沒綁 KV（AIQ），為了不超出免費額度不查 Google' };
+  const f = x => (+x).toFixed(4), hmS = /^\d{1,2}:\d{2}$/.test(hm || '') ? hm : '12:00', dw = Number.isInteger(+dow) ? +dow : 1;
+  const ck = `rt:${f(o[0])},${f(o[1])}|${f(d[0])},${f(d[1])}|${dw}|${hmS}`;
+  const hit = await env.AIQ.get(ck); if (hit) { try { return { ...JSON.parse(hit), cached: 1 }; } catch (e) { } }
+  if (!(await gTake(env, 'rt', 1))) return { none: 1, why: `這個月的大眾運輸查詢額度用完了（每月上限 ${+env.MONTHLY_ROUTES || 1000} 次，Cloudflare 變數 MONTHLY_ROUTES）` };
+  const r = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': env.GOOGLE_PLACES_KEY,
+      'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters,routes.polyline.encodedPolyline,routes.legs.steps.travelMode,routes.legs.steps.staticDuration,routes.legs.steps.transitDetails.transitLine.name,routes.legs.steps.transitDetails.transitLine.nameShort,routes.legs.steps.transitDetails.stopDetails.departureStop.name,routes.legs.steps.transitDetails.stopDetails.arrivalStop.name' },
+    body: JSON.stringify({ origin: { location: { latLng: { latitude: +o[0], longitude: +o[1] } } }, destination: { location: { latLng: { latitude: +d[0], longitude: +d[1] } } },
+      travelMode: 'TRANSIT', departureTime: nextDep(dw, hmS), languageCode: 'ja', computeAlternativeRoutes: false })
+  });
+  if (!r.ok) { const why = r.status === 403 ? 'Google 拒絕（403：金鑰沒有開 Routes API，或帳單有問題）' : r.status === 429 ? 'Google 回 429（Routes API 的配額用完）' : 'Google 回 ' + r.status; return { none: 1, why }; }
+  const j = await r.json().catch(() => ({})), R = j.routes && j.routes[0];
+  if (!R) { const v = { none: 1, why: 'Google 查不到大眾運輸路線' }; await env.AIQ.put(ck, JSON.stringify(v), { expirationTtl: 30 * 86400 }).catch(() => { }); return v; }
+  const steps = (R.legs || []).flatMap(l => l.steps || []), tr = steps.filter(s => s.travelMode === 'TRANSIT');
+  const v = { min: Math.max(1, Math.round(secs(R.duration) / 60)), m: R.distanceMeters || 0, transfers: Math.max(0, tr.length - 1),
+    walk: Math.round(steps.filter(s => s.travelMode === 'WALK').reduce((a, s) => a + secs(s.staticDuration), 0) / 60),
+    lines: tr.map(s => { const t = s.transitDetails || {}, L = t.transitLine || {}, sd = t.stopDetails || {}; return [L.nameShort || L.name || '', (sd.departureStop || {}).name || '', (sd.arrivalStop || {}).name || ''].map(x => String(x).slice(0, 40)); }).slice(0, 6),
+    g: R.polyline && R.polyline.encodedPolyline ? decPoly(R.polyline.encodedPolyline) : null };
+  await env.AIQ.put(ck, JSON.stringify(v), { expirationTtl: 60 * 86400 }).catch(() => { });
+  return v;
+}
 async function usage(env) {
   if (!env.AIQ) return null;
   const m = month(), g = k => env.AIQ.get(k).then(x => +x || 0);
-  const [all, ts, pd, ph] = await Promise.all([g(`am:${m}`), g(`g:${m}:ts`), g(`g:${m}:pd`), g(`g:${m}:ph`)]);
-  return { month: m, 查詢次數: all + ' / ' + (+env.MONTHLY_ALL || 500), Google店家: pd + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google搜尋: ts + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google照片: ph + ' / ' + (+env.MONTHLY_PHOTOS || 900) };
+  const [all, ts, pd, ph, rt] = await Promise.all([g(`am:${m}`), g(`g:${m}:ts`), g(`g:${m}:pd`), g(`g:${m}:ph`), g(`g:${m}:rt`)]);
+  return { month: m, 查詢次數: all + ' / ' + (+env.MONTHLY_ALL || 500), Google店家: pd + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google搜尋: ts + ' / ' + (+env.MONTHLY_GOOGLE || 500), Google照片: ph + ' / ' + (+env.MONTHLY_PHOTOS || 900), Google大眾運輸: rt + ' / ' + (+env.MONTHLY_ROUTES || 1000) };
 }
 async function bump(env, uid) {
   if (!env.AIQ) return null;
@@ -488,6 +539,10 @@ export default {
       if (!m.ok) throw { status: 403, msg: '只有記帳工具裡這趟行程的成員可以用' };
       let uid = 'x';
       try { uid = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).user_id || 'x'; } catch (e) { }
+      if (q.only === 'transit') { // 大眾運輸路線：不算「查店家資料」的次數，另外有每月上限＋KV 共用快取
+        const v = await transit(env, q.o, q.d, q.dow, q.hm);
+        return json({ ok: true, ...v }, 200, cors);
+      }
       const clip = (s, n) => String(s || '').slice(0, n);
       const qq = { q: clip(q.q, 120), url: clip(q.url, 600), area: clip(q.area, 120), when: clip(q.when, 60), photos: q.photos !== false, lat: Number.isFinite(+q.lat) && q.lat !== null && q.lat !== '' ? +q.lat : null, lng: Number.isFinite(+q.lng) && q.lng !== null && q.lng !== '' ? +q.lng : null, noVideoSearch: !!env.YOUTUBE_KEY || q.videos === false };
       if (!qq.q && !qq.url) throw { status: 400, msg: '要有店名或 Google 地圖連結' };
