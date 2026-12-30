@@ -4447,7 +4447,7 @@ function rsTlInner(dn,m){const C=rsCands(dn,m);if(!C.length)return '';const p=rs
   return `<button class="rs-tl" data-rsgo="${dn}|${m}"><span>🍽</span>${p?`<b>優先：${p.fam?String(p.n).replace(/[&<>"]/g,''):p.n}</b><span>${C.length>1?` ＋${C.length-1} 家`:''} ›</span>`:`<span>${C.length} 家候選 ›</span>`}</button>`;}
 function rsTlLink(dn,s){if(!s||s.k!=='美食')return '';const m=rsMealOf(s.t);return m?rsTlInner(dn,m):'';}
 function rsTlPaint(){document.querySelectorAll('[data-rsl]').forEach(e=>{const [dn,m]=e.dataset.rsl.split('|');e.innerHTML=rsTlInner(+dn,m);});}
-function rsRefresh(){renderResto();if(typeof shopSheetRefresh==='function')shopSheetRefresh();if(MOB&&typeof APP!=='undefined'&&APP.tab==='plan')renderPlan();rsTlPaint();}
+function rsRefresh(){renderResto();try{itinRefresh();}catch(e){}if(typeof shopSheetRefresh==='function')shopSheetRefresh();if(MOB&&typeof APP!=='undefined'&&APP.tab==='plan')renderPlan();rsTlPaint();}
 function rsGo(dn,m){APP.rview='day';APP.rday=dn;APP.rmeal=m;APP.rmx=MOB?'':dn+'|'+m;APP.rmmap=0;
   if(MOB){if(typeof closeSheet==='function')closeSheet();APP.pane='resto';go('info');renderSeg();saveApp();renderResto();}
   else{if(location.hash!=='#resto')location.hash='#resto';renderResto();}
@@ -6381,7 +6381,38 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 /* 雨備是全域開關：整個 App 換色；有雨天版行程的天（RAIN_STOPS）才會換行程，其他天照晴天版走 */
 function rainOn(d){return !!APP.rain;}
-function actStops(d){return APP.rain&&d.rainStops?d.rainStops:(d.stops||[]);}
+function actStops0(d){return APP.rain&&d.rainStops?d.rainStops:(d.stops||[]);}
+/* 變更（二百三十九）：行程跟著餐廳頁的選擇變。每一個「美食」站（和主辦人另外打開、行程裡沒有的那一餐）：
+   有選定的店 → 換成那家店（名稱、位置）；沒選定但按了「收集完成」、有兩家以上候選 → 列出候選；其他 → 只寫「午餐（地區）」，不寫特定店。
+   早餐沒有店的、主辦人設成「不用排」的，照原本的行程。 */
+let MS_C={},MS_V='';
+function mealPick(dn,m){let A=[];try{A=rsOff().filter(r=>r.d===dn&&r.m===m);}catch(e){return null;}const k=dn+'|'+m;
+  const IN=rsSlotSort(k,A.filter(r=>r.st==='in')),C=rsSlotSort(k,A.filter(r=>r.st!=='in'));
+  if(IN.length)return {kind:'fix',L:IN};if(C.length>=2&&rsIsDone(k,0,C.length))return {kind:'cands',L:C};return {kind:'none',L:[]};}
+function mealKey(r){if(!r.ll)return '';const k='rsf_'+String(r.base||r.id).replace(/[^\w]/g,'').slice(0,24);P[k]=r.ll;NAMES[k]=[r.n,'spot'];GQ[k]=r.q||r.n;return k;}
+function mealIsStore(s,A){const c=s.card,k=s.at||c,ll=k&&P[k];if(c&&(A.some(r=>r.card===c)||c==='kinmedai'||c==='katsumoto'))return true;return !!(ll&&A.some(r=>r.ll&&geoD(r.ll,ll)<80));}
+function mealStop(dn,s,m){if(rsNeedVal(dn,m)==='off')return s;const X=mealPick(dn,m);if(!X)return s;let all=[];try{all=rsOff();}catch(e){}
+  const short=(rsArea(dn,m)||[])[0]||'',S={...s,rs:X.kind};
+  if(X.kind==='fix'){const r=X.L[0],k=mealKey(r);S.n=X.L.map(x=>x.n).join('・');S.i=s.i||'🍽';
+    S.d=[r.c,X.L.length>1?'也定了：'+X.L.slice(1).map(x=>x.n).join('、'):''].filter(Boolean).join('・')||s.d||'';
+    if(r.card&&CARDS[r.card]){S.card=r.card;delete S.at;}else{delete S.card;if(k)S.at=k;else delete S.at;}
+    S.rsid=r.base||r.id;return S;}
+  const lab=m+(short?'（'+short+'）':'')+(/訂位/.test(s.n)?'・要訂位':'');
+  if(X.kind==='cands'){S.n=lab+'・候選 '+X.L.length+' 家';S.d='候選：'+X.L.map(x=>x.n+(x.c?'（'+x.c+'）':'')).join('、')+(s.d?'。'+s.d:'');}
+  else{if(m==='早餐')return s;S.n=lab;}
+  if(mealIsStore(s,all)){delete S.card;delete S.at;}return S;}
+function mealApply(d,S0){let ver='';try{ver=JSON.stringify(rsOff().filter(r=>r.d===d.n).map(r=>[r.id,r.m,r.st,r.n]))+JSON.stringify(RSD||{})+JSON.stringify(RSO||{})+JSON.stringify(RSC||{});}catch(e){return S0;}
+  const ck=d.n+'|'+(S0===d.rainStops?'r':'s');if(MS_C[ck]&&MS_C[ck].v===ver)return MS_C[ck].S;
+  const used=new Set(),out=S0.map(s=>{if(s.k!=='美食')return s;const m=rsMealOf(s.t);if(!m)return s;used.add(m);return mealStop(d.n,s,m);});
+  // 行程沒有這一餐、但餐廳頁有選定（或確認完成的候選）→ 插一列
+  try{rsSlots(d.n).forEach(sl=>{if(used.has(sl.m)||rsNeedVal(d.n,sl.m)==='off')return;const X=mealPick(d.n,sl.m);if(!X||X.kind==='none')return;
+    const t=/^\d/.test(sl.t||'')?sl.t:RS_T0[sl.m]||'12:00',st=mealStop(d.n,{t,i:RS_EMO[sl.m]||'🍽',n:sl.m,k:'美食',d:''},sl.m),tm=nearTm(t);
+    let at=out.findIndex(x=>{const v=nearTm(x.t);return v!=null&&v>tm;});if(at<0){let j=-1;out.forEach((x,i)=>{if(nearTm(x.t)!=null)j=i;});at=j+1;while(at<out.length&&!/^\d/.test(out[at].t||''))at++;}out.splice(at,0,st);});}catch(e){}
+  MS_C[ck]={v:ver,S:out};return out;}
+function actStops(d){const S0=actStops0(d);try{return mealApply(d,S0);}catch(e){return S0;}}
+let MS_SIG='';function mealSig(){try{return DAYS.map(d=>actStops(d).filter(s=>s.k==='美食').map(s=>s.t+s.n+(s.at||'')+(s.card||'')).join(',')).join('|');}catch(e){return '';}}
+function itinRefresh(){const g=mealSig();if(g===MS_SIG)return;const first=!MS_SIG;MS_SIG=g;if(first&&!window._msReady){window._msReady=1;}
+  if(typeof MOB==='undefined')return;if(MOB){if(typeof APP==='object'&&APP.tab==='plan')renderPlan();else if(typeof APP==='object'&&APP.tab==='map')renderMap();}else if(window.dkRefresh)window.dkRefresh();}
 /* 開啟雨備的那一天：行程頁與地圖頁換成藍黑色調 */
 function applyTheme(anim){const on=!!APP.rain;const r=$a('mapp');if(r){r.classList.toggle('rainy',on);
     if(anim){r.classList.add('theming');clearTimeout(applyTheme._t);applyTheme._t=setTimeout(()=>r.classList.remove('theming'),700);}}
@@ -7556,7 +7587,7 @@ function deskInit(){
       const sec=document.getElementById('day'+d.n);if(sec){dkClose(sec,true);const gl=sec.querySelector('.dk-gal');if(gl)gl.innerHTML=dkGalHTML(d);}});
     try{rsTlPaint();}catch(_){}
     dkMode();const m=/^day(\d)$/.exec(cur||'');if(m){const n=+m[1];if(DZ[n]&&DZ[n].svg){rideLeg(DZ[n],null);mapClearSel(DZ[n].svg);}dkMapBuild(n);}}
-  APP.rain=lsGet('izu-rain',false)===true;
+  APP.rain=lsGet('izu-rain',false)===true;window.dkRefresh=()=>dkRain(false);
   document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dkrain]');if(!b)return;const on=!APP.rain,m=/^day(\d)$/.exec(cur||''),d=m&&DAYS[+m[1]-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);dkRain(true);});});
   function dkFocus(li){const sec=li.closest('.day');dkOpen(sec,+li.dataset.si,li.dataset.gi==null?null:+li.dataset.gi);}
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
