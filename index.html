@@ -6562,7 +6562,7 @@ function normK(kind){kind=kind||'';if(/餐|咖啡/.test(kind))return /選項/.te
 function kpill(k){const c=KSTY[k]||KSTY['景點'];return `<span class="kp" style="background:${c[0]};color:${c[1]}">${k}</span>`;}
 function cardImg(k){const v=IMG[k];if(v)return Array.isArray(v)?v[0]:v;const W=window.WIKI_THUMB||{},c=CARDS[k];const w=c&&(c.wiki||[]).map(t=>W[t]).find(Boolean);if(w)return w;const im=document.querySelector(`.card[data-card="${k}"] .ph img.ok`);return im?(im.currentSrc||im.src):'';}
 /* 時間軸右側的正方形小縮圖：有照片放照片，沒有就放地名前兩字 */
-function stopThumb(s){const c=s.card&&CARDS[s.card];if(!c)return '';const src=cardImg(s.card);
+function stopThumb(s){const R=stStore(s);if(R){const im=rsImgSrc(R);return `<div class="ma-th">${im?`<img src="${im}" alt="" loading="lazy">`:`<span>${esc(R.n.slice(0,2))}</span>`}</div>`;}const c=s.card&&CARDS[s.card];if(!c)return '';const src=cardImg(s.card);
   return `<div class="ma-th">${src?`<img src="${src}" alt="" loading="lazy">`:`<span>${c.name.replace(/[（(].*$/,'').slice(0,2)}</span>`}</div>`;}
 document.addEventListener('wikithumbs',()=>{if(MOB&&document.getElementById('maPlan'))renderPlan();});
 function packCount(){let d=0,t=0;APP.pack.groups.forEach(g=>g.items.forEach(([id])=>{t++;if(APP.pack.packed[id])d++;}));return [d,t];}
@@ -6627,11 +6627,11 @@ function renderRoute(){
     if((s.k==='選項')!==OP)return '';const ctx=OP&&(i===0||S[i-1].k!=='選項')?`<div class="ma-optctx">${optCtx(S,i)}</div>`:'';
     const c=KSTY[s.k]||KSTY['景點'],last=i===S.length-1,G=s.go||[],hasGo=G.some((g,gi)=>!FG.has(i,gi)),isT=/^\d/.test(s.t),gn=FG.notes[i]||[];
     const jp=s.card&&CARDS[s.card]&&CARDS[s.card].jp&&CARDS[s.card].jp!==s.n?CARDS[s.card].jp:'';
-    const xc=s.card&&CARDS[s.card]?s.card:'',hx=!!(s.d||xc||gn.length),xk=xpKey(i),xo=hx&&APP.xp.has(xk),gu=xc?gUrl(xc):'';
+    const RS0=stStore(s),xc=s.card&&CARDS[s.card]?s.card:'',hx=!!(s.d||xc||RS0||gn.length),xk=xpKey(i),xo=hx&&APP.xp.has(xk),gu=RS0?rsGmap(RS0):xc?gUrl(xc):'';
     return ctx+`<div class="ma-row${isT?'':' opt'}${isCur(i)?' now':''}${hx?' hx':''}${xo?' xo':''}" data-stop="${i}" role="button" tabindex="0"${hx?` aria-expanded="${xo}"`:''}>
       <div class="ma-r${s.card&&CARDS[s.card]&&!isCheckin(s)&&!stayTBD(s.card)?' th':''}"><div class="ma-tm"><b class="${isT?'':'tx'}">${s.t}</b>${s.dur?`<span>${s.dur}</span>`:''}</div>
       <div class="ma-ax"><i class="ln" style="top:${i===0?'24px':'0'};bottom:${last&&!hasGo?'calc(100% - 24px)':'0'}"></i><i class="dt" style="background:${c[2]}"></i></div>
-      <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu?`<div class="xa">${xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
+      <div class="ma-tx"><div class="nm">${isCur(i)?'<span class="nowtag">現在</span>':''}${s.n}${hx?'<i class="xv">⌄</i>':''}${RD?rcTag(RD.chg[i]):''}</div>${isNx(i)?nxTag():''}<div class="mt">${kpill(s.k)}${jp&&!(s.card&&stayRgOfCard(s.card))?`<span class="jp">${jp}</span>`:''}</div>${isCheckin(s)?stayBriefHTML(stayRgOfCard(s.card),{lab:i===S.length-1||!/^\d/.test(s.t)?'住宿':'今晚住'}):''}${rsTlLink(d.n,s)}${hx?`<div class="xd">${gn.map(t=>`<p class="xgo">${t}</p>`).join('')}${s.d?`<p>${s.d}</p>`:''}${xc||gu||RS0?`<div class="xa">${RS0?`<button data-rsco="${esc(RS0.id)}">看店家介紹 ›</button>`:xc?`<button data-full="${xc}">看完整介紹 ›</button>`:''}${gu?`<a href="${gu}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}</div>`:''}</div>`:''}</div>${isCheckin(s)||stayTBD(s.card)?'':stopThumb(s)}</div>
       ${G.map((g,gi)=>{if(FG.has(i,gi))return '';const gk=xpKey(i,gi),go=g.gd&&APP.xp.has(gk);return `<div class="ma-go${isCur(i,gi)?' now':''}${g.gd?' hx':''}${go?' xo':''}"${g.gd?` data-gx="${i}:${gi}" role="button" tabindex="0" aria-expanded="${go}"`:''}><div class="ma-gt">${g.at||''}</div><div class="ma-ax"><i class="dash"></i></div><div><span class="gp">${isCur(i,gi)?'<span class="nowtag">現在</span>':''}${g.i} ${g.t}${g.gd?'<i class="xv">⌄</i>':''}${g.gd?`<span class="gdx">${g.gd}</span>`:''}</span>${isNx(i,gi)?nxTag():''}</div></div>`;}).join('')}
     </div>`;}).join('');
   if(OP){const it=optItems(S);($a('msList')||$a('maRoute')).innerHTML=`${mopHTML(NO)}<div class="opl-h">這天的備案 ${it.length} 個・點一個，地圖才會標出位置</div>${it.length?`<div class="opl">${it.map(x=>optCardHTML(x,'data-opsi')).join('')}</div>`:'<div class="ma-optctx none">這天沒有備案</div>'}`;return;}
@@ -6653,7 +6653,7 @@ function hlTrGo(g){return g&&g.fold!=='hide'&&(/^(🚄|✈)/.test(g.i)||(/^🚆/
 function hlList(d){const S=actStops(d),out=[],hid=[];
   S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;let it=null;
     if(/^(景點|體驗|購物)$/.test(s.k)){if((s.card||locOf(s))&&!/機場.*check-in/i.test(s.n))it={i,s,t:'st'};}
-    else if(s.k==='美食'){const m=rsMealOf(s.t);let X=null;try{X=m&&m!=='早餐'&&rsNeedVal(d.n,m)!=='off'?mealPick(d.n,m):null;}catch(e){}if(X&&X.kind!=='none')it={i,s,t:'rs',m,X};else{const R=hlRest(d,s);if(R)it={i,s,t:'st',tag:R.tag,r:R.r};}}
+    else if(s.k==='美食'){const m=rsMealOf(s.t);let X=null;try{X=m&&m!=='早餐'&&rsNeedVal(d.n,m)!=='off'?mealPick(d.n,m):null;}catch(e){}if(X&&X.kind==='fix')it={i,s,t:'st',tag:'已定',r:X.L[0]};else if(X&&X.kind!=='none')it={i,s,t:'rs',m,X};else{const R=hlRest(d,s);if(R)it={i,s,t:'st',tag:R.tag,r:R.r};}}
     else if(s.k==='住宿'){if(isCheckin(s))it={i,s,t:'st',tag:'入住'};}
     else if(s.k==='交通'){if(/^🔑/.test(s.i))it={i,s,t:'tr',tag:/還車/.test(s.n)?'還車':'取車',ic:'🔑',c:'#b03a2e'};else if(/^✈/.test(s.i))it={i,s,t:'tr',ic:'✈',c:'#2b4c7e',tag:'飛機'};else if(/^🚆/.test(s.i)&&/踊子|新幹線|特急/.test(s.n))it={i,s,t:'tr',ic:'🚆',c:'#3c9a72',tag:/踊子/.test(s.n)?'踊子':''};}
     if(it)out.push(it);else hid.push(s.n.split(/[，、（(]/)[0]);
@@ -6666,9 +6666,14 @@ function hlGroups(L){const gr=[['上午',0,660],['中午',660,840],['下午',840
 function hlRuns(L,tile,row){let h='',run=[];const flush=()=>{run.forEach((x,j)=>h+=tile(x,run.length%2===1&&j===0));run=[];};L.forEach(x=>{if(x.t==='st'){run.push(x);}else{flush();h+=row(x);}});flush();return h;}
 function hlTime(x){return x.t==='go'?(x.g.at||''):x.s.t;}
 function hlName(x){if(x.t==='go')return x.g.t.replace(/^.*後/,'').replace(/^搭/,'');const s=x.s;if(x.r&&x.r.n&&!(x.r.card&&x.r.card===s.card)&&!/訂位/.test(s.n))return x.r.n+(/晚餐/.test(s.n)?'・晚餐':/午餐/.test(s.n)?'・午餐':'');return s.n;}
+/* 變更（二百五十）：行程裡已定的餐廳＝連到餐廳資料庫那家店（mealStop 記在 s.rsid），照片、介紹、點了開店家詳細卡都讀那家店；換店就跟著變 */
+function stStore(s){if(!s||!s.rsid)return null;try{const r=rsFind(s.rsid);return r?(rsBase(r)||r):null;}catch(e){return null;}}
+function rsImgSrc(r){const yt=/^https:\/\//.test(r.v||'')?ytId(r.v):'';return r.card&&CARDS[r.card]?cardImg(r.card):rsPhs(r).length?rsPhs(r)[0]:yt?`https://i.ytimg.com/vi/${yt}/mqdefault.jpg`:'';}
+function rsShortTxt(r){const a=[r.c,r.p].filter(Boolean).join('・'),nt=String(r.note||'').replace(/<[^>]+>/g,'').split(/[。\n]/)[0];return [a,nt&&nt.length<=60?nt:(nt?nt.slice(0,58)+'…':'')].filter(Boolean).join('｜');}
+function stOpen(s){const R=stStore(s);if(R){rsOpen(R);return true;}return false;}
 function sbList(d){return actStops(d).map((s,i)=>({s,i})).filter(x=>x.s.k!=='選項'&&x.s.k!=='提醒');}
-function sbImg(s){const k=s.card;if(!k||stayTBD(k))return '';const St=STAYS.find(x=>x.key===k),L=[].concat(IMG[k]||[]);if(St&&L.length)return L[St.hero||0]||L[0];return CARDS[k]?cardImg(k):'';}
-function sbShort(s){const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
+function sbImg(s){const R=stStore(s);if(R){const im=rsImgSrc(R);if(im)return im;}const k=s.card;if(!k||stayTBD(k))return '';const St=STAYS.find(x=>x.key===k),L=[].concat(IMG[k]||[]);if(St&&L.length)return L[St.hero||0]||L[0];return CARDS[k]?cardImg(k):'';}
+function sbShort(s){const R=stStore(s);if(R){const t=rsShortTxt(R);if(t)return t;}const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
 function sbDef(d,L){const N=nowInfo();if(N&&N.ti===APP.day){const ci=N.cur?N.cur.i:-1,ni=N.nxt?N.nxt.i:999;let at=-1;L.forEach((x,j)=>{if(x.i<=ci)at=j;});if(at<0)at=L.findIndex(x=>x.i>=ni);return Math.max(0,at);}return 0;}
 function renderPlan(){
   const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
@@ -7095,7 +7100,7 @@ function msLayout(){const R=$a('maRoute'),box=$a('maMap');if(!R||!box)return 0;c
   R.style.height=h+'px';const z=box.querySelector('.mm-zoom');if(z){z.style.bottom=(h+14)+'px';z.style.display=APP.ms==='full'?'none':'';}APP._msH=h;return h;}
 function msCard(){const box=$a('maMap');if(!box)return;let c=$a('msCard');if(!c){c=document.createElement('div');c.id='msCard';c.className='ms-card';box.appendChild(c);}
   if(APP.ms!=='one'){c.classList.remove('on');return;}const {d,S,L,j}=msCur(),x=L[j];if(!x){c.classList.remove('on');return;}const s=x.s,im=msImg(s),sh=sbShort(s),k=s.card||stopLoc(d,S,x.i);
-  let gu='';try{gu=k?gUrl(k):'';}catch(_){}const info=!!(s.card&&(CARDS[s.card]||stayRgOfCard(s.card)))||!!s.d;
+  const R=stStore(s);let gu='';try{gu=R?rsGmap(R):k?gUrl(k):'';}catch(_){}const info=!!R||!!(s.card&&(CARDS[s.card]||stayRgOfCard(s.card)))||!!s.d;
   c.innerHTML=`<div class="in">${im?`<img src="${im}" alt="">`:`<span class="msic big">${s.i||'📍'}</span>`}<div class="tx"><b>${s.n}</b><div class="m">${/^\d/.test(s.t)?s.t:s.t||''}${s.dur?'・停留 '+s.dur:''}</div>${sh?`<p>${sh.length>64?sh.slice(0,62)+'…':sh}</p>`:''}</div></div>
   <div class="bt">${gu?`<a class="a" href="${gu}" target="_blank" rel="noopener noreferrer">📍 導航</a>`:''}${info?`<button data-msinfo>看介紹 ›</button>`:''}<button data-msx aria-label="關閉" class="x">✕</button></div>`;
   c.classList.add('on');}
@@ -7163,7 +7168,7 @@ function msClick(e){const t=e.target;let el;if(!MOB||!t.closest)return false;
   if(el=t.closest('#maRoute .msr[data-msj]')){const k=+el.dataset.msj;if(el.classList.contains('cur'))msSet('one');else msSet('three',k);return true;}
   if(t.closest('#maRoute [data-msh]')&&APP.ms==='one'){msSet('three');return true;}
   if(t.closest('#msCard [data-msx]')){msSet('three');return true;}
-  if(t.closest('#msCard [data-msinfo]')){const {L,j}=msCur(),s=L[j]&&L[j].s;if(!s)return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
+  if(t.closest('#msCard [data-msinfo]')){const {L,j}=msCur(),s=L[j]&&L[j].s;if(!s)return true;if(stOpen(s))return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
   if(el=t.closest('#maMap .msov [data-msj]')){msSet(APP.ms,+el.dataset.msj);return true;}
   if(APP.ms==='full'&&(el=t.closest('#maRoute .ma-row[data-stop],#maRoute .ma-go[data-gx],#maRoute [data-opsi]'))){const i=el.dataset.stop!=null?+el.dataset.stop:el.dataset.opsi!=null?+el.dataset.opsi:+el.dataset.gx.split(':')[0];
     const {L}=msCur();let k=0;L.forEach((x,q)=>{if(x.i<=i)k=q;});const ex=L.findIndex(x=>x.i===i);msSet(APP.op?'one':'three',ex>=0?ex:k);return true;}
@@ -7179,7 +7184,7 @@ function msBind(){const R=$a('maRoute'),box=$a('maMap');if(!R||R._msb)return;R._
 const xpKey=(i,gi)=>`${APP.day}:${rainOn(DAYS[APP.day])&&DAYS[APP.day].rainStops?'r':''}:${i}${gi==null?'':':'+gi}`;
 function xpToggle(el,k){const on=!APP.xp.has(k);if(on){APP.xp.clear();document.querySelectorAll('#mapp .xo').forEach(x=>{if(x!==el){x.classList.remove('xo');x.setAttribute('aria-expanded',false);}});APP.xp.add(k);}else APP.xp.delete(k); // 一次只展開一項（變更（一百五十三））
   el.classList.toggle('xo',on);el.setAttribute('aria-expanded',on);}
-function openSheet(s){
+function openSheet(s){if(stOpen(s))return; // 已定的餐廳一律開店家詳細卡（變更（二百五十））
   const c=s.card&&CARDS[s.card],d=DAYS[APP.day],img=c?cardImg(s.card):'',nm=s.n||(c&&c.name)||'';
   const addr=c&&c.info?((c.info.find(r=>r[0]==='地址')||[])[1]||''):'';
   const gu=s.card?gUrl(s.card):'';
@@ -7284,7 +7289,7 @@ function appClick(e){
   if(el=t.closest('[data-sbstep]')){sbStep(+el.dataset.sbstep);return true;}
   if(t.closest('[data-sbgo]')){go('map');return true;}
   if(el=t.closest('[data-opsi]')){const i=+el.dataset.opsi,S=actStops(DAYS[APP.day]);$a('maRoute').querySelectorAll('.opc.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');optShow(MZ.svg,S,i);if(MZ.svg)layoutLabels(MZ.svg);routeFocus(i);return true;}
-  if(el=t.closest('[data-sbopen]')){if(Date.now()-(APP._sbSw||0)<450)return true;const s=actStops(DAYS[APP.day])[+el.dataset.i];if(!s)return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
+  if(el=t.closest('[data-sbopen]')){if(Date.now()-(APP._sbSw||0)<450)return true;const s=actStops(DAYS[APP.day])[+el.dataset.i];if(!s)return true;if(stOpen(s))return true;const rg=s.card&&stayRgOfCard(s.card);if(rg)stayJump(rg);else if(s.card&&CARDS[s.card])openCard(s.card);else openSheet(s);return true;}
   if(el=t.closest('[data-rainbtn]')){const on=!APP.rain,d=DAYS[APP.day-1];rainFx(on,()=>{APP.rain=on;lsSet('izu-rain',APP.rain);APP.pin=null;APP.nowScrolled=-1;
     applyTheme(true);renderPlan();renderHome();if(APP.tab==='map')renderMap();});return true;}
   if(el=t.closest('[data-mz]')){const Z=el.closest('#foods')?FZ:el.closest('#stays')?TZ:el.closest('#spots')?SZ:MZ,a=el.dataset.mz;if(a==='reset')Z.anim(1,Z.BW/2,Z.BH/2);else{const c=Z.mid();Z.anim(Z.z*(a==='in'?1.8:1/1.8),c[0],c[1]);}return true;}
