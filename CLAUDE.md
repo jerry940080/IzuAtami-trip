@@ -2771,6 +2771,16 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 還沒讀到 Worker 網址時算出來的粗估不放進快取（`NEAR_M`），登入後再算會改問 Google。
 - 驗證：scratchpad `rt/ext.js`（2/16 午餐小地圖有極味屋＋COMPASS STAY＋秋葉原且都在畫面內、點卡片出泡泡、手機票券前後站一行、無錯誤）、`check.js` 通過。
 
+### 2026-12-30 變更（二百四十一）：Google 在日本查不到大眾運輸，改用網站自己的鐵道路網估算
+- 使用者實測：Worker 的「Google大眾運輸」有呼叫（4 次），但主控台都是「transit: Google 查不到大眾運輸路線」。Google Maps Platform 的大眾運輸路線在日本沒有資料（論壇也有同樣回報）。
+- 網站 `RT_ON=false`，`rtGet` 不再呼叫 Worker（Worker 的 `only:'transit'` 程式還在，不用重貼）。
+- 新的 `railEst(A,B)`：用 `LINES` 建的路網（`railGraph`）跑 Dijkstra（二元堆積），起點、終點各取 1.2 km 內的軌道點，成本＝走路（時速 4.8 km、直線 ×1.3）＋上車等車與進出站 7 分＋搭車（時速 35 km）＋每次換線 4 分，
+  回傳分鐘、轉乘次數、路線名、軌跡。`nearLeg` 在東京、熱海、河津超過走路距離時用它；比走路慢就照走路（OSRM）；路網找不到才退回原本的車站粗估。畫面標「依路網估的」。
+- **補了山手線東半邊**：`LINES` 裡的山手線原本只有西半邊（品川→澀谷→新宿→池袋→田端），加兩段車站之間的折線：田端→上野→秋葉原→神田→東京、品川→高輪Gateway→田町→濱松町→新橋→有樂町→東京（站點座標是記憶中的約略位置）。
+  路網沒有 Tokyo Metro（銀座線等），所以東京有些路段會偏長。
+- 估出來的例子：澀谷→COMPASS STAY 29 分（山手線→淺草線）、澀谷→秋葉原 40 分（山手線）、神田勝本→秋葉原 19 分、熱海站前→La Vista 改走路。
+- 驗證：scratchpad `rt/re.js`（六段估算與耗時 ≤3 ms）、`rt/ext.js`（泡泡與手機票券顯示依路網估的）、`rt/ms.js`、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
