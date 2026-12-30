@@ -2666,6 +2666,8 @@ html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機
 #msCard.rs .ln{font-size:12.5px;line-height:1.5;color:#e8ddd0;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msCard.rs b{margin-bottom:2px}#msCard.rs .in{align-items:center}
 /* 變更（二百五十二）：面板拖曳時跟手、放開時彈過去 */
 html.app #maRoute{transition:height .34s cubic-bezier(.22,.9,.25,1)}html.app #maRoute.drag{transition:none}#maMap .mm-zoom{transition:bottom .34s cubic-bezier(.22,.9,.25,1)}#maRoute.drag~*,#maMap:has(~#maRoute.drag) .mm-zoom{transition:none}
+/* 變更（二百五十三）：跨天的前一站／下一站 */
+.msr.xday small{color:var(--color-accent-700,#a85a2a)}.msg.xd span:nth-child(3){color:var(--color-neutral-600,#8a7b6c)}
 </style>
 </head>
 <body>
@@ -7089,14 +7091,19 @@ function msRow(x,cls,j){const s=x.s,im=msImg(s),c=KSTY[s.k]||KSTY['景點'];
   return `<div class="msr ${cls}" data-msj="${j}" role="button" tabindex="0"><em>${/^\d/.test(s.t)?s.t:''}</em><i></i><div class="mst"><b>${s.n}</b><small>${s.dur?'停留 '+s.dur:s.k}</small></div>${im?`<img src="${im}" alt="">`:`<span class="msic" style="background:${c[0]}">${s.i||'📍'}</span>`}</div>`;}
 function msGo(t,cls){return `<div class="msg ${cls}"><span></span><span></span><span>${t||'　'}</span></div>`;}
 function msSeg(n){return `<div class="ms-seg">${[0,1,2].map(k=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;}
+/* 變更（二百五十三）：一天的第一站往前、最後一站往後，接到前一天的最後一站、下一天的第一站（同樣的點選與 ‹ › 操作） */
+function msXDay(dir){if(APP.op)return null;const k=APP.day+dir;if(k<0||k>=DAYS.length)return null;const d2=DAYS[k],L2=msList(d2,actStops(d2));if(!L2.length)return null;return {d:d2,x:L2[dir<0?L2.length-1:0]};}
+function msRowX(X,cls,dir){const s=X.x.s,im=msImg(s),c=KSTY[s.k]||KSTY['景點'];
+  return `<div class="msr ${cls} xday" data-msday="${dir}" role="button" tabindex="0"><em>${/^\d/.test(s.t)?s.t:''}</em><i></i><div class="mst"><b>${s.n}</b><small>${dir<0?'前一天':'下一天'}・${X.d.date}（${X.d.wd}）</small></div>${im?`<img src="${im}" alt="">`:`<span class="msic" style="background:${c[0]}">${s.i||'📍'}</span>`}</div>`;}
+function msGoDay(dir){const st=APP.ms==='full'?'three':APP.ms;if(!msXDay(dir))return;setDay(APP.day+dir);const {L}=msCur();APP.ms=st;APP.msj=dir<0?L.length-1:0;msRender();}
 function msRender(fresh){const R=$a('maRoute');if(!R)return;const {d,S,L,j}=msCur(),st=APP.ms||'three',x=L[j];R.dataset.ms=st;R.classList.toggle('op',!!APP.op);
   if(!x&&st!=='full')APP.ms='full';
   let h='';
   if(APP.ms==='full'){h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${APP.op?'這天的備案':'今天 '+L.length+' 站'}</b><small>點一站看路線・往下拉縮小</small>${msSeg(3)}</div><div class="ms-in" id="msList"></div>`;}
-  else if(APP.ms==='three'){const p=L[j-1],n=L[j+1]; // 變更（二百四十九）：面板列前一站（淡色）、這站、下一站；地圖只畫這站＋下一站
+  else if(APP.ms==='three'){const p=L[j-1],n=L[j+1],XP=p?null:msXDay(-1),XN=n?null:msXDay(1); // 變更（二百四十九）：面板列前一站（淡色）、這站、下一站；地圖只畫這站＋下一站
     h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${j+1} / ${L.length}・${x.s.n}</b><small>上拉看整天・下拉只留這站</small>${msSeg(2)}</div><div class="ms-3">`+
-      (p?msRow(p,'r0 prv',j-1)+msGo(msLegs(S,p,x).join('・'),'g0 prv'):'')+msRow(x,'r1 cur',j)+(n?msGo(msLegs(S,x,n).join('・'),'g1')+msRow(n,'r2',j+1):'<div class="ms-edge">今天最後一站</div>')+'</div>';}
-  else{h=`<div class="ms-h" data-msh><i class="ms-gr"></i></div><div class="ms-one"><button data-msstep="-1" aria-label="上一站"${j<=0?' disabled':''}>‹</button><div class="c" data-msup><b>${x.s.n}</b><small>${j+1} / ${L.length}${/^\d/.test(x.s.t)?'・'+x.s.t:''}${x.s.dur?'・停留 '+x.s.dur:''}</small></div><button data-msstep="1" aria-label="下一站"${j>=L.length-1?' disabled':''}>›</button></div>`;}
+      (p?msRow(p,'r0 prv',j-1)+msGo(msLegs(S,p,x).join('・'),'g0 prv'):(XP?msRowX(XP,'r0 prv',-1)+msGo('🌙 前一天','g0 prv xd'):''))+msRow(x,'r1 cur',j)+(n?msGo(msLegs(S,x,n).join('・'),'g1')+msRow(n,'r2',j+1):(XN?msGo('🌙 隔天','g1 xd')+msRowX(XN,'r2',1):'<div class="ms-edge">這趟最後一站</div>'))+'</div>';}
+  else{h=`<div class="ms-h" data-msh><i class="ms-gr"></i></div><div class="ms-one"><button data-msstep="-1" aria-label="上一站"${j<=0&&!msXDay(-1)?' disabled':''}>‹</button><div class="c" data-msup><b>${x.s.n}</b><small>${j+1} / ${L.length}${/^\d/.test(x.s.t)?'・'+x.s.t:''}${x.s.dur?'・停留 '+x.s.dur:''}</small></div><button data-msstep="1" aria-label="下一站"${j>=L.length-1&&!msXDay(1)?' disabled':''}>›</button></div>`;}
   R.innerHTML=`<div class="ms-wrap">${h}</div>`;
   if(APP.ms==='full')renderRoute();
   msCard();msLayout();clearTimeout(msRender._t);msRender._t=setTimeout(msMap,40);} // 連續重畫（換分頁＋換天＋換段）只對焦一次，避免好幾段縮放動畫互相打架
@@ -7172,7 +7179,8 @@ function msDraw(svg,o){const ns='http://www.w3.org/2000/svg',G=document.createEl
 /* 點擊：面板列、‹ ›、資訊卡按鈕、地圖上的前後站 */
 function msClick(e){const t=e.target;let el;if(!MOB||!t.closest)return false;
   if(Date.now()-(APP._msSw||0)<400&&t.closest('#maRoute'))return true;
-  if(el=t.closest('#maRoute [data-msstep]')){const {L,j}=msCur(),k=j+(+el.dataset.msstep);if(k>=0&&k<L.length)msSet(APP.ms,k);return true;}
+  if(el=t.closest('#maRoute [data-msstep]')){const {L,j}=msCur(),k=j+(+el.dataset.msstep);if(k>=0&&k<L.length)msSet(APP.ms,k);else msGoDay(k<0?-1:1);return true;}
+  if(el=t.closest('#maRoute .msr[data-msday]')){msGoDay(+el.dataset.msday);return true;}
   if(t.closest('#maRoute [data-msup]')){msSet('three');return true;}
   if(el=t.closest('#maRoute .msr[data-msj]')){const k=+el.dataset.msj;if(el.classList.contains('cur'))msSet('one');else msSet('three',k);return true;}
   if(t.closest('#maRoute [data-msh]')&&APP.ms==='one'){msSet('three');return true;}
