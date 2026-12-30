@@ -2717,6 +2717,7 @@ html.dk.dk-vp .dk-tl .tl li{grid-template-columns:46px 22px minmax(0,1fr) auto}
 html.dk.dk-vp .dk-tl .tl .h{font-size:15px;font-weight:700}html.dk.dk-vp .dk-tl .tl .h .hi{display:none}html.dk.dk-vp .dk-tl .tl li .xv{color:#b3a28e;font-size:12px}
 html.dk.dk-vp .dk-tl .tl .km{display:block;font-size:12px;color:#9a8a78;margin-top:1px}
 html.dk.dk-vp .dk-tl .tl .fxt{font-style:normal;font-size:11px;font-weight:700;background:#5f7146;color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+html.dk.dk-vp .dk-tl .tl .fxt.cd{background:#c67139}
 html.dk.dk-vp .dk-tl .tl .tth{display:block;width:58px;height:58px;border-radius:12px;background:#e9dcc6 center/cover no-repeat;margin:8px 0 8px 10px;align-self:start;box-shadow:0 1px 4px rgba(60,40,20,.15)}
 html.dk.dk-vp .dk-tl .tl li:not(.xo) .rsl,html.dk.dk-vp .dk-tl .tl li:not(.xo) .stbf{display:none}
 html.dk.dk-vp .dk-tl .tl .x .xgo{display:none}
@@ -3421,7 +3422,7 @@ const FOLD_I=['🚶','🚗','🚕'];
 function foldGos(S){const hide=new Set(),notes={};let pend=[];
   const isLong=g=>/(\d+)\s*小時/.test((g.gd||'')+' '+g.t);
   S.forEach((s,i)=>{
-    if(pend.length&&s.k!=='選項'&&s.k!=='提醒'){(notes[i]=notes[i]||[]).push(...pend.map(x=>x.txt));pend.forEach(x=>hide.add(x.k));pend=[];}
+    if(pend.length&&s.k!=='選項'&&s.k!=='提醒'&&!s.alt){(notes[i]=notes[i]||[]).push(...pend.map(x=>x.txt));pend.forEach(x=>hide.add(x.k));pend=[];}
     (s.go||[]).forEach((g,gi)=>{if(g.fold==='hide'){hide.add(i+':'+gi);}else if(g.fold==='own'){(notes[i]=notes[i]||[]).push('之後 '+`${g.i} ${g.at?g.at+' 出發・':''}${g.gd||g.t}`);hide.add(i+':'+gi);}else if(g.fold||FOLD_I.includes(g.i)&&!isLong(g))pend.push({k:i+':'+gi,txt:`${g.i} ${g.at?g.at+' 出發・':''}${g.gd||g.t}`});
       else if(pend.length){pend=[];}});});
   pend.forEach(x=>{const o=+x.k.split(':')[0];(notes[o]=notes[o]||[]).push('之後 '+x.txt);hide.add(x.k);}); // 一天最後一段（例如開回住宿）沒有下一站，寫在出發的那一站
@@ -3430,7 +3431,7 @@ function foldGos(S){const hide=new Set(),notes={};let pend=[];
 function tlEnd(t,dur){if(!/^\d\d?:\d\d$/.test(t||'')||!dur)return '';const h=(/(\d+)\s*小時/.exec(dur)||[0,0])[1],m=(/(\d+)\s*分/.exec(dur)||[0,0])[1],x=(+t.split(':')[0])*60+(+t.split(':')[1])+h*60+(+m);
   return (!h&&!m)?'':String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');}
 const tlTr=i=>['🚄','🚆','🚃','🚇','✈','🚡','🚌'].includes(i); // 搭車類（新幹線、踊子、地鐵、飛機、纜車、巴士）
-function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({op:s.k==='選項',t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'?rsMealOf(s.t):'',k:s.k,at:s.at||'',e:tlEnd(s.t,s.dur),tr:s.k==='交通'&&tlTr(s.i),dur:s.dur||'',mv:F.notes[si]||[],rs:s.rs||'',rsid:s.rsid||''});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({op:s.k==='選項',t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi,k:'交通',tr:tlTr(g.i)});});});return o;}
+function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({op:s.k==='選項',t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'&&s.rs!=='cand'?rsMealOf(s.t):'',k:s.k,at:s.at||'',e:tlEnd(s.t,s.dur),tr:s.k==='交通'&&tlTr(s.i),dur:s.dur||'',mv:F.notes[si]||[],rs:s.rs||'',cj:s.cj||0,cn:s.cn||0,rsid:s.rsid||''});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({op:s.k==='選項',t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi,k:'交通',tr:tlTr(g.i)});});});return o;}
 /* 雨天版和晴天版比對（變更（一百四十一））：每一列標「雨天新增／改時間」，並列出晴天有、雨天取消的站 */
 function rainDiff(d){if(!d.rainStops)return null;const nm=x=>String(x.n||'').replace(/（[^）]*）/g,'').trim(),SU=d.stops.filter(s=>s.k!=='選項'&&s.k!=='提醒'),
   sn=new Map(d.stops.map(s=>[nm(s),s])),rn=new Set(d.rainStops.map(nm)),chg={};
@@ -3460,7 +3461,7 @@ const optCtx=(S,si)=>{let j=si-1;while(j>=0&&S[j].k==='選項')j--;const m=S[j];
    每段交通從「目前所在地」畫到下一個有位置的正式站（選項／提醒站不算）；go 可加 to:'P 的 key' 指定中途落點。
    沒有座標的站（午餐、烤肉）視為還在原地；選項站要畫線就在站上加 ol:[[起,訖,交通方式],…]，畫成淡色。 */
 const GO_MODE={'✈':'air','🚗':'car','🚕':'taxi','🚶':'walk','🚡':'ropeway','🚇':'subway','🚆':'rail','🚄':'shinkansen','🚃':'izukyu','🚌':'bus'};
-const isMainStop=s=>s.k!=='選項'&&s.k!=='提醒';
+const isMainStop=s=>s.k!=='選項'&&s.k!=='提醒'&&!s.alt;
 function lodgingAt(n){let L='';for(let i=1;i<n;i++)(STOPS[i]||[]).forEach(s=>{if(s.k==='住宿'&&locOf(s))L=locOf(s);});return L;} // 第 n 天早上所在的住宿
 function autoLegs(d,S0){
   const S=S0||d.stops||[],legs=[],warn=[];let cur=lodgingAt(d.n),pend=null;
@@ -4213,7 +4214,7 @@ function tlHours(r){try{if(r.rsid){const R=rsFind(r.rsid),B=R&&(rsBase(R)||R);if
 function stayChkTxt(nm,card,at,dn){try{const isIn=/check-?in|入住/i.test(nm),isOut=/check-?out|退房/i.test(nm);if(!isIn&&!isOut)return '';
   let lk='';if(isOut&&dn)try{lk=lodgingAt(dn);}catch(_){}const St=STAYS.find(x=>x.key===card)||STAYS.find(x=>x.key===at)||(isOut&&STAYS.find(x=>x.key===lk));if(!St||!St.chk)return '';const m=isOut?/退房\s*([^・，、（(]+)/.exec(St.chk):/入住\s*([^・，、（(]+)/.exec(St.chk);
   const L=isOut?'Check-out ':'Check-in ';return m&&!/待確認/.test(m[1])?L+m[1].trim():L+'時間待確認';}catch(_){return '';}}
-function tlLis(d,tl,RC){return tl.map((r,ri)=>{const hrs=r.move?'':tlHours(r);let TS=null;if(r.tr){let nx='';for(let k=ri+1;k<tl.length;k++){const z=tl[k];if(!z.op&&!z.move&&/^\d/.test(z.t)){nx=z.t;break;}}TS=trSum(r.i,r.h,r.move?r.x:'',r.t,r.dur,nx);}const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return (r.move?'':tlMv(r))+`<li class="${r.move?'move':''}${r.op?' opt':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${TS?TS.ti:r.h}${r.rs==='fix'?'<em class="fxt">✓ 已定</em>':''}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${TS?`<small class="km trk">${trSubH(TS)}</small>`:''}${r.move||r.tr||r.k==='交通'?'':`<small class="km">${r.k||''}${stayChkTxt(r.h,r.card,r.at,d.n)?'・'+stayChkTxt(r.h,r.card,r.at,d.n):r.dur?'・停留 '+r.dur:''}</small>`}${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hrs?`<div class="xh" title="${hrs.replace(/"/g,'&quot;')}">🕘 營業 ${hrs}</div>`:''}${hx?`<div class="x">${r.x}${tlXps(r)}${r.card?`<span class="xlk">${typeof gUrl==='function'&&gUrl(r.card)?`<a class="xg" href="${gUrl(r.card)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}<a class="xl2" data-xcard="${r.card}">看完整介紹 ›</a></span>`:''}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span>${tlTh(r)}</li>`;}).join('');}
+function tlLis(d,tl,RC){return tl.map((r,ri)=>{const hrs=r.move?'':tlHours(r);let TS=null;if(r.tr){let nx='';for(let k=ri+1;k<tl.length;k++){const z=tl[k];if(!z.op&&!z.move&&/^\d/.test(z.t)){nx=z.t;break;}}TS=trSum(r.i,r.h,r.move?r.x:'',r.t,r.dur,nx);}const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return (r.move?'':tlMv(r))+`<li class="${r.move?'move':''}${r.op?' opt':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${TS?TS.ti:r.h}${r.rs==='fix'?'<em class="fxt">✓ 已定</em>':r.rs==='cand'?`<em class="fxt cd">候選 ${r.cj+1}／${r.cn}</em>`:''}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${TS?`<small class="km trk">${trSubH(TS)}</small>`:''}${r.move||r.tr||r.k==='交通'?'':`<small class="km">${r.k||''}${stayChkTxt(r.h,r.card,r.at,d.n)?'・'+stayChkTxt(r.h,r.card,r.at,d.n):r.dur?'・停留 '+r.dur:''}</small>`}${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hrs?`<div class="xh" title="${hrs.replace(/"/g,'&quot;')}">🕘 營業 ${hrs}</div>`:''}${hx?`<div class="x">${r.x}${tlXps(r)}${r.card?`<span class="xlk">${typeof gUrl==='function'&&gUrl(r.card)?`<a class="xg" href="${gUrl(r.card)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}<a class="xl2" data-xcard="${r.card}">看完整介紹 ›</a></span>`:''}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span>${tlTh(r)}</li>`;}).join('');}
 /* 規劃版時間軸（變更（一百八十四），使用者選 G）：每列右邊一張小圖，展開時多三張小照片＋Google 地圖連結 */
 function tlImgs(k){if(!k)return [];let L=[].concat(IMG[k]||[]);try{const St=STAYS.find(x=>x.key===k);if(St&&L.length){const h=St.hero||0;L=[L[h]].concat(L.filter((_,j)=>j!==h));}}catch(_){}
   if(!L.length&&CARDS[k]){try{const w=cardImg(k);if(w)L=[w];}catch(_){}}return L;}
@@ -4625,7 +4626,7 @@ function rsMealCards(dn,m,X){if(!X||!X.L||!X.L.length)return '';const fx=X.kind=
 function rsTlInner(dn,m){let X=null;try{X=mealPick(dn,m);}catch(e){}if(X&&X.kind!=='none'&&rsNeedVal(dn,m)!=='off')return rsMealCards(dn,m,X);
   const C=rsCands(dn,m);if(!C.length)return '';const p=rsPriOf(dn,m);
   return `<button class="rs-tl" data-rsgo="${dn}|${m}"><span>🍽</span>${p?`<b>優先：${p.fam?String(p.n).replace(/[&<>"]/g,''):p.n}</b><span>${C.length>1?` ＋${C.length-1} 家`:''} ›</span>`:`<span>${C.length} 家候選 ›</span>`}</button>`;}
-function rsTlLink(dn,s){if(!s||s.k!=='美食')return '';const m=rsMealOf(s.t);return m?rsTlInner(dn,m):'';}
+function rsTlLink(dn,s){if(!s||s.k!=='美食'||s.rs==='cand')return '';const m=rsMealOf(s.t);return m?rsTlInner(dn,m):'';}
 function rsTlPaint(){document.querySelectorAll('[data-rsl]').forEach(e=>{const [dn,m]=e.dataset.rsl.split('|');e.innerHTML=rsTlInner(+dn,m);});}
 function rsRefresh(){renderResto();try{itinRefresh();}catch(e){}if(typeof shopSheetRefresh==='function')shopSheetRefresh();if(MOB&&typeof APP!=='undefined'&&APP.tab==='plan')renderPlan();rsTlPaint();}
 function rsGo(dn,m){APP.rview='day';APP.rday=dn;APP.rmeal=m;APP.rmx=MOB?'':dn+'|'+m;APP.rmmap=0;
@@ -6610,16 +6611,19 @@ function mealStop(dn,s,m){if(rsNeedVal(dn,m)==='off')return s;const X=mealPick(d
     if(r.card&&CARDS[r.card]){S.card=r.card;delete S.at;}else{delete S.card;if(k)S.at=k;else delete S.at;}
     S.rsid=r.base||r.id;return S;}
   const lab=m+(short?'（'+short+'）':'')+(/訂位/.test(s.n)?'・要訂位':'');
-  if(X.kind==='cands'){S.n=lab+'・候選 '+X.L.length+' 家';S.d='候選：'+X.L.map(x=>x.n+(x.c?'（'+x.c+'）':'')).join('、')+(s.d?'。'+s.d:'');}
+  if(X.kind==='cands'){const N=X.L.length;return X.L.map((r,j)=>{const k=mealKey(r),C={...s,rs:'cand',cj:j,cn:N,i:s.i||'🍽',n:r.n};
+      C.d=[m+'候選 '+(j+1)+'／'+N+(short?'（'+short+'）':''),r.c,s.d].filter(Boolean).join('・');
+      if(r.card&&CARDS[r.card]){C.card=r.card;delete C.at;}else{delete C.card;if(k)C.at=k;else delete C.at;}
+      C.rsid=r.base||r.id;if(j>0)C.alt=1;if(j<N-1)delete C.go;return C;});} // 變更（二百六十四）：候選每家一行、各自有地圖標記；第一家在路線上，其他（alt）只畫標記；往下一站的交通掛在最後一家
   else{if(m==='早餐')return s;S.n=lab;}
   if(mealIsStore(s,all)){delete S.card;delete S.at;}return S;}
 function mealApply(d,S0){let ver='';try{ver=JSON.stringify(rsOff().filter(r=>r.d===d.n).map(r=>[r.id,r.m,r.st,r.n]))+JSON.stringify(RSD||{})+JSON.stringify(RSO||{})+JSON.stringify(RSC||{});}catch(e){return S0;}
   const ck=d.n+'|'+(S0===d.rainStops?'r':'s');if(MS_C[ck]&&MS_C[ck].v===ver)return MS_C[ck].S;
-  const used=new Set(),out=S0.map(s=>{if(s.k!=='美食')return s;const m=rsMealOf(s.t);if(!m)return s;used.add(m);return mealStop(d.n,s,m);});
+  const used=new Set(),out=S0.flatMap(s=>{if(s.k!=='美食')return [s];const m=rsMealOf(s.t);if(!m)return [s];used.add(m);return [].concat(mealStop(d.n,s,m));});
   // 行程沒有這一餐、但餐廳頁有選定（或確認完成的候選）→ 插一列
   try{rsSlots(d.n).forEach(sl=>{if(used.has(sl.m)||rsNeedVal(d.n,sl.m)==='off')return;const X=mealPick(d.n,sl.m);if(!X||X.kind==='none')return;
     const t=/^\d/.test(sl.t||'')?sl.t:RS_T0[sl.m]||'12:00',st=mealStop(d.n,{t,i:RS_EMO[sl.m]||'🍽',n:sl.m,k:'美食',d:''},sl.m),tm=nearTm(t);
-    let at=out.findIndex(x=>{const v=nearTm(x.t);return v!=null&&v>tm;});if(at<0){let j=-1;out.forEach((x,i)=>{if(nearTm(x.t)!=null)j=i;});at=j+1;while(at<out.length&&!/^\d/.test(out[at].t||''))at++;}out.splice(at,0,st);});}catch(e){}
+    let at=out.findIndex(x=>{const v=nearTm(x.t);return v!=null&&v>tm;});if(at<0){let j=-1;out.forEach((x,i)=>{if(nearTm(x.t)!=null)j=i;});at=j+1;while(at<out.length&&!/^\d/.test(out[at].t||''))at++;}out.splice(at,0,...[].concat(st));});}catch(e){}
   MS_C[ck]={v:ver,S:out};return out;}
 function actStops(d){const S0=actStops0(d);try{return mealApply(d,S0);}catch(e){return S0;}}
 let MS_SIG='';function mealSig(){try{return DAYS.map(d=>actStops(d).filter(s=>s.k==='美食').map(s=>s.t+s.n+(s.at||'')+(s.card||'')).join(',')).join('|');}catch(e){return '';}}
@@ -6750,6 +6754,7 @@ function hlTrGo(g){return g&&g.fold!=='hide'&&(/^(🚄|✈)/.test(g.i)||(/^🚆/
 function hlList(d){const S=actStops(d),out=[],hid=[];
   S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;let it=null;
     if(/^(景點|體驗|購物)$/.test(s.k)){if((s.card||locOf(s))&&!/機場.*check-in/i.test(s.n))it={i,s,t:'st'};}
+    else if(s.k==='美食'&&s.rs==='cand'){it={i,s,t:'st',tag:'候選 '+(s.cj+1)+'／'+s.cn,r:stStore(s)};}
     else if(s.k==='美食'){const m=rsMealOf(s.t);let X=null;try{X=m&&m!=='早餐'&&rsNeedVal(d.n,m)!=='off'?mealPick(d.n,m):null;}catch(e){}if(X&&X.kind==='fix')it={i,s,t:'st',tag:'已定',r:X.L[0]};else if(X&&X.kind!=='none')it={i,s,t:'rs',m,X};else{const R=hlRest(d,s);if(R)it={i,s,t:'st',tag:R.tag,r:R.r};}}
     else if(s.k==='住宿'){if(isCheckin(s))it={i,s,t:'st',tag:'入住'};}
     else if(s.k==='交通'){if(/^🔑/.test(s.i))it={i,s,t:'tr',tag:/還車/.test(s.n)?'還車':'取車',ic:'🔑',c:'#b03a2e'};else if(/^✈/.test(s.i))it={i,s,t:'tr',ic:'✈',c:'#2b4c7e',tag:'飛機'};else if(/^🚆/.test(s.i)&&/踊子|新幹線|特急/.test(s.n))it={i,s,t:'tr',ic:'🚆',c:'#3c9a72',tag:/踊子/.test(s.n)?'踊子':''};}
