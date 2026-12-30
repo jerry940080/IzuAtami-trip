@@ -6961,7 +6961,7 @@ Z.apply=function(){
   svg.setAttribute('viewBox',`${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);if(svg._msw)svg._msw(iz);
   svg.querySelectorAll('.mk[data-bx],.zs[data-bx]').forEach(g=>{const sc=iz*(g.classList.contains('sel')?1.4:1);g.setAttribute('transform',`translate(${g.dataset.bx},${g.dataset.by})${(z>1.001||sc!==1)?` scale(${sc.toFixed(4)})`:''}`);});
   svg.querySelectorAll('circle[data-r]').forEach(c=>c.setAttribute('r',(c.dataset.r*iz).toFixed(2)));
-  if(svg._grow){const gz=Math.max(1,Math.min(3.4,Math.pow(z,.4)));svg._gz=gz;svg.querySelectorAll('.mth').forEach(t=>t.setAttribute('transform',gz>1.001?`scale(${gz.toFixed(3)})`:''));} // 電腦版每日地圖：放大時照片跟著變大（變更（一百八十三））
+  if(svg._grow){const gz=Math.max(1,Math.min(1.5,Math.pow(z,.25)));svg._gz=gz;svg.querySelectorAll('.mth').forEach(t=>t.setAttribute('transform',gz>1.001?`scale(${gz.toFixed(3)})`:''));} // 電腦版每日地圖：放大時照片跟著變大（變更（一百八十三））
   svg.querySelectorAll('path[data-off]').forEach(el=>{const o=+el.dataset.off*iz;if(el._oz===o)return;el._oz=o; // 並排路線：位移固定為螢幕上幾 px
     const p=el._p||(el._p=el.dataset.p.split(' ').map(t=>t.split(',').map(Number))),q=legOffs(p,o);el.setAttribute('d',el.dataset.sm?smooth(q):'M'+q.map(v=>v[0].toFixed(2)+','+v[1].toFixed(2)).join('L'));});
   const S=Z.sbar;if(S){ // 比例尺固定在右下角，長度依目前倍率挑整數公里
