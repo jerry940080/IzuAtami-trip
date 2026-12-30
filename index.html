@@ -1904,7 +1904,7 @@ html.dk.dk-vs .dk-pnl .dk-ph{border-radius:20px 20px 0 0}
 .dk-ctx .me{background:#c67139;color:#fff;cursor:default}.dk-ctx button:last-child{text-align:right}.dk-ctx button:disabled{cursor:default}
 .dk-pleg{font-size:40px;margin:6px 0}
 /* 右側照片牆 */
-html.dk .dk-gal{width:clamp(300px,26vw,400px);flex:none;height:100vh;overflow-y:scroll;background:var(--paper,#f5ead8);border-left:1px solid var(--rule);padding:0 12px 60px}
+html.dk .dk-gal{width:clamp(360px,31vw,460px);flex:none;height:100vh;overflow-y:scroll;background:var(--paper,#f5ead8);border-left:1px solid var(--rule);padding:0 12px 60px}
 html.dk .dk-gal::-webkit-scrollbar{width:12px}html.dk .dk-gal::-webkit-scrollbar-track{background:#eadcc6}html.dk .dk-gal::-webkit-scrollbar-thumb{background:#c67139;border-radius:6px;border:3px solid #eadcc6}
 .dk-gh{position:sticky;top:0;z-index:3;background:var(--paper,#f5ead8);padding:14px 2px 10px;margin:0 -2px}
 .dk-gh small{font-size:11.5px;font-weight:800;color:#c67139;letter-spacing:.06em}.dk-gh h2{font-size:21px;margin:2px 0 8px;line-height:1.25}
@@ -2680,6 +2680,32 @@ html.app #maRoute{transition:height .34s cubic-bezier(.22,.9,.25,1)}html.app #ma
 #maRoute.dfx-n .ms-wrap{animation:dfxInN .5s .08s cubic-bezier(.22,.9,.25,1) both}#maRoute.dfx-p .ms-wrap{animation:dfxInP .5s .08s cubic-bezier(.22,.9,.25,1) both}
 .dfx-card{position:absolute;left:50%;top:40%;z-index:30;pointer-events:none;background:rgba(43,30,20,.86);color:#fff;border-radius:18px;padding:14px 26px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:dfxCard 1.2s ease forwards;white-space:nowrap}
 .dfx-card small{display:block;font-size:11px;letter-spacing:.18em;color:#f0b98d;font-weight:700}.dfx-card b{display:block;font-size:22px;margin:2px 0}.dfx-card span{font-size:13px;opacity:.85}
+/* 變更（二百五十六）：電腦簡易版右欄沿用手機模板 A 時間軸 */
+.dk-gal .pa-tl{padding:4px 0 6px}
+.dk-gal .pa-r{display:grid;grid-template-columns:54px minmax(0,1fr);position:relative}
+.dk-gal .pa-r::before{content:"";position:absolute;left:61px;top:0;bottom:0;width:2px;background:rgba(120,90,60,.28)}
+.dk-gal .pa-r:first-child::before{top:10px}.dk-gal .pa-r:last-child::before{bottom:calc(100% - 12px)}
+.dk-gal .pa-r.tr::before{background:repeating-linear-gradient(#3e6a9e 0 5px,transparent 5px 9px)}
+.dk-gal .pa-t{font:800 14px/1.25 var(--font-body);text-align:right;padding:2px 14px 0 0;color:var(--color-text)}
+.dk-gal .pa-t small{display:block;font-weight:600;font-size:10.5px;color:var(--color-neutral-600,#8a7b6c)}
+.dk-gal .pa-d{position:absolute;left:55px;top:6px;width:14px;height:14px;border-radius:50%;border:3px solid var(--color-bg,#f5ead8)}
+.dk-gal .pa-b{padding:0 2px 16px 22px;min-width:0}
+.dk-gal .pa-r.sm .pa-b,.dk-gal .pa-r.tr .pa-b{padding-bottom:14px}
+.dk-gal .pa-big{position:relative;height:178px;border-radius:16px;overflow:hidden;background:var(--c) center/cover no-repeat;box-shadow:0 4px 14px rgba(91,58,26,.18);cursor:pointer}
+.dk-gal .pa-big.noim{height:110px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000))}
+.dk-gal .pa-big>i{position:absolute;right:14px;top:10px;font-size:34px;font-style:normal;opacity:.85}
+.dk-gal .pa-ov{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.62));color:#fff}
+.dk-gal .pa-ov b{display:block;font:800 17px/1.3 var(--font-body)}.dk-gal .pa-ov span{display:block;font-size:12px;opacity:.92;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-gal .pa-tg,.dk-gal .pa-now{position:absolute;top:10px;left:10px;font-style:normal;font:800 11px var(--font-body);background:rgba(255,255,255,.92);color:#5b3a1a;border-radius:8px;padding:3px 8px}
+.dk-gal .pa-now{left:auto;right:10px;background:var(--color-accent,#c67139);color:#fff}
+.dk-gal .pa-r.now .pa-d{box-shadow:0 0 0 4px rgba(198,113,57,.3)}
+.dk-gal .pa-r.now .pa-big{box-shadow:0 0 0 3px var(--color-accent,#c67139),0 4px 14px rgba(91,58,26,.18)}
+.dk-gal .pa-sm{font:700 14px/1.35 var(--font-body);padding-top:1px;cursor:pointer}
+.dk-gal .pa-go{display:inline-flex;gap:6px;align-items:center;font:700 12.5px/1.3 var(--font-body);color:#2f578a;background:#e2e9f0;border-radius:10px;padding:5px 10px;cursor:pointer}
+.dk-gal .pa-sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px;color:var(--color-neutral-600,#7a6b5c);margin-top:4px;font-weight:500}
+.dk-gal .pa-r.rs .hl-rs{margin:0}
+.dk-gal .pa-no{position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:12px;background:#2b1e14;color:#fff;font:800 12px/24px var(--font-body);text-align:center;font-style:normal}.dk-gal .pa-r.big:hover .pa-big,.dk-gal .pa-r.hov .pa-big{box-shadow:0 0 0 3px #c67139,0 6px 16px rgba(91,58,26,.22)}.dk-gal .pa-sm,.dk-gal .pa-r.tr .pa-b{cursor:pointer}.dk-gal .pa-r .hl-rs{margin:0}
+.dk-gal .pa-r.on .pa-big{box-shadow:0 0 0 3px #c0392b,0 6px 16px rgba(91,58,26,.22)}.dk-gal .pa-r.on .pa-sm,.dk-gal .pa-r.on .pa-go{outline:2px solid #c0392b;outline-offset:2px;border-radius:10px}
 </style>
 </head>
 <body>
@@ -6694,12 +6720,9 @@ function sbList(d){return actStops(d).map((s,i)=>({s,i})).filter(x=>x.s.k!=='選
 function sbImg(s){const R=stStore(s);if(R){const im=rsImgSrc(R);if(im)return im;}const k=s.card;if(!k||stayTBD(k))return '';const St=STAYS.find(x=>x.key===k),L=[].concat(IMG[k]||[]);if(St&&L.length)return L[St.hero||0]||L[0];return CARDS[k]?cardImg(k):'';}
 function sbShort(s){const R=stStore(s);if(R){const t=rsShortTxt(R);if(t)return t;}const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
 function sbDef(d,L){const N=nowInfo();if(N&&N.ti===APP.day){const ci=N.cur?N.cur.i:-1,ni=N.nxt?N.nxt.i:999;let at=-1;L.forEach((x,j)=>{if(x.i<=ci)at=j;});if(at<0)at=L.findIndex(x=>x.i>=ni);return Math.max(0,at);}return 0;}
-function renderPlan(){
-  const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
-  $a('maPhead').innerHTML=`
-  <div class="ph-top"><div><div class="ma-kick">熱海・伊豆・靜岡 · DAY ${d.n}/${DAYS.length}</div><div class="ph-date">${m}月${dd}日 週${d.wd}</div></div><div class="ph-act"><button class="rain-tg${APP.rain?' on':''}" data-rainbtn aria-pressed="${!!APP.rain}" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☔</i></span><span class="tx">${APP.rain?'雨備':'晴天'}</span></button><button class="ma-ibtn" data-go="map" aria-label="看地圖與完整時間軸">${ico('map')}</button></div></div>
-  <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
-  const S=actStops(d),H=hlList(d),N=nowInfo(),NT=N&&N.ti===APP.day?N:null;
+/* 變更（二百五十六）：模板 A 時間軸抽成共用，手機行程頁與電腦簡易版右欄都用（電腦版 o.dk：點了開左邊看板、大卡帶地圖號碼） */
+function paBody(d,o){
+  const S=actStops(d),H=hlList(d),N=nowInfo(),di=d.n-1,NT=N&&N.ti===di?N:null,dk=o&&o.dk,num=(o&&o.nums)||{};
   let curI=-1;if(NT){const ci=NT.cur?NT.cur.i:(NT.nxt?NT.nxt.i:-1);H.out.forEach((x,j)=>{if(x.i<=ci)curI=j;});if(curI<0)curI=0;}
   // 變更（二百四十三）：行程頁＝模板 A「一條連續時間軸」：景點是大照片卡，用餐、住宿、交通是一行小字；搭車那段線換藍色虛線
   const byI={},goI={};H.out.forEach(x=>{if(x.t==='go')(goI[x.i]=goI[x.i]||[]).push(x);else byI[x.i]=x;});
@@ -6708,11 +6731,18 @@ function renderPlan(){
   let body='';
   S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;const x=byI[i],c=KSTY[s.k]||KSTY['景點'],tm=/^\d/.test(s.t)?s.t:'',nw=x&&isNow(x)?' now':'';
     if(x&&x.t==='st'){const im=sbImg(s)||(x.r&&rsPhs(x.r)[0])||'',sh=sbShort(s);
-      body+=row(tm,s.dur,c[2],`<div class="pa-big${im?'':' noim'}" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}${x.tag?`<em class="pa-tg">${x.tag}</em>`:''}${nw?'<em class="pa-now">現在</em>':''}<div class="pa-ov"><b>${hlName(x)}</b>${sh?`<span>${sh}</span>`:''}</div></div>`,'big'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);}
+      body+=row(tm,s.dur,c[2],`<div class="pa-big${im?'':' noim'}" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}${x.tag?`<em class="pa-tg">${x.tag}</em>`:''}${nw?'<em class="pa-now">現在</em>':''}${dk&&num[locOf(s)]?`<em class="pa-no">${num[locOf(s)]}</em>`:''}<div class="pa-ov"><b>${hlName(x)}</b>${sh?`<span>${sh}</span>`:''}</div></div>`,'big'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
     else if(x&&x.t==='rs')body+=row(tm,'',c[2],hlRsBlock(d,x),'rs'+nw);
-    else if(x&&x.t==='tr'){const sub=(s.d||'').split(/[；。]/)[0];body+=row(tm,s.dur,'#3e6a9e',`<span class="pa-go">${x.ic} ${hlName(x)}</span>${sub?`<small class="pa-sub">${sub}</small>`:''}`,'tr'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);}
-    else body+=row(tm,s.dur,c[2],`<div class="pa-sm">${s.i||'・'} ${s.n}</div>`,'sm'+nw,` data-sbopen data-i="${i}" role="button" tabindex="0"`);
-    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',`<span class="pa-go">${g.ic} ${hlName(g)}</span>${g.g.gd?`<small class="pa-sub">${g.g.gd}</small>`:''}`,'tr'+(isNow(g)?' now':''),' data-sbgo role="button" tabindex="0"');});});
+    else if(x&&x.t==='tr'){const sub=(s.d||'').split(/[；。]/)[0];body+=row(tm,s.dur,'#3e6a9e',`<span class="pa-go">${x.ic} ${hlName(x)}</span>${sub?`<small class="pa-sub">${sub}</small>`:''}`,'tr'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
+    else body+=row(tm,s.dur,c[2],`<div class="pa-sm">${s.i||'・'} ${s.n}</div>`,'sm'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);
+    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',`<span class="pa-go">${g.ic} ${hlName(g)}</span>${g.g.gd?`<small class="pa-sub">${g.g.gd}</small>`:''}`,'tr'+(isNow(g)?' now':''),dk?'':' data-sbgo role="button" tabindex="0"');});});
+  return {body,curI};}
+function renderPlan(){
+  const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
+  $a('maPhead').innerHTML=`
+  <div class="ph-top"><div><div class="ma-kick">熱海・伊豆・靜岡 · DAY ${d.n}/${DAYS.length}</div><div class="ph-date">${m}月${dd}日 週${d.wd}</div></div><div class="ph-act"><button class="rain-tg${APP.rain?' on':''}" data-rainbtn aria-pressed="${!!APP.rain}" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☔</i></span><span class="tx">${APP.rain?'雨備':'晴天'}</span></button><button class="ma-ibtn" data-go="map" aria-label="看地圖與完整時間軸">${ico('map')}</button></div></div>
+  <div class="ma-week">${DAYS.map((x,i)=>`<button data-day="${i}" class="${i===APP.day?'on':''}${i===ti?' today':''}" aria-label="Day ${x.n}"><span>${x.wd}</span><b>${x.date.split('/')[1]}</b></button>`).join('')}</div>`;
+  const {body,curI}=paBody(d);
   $a('maPlan').innerHTML=`
   <div class="sb-ti"><b>${d.title}${APP.rain&&d.rainStops?'<em class="rn-tag">雨備版</em>':''}</b><button class="wts" data-wxtog data-wxt="${d.n}" aria-label="天氣">${wxTiles(d)}</button></div>
   <div class="wxd" data-wxd="${d.n}" hidden>${wxDetail(d)}</div>
@@ -7784,7 +7814,7 @@ function deskInit(){
     const card=(x,w)=>{const s=x.s,im=dkStopImgs(s)[0],n=nums[x.L];return `<button type="button" class="dk-gc${w?' wide':''}" data-gsi="${x.i}" data-k="${x.L||''}"><div class="im"${im?` style="background-image:url('${im}')"`:''}>${im?'':s.i||'📍'}</div>${n?`<span class="no">${n}</span>`:''}${x.tag?`<span class="op">${x.tag}</span>`:''}<div class="tx"><b>${x.r?hlName(x):dkName(s)}</b><span>${dkTm(s)}${dkShort(s)?'・'+dkShort(s):''}</span></div></button>`;};
     const gtr=x=>x.t==='rs'?hlRsBlock(d,x):`<div class="dk-gtr" style="--c:${x.c}"${x.t==='go'?'':` data-gsi="${x.i}"`}><span class="ic">${x.ic}</span><div><b>${hlName(x)}</b><small>${hlTime(x)}${x.t==='go'&&x.g.gd?' · '+x.g.gd:''}</small></div>${x.tag?`<em>${x.tag}</em>`:''}</div>`;
     const keep=new Set(it.map(x=>x.i)),all=hlList(d),L2=all.out.filter(x=>x.t==='go'||keep.has(x.i)),stc=(x,w)=>{const y=it.find(z=>z.i===x.i)||x;return y.t==='tr'||y.t==='rs'?gtr(y):card(y,w);};
-    let body=hlGroups(L2).map(g=>`<div class="dk-gg">${g.h}</div><div class="dk-gw">${hlRuns(g.L.map(x=>x.t==='tr'?Object.assign({},x,{t:'tr'}):x),stc,gtr)}</div>`).join('');const hid=[...new Set(all.hid)];if(hid.length)body+=`<p class="dk-ghid">已省略 ${hid.length} 項：${hid.slice(0,6).join('、')}${hid.length>6?'…':''}・切到「規劃」看完整行程</p>`;
+    let body=`<div class="pa-tl">${paBody(d,{dk:1,nums}).body||'<p class="mute">這天沒有特別的行程。</p>'}</div>`;const hid=[...new Set(all.hid)];if(hid.length)body+=`<p class="dk-ghid">已省略 ${hid.length} 項：${hid.slice(0,6).join('、')}${hid.length>6?'…':''}・切到「規劃」看完整行程</p>`;
     return `<div class="dk-gh"><small>DAY ${d.n}・${d.date}（${d.wd}）</small><h2>${d.title}</h2><nav class="dk-gdp" aria-label="換天">${DAYS.map(x=>`<a href="#day${x.n}"${x.n===d.n?' class="on"':''}>D${x.n}</a>`).join('')}</nav>
       <div class="dk-gbt"><button type="button" class="rain-tg dk-rtg" data-dkrain aria-pressed="false" aria-label="切換雨備模式"><span class="ic"><i class="sun">☀</i><i class="rain">☂</i></span><span class="tx">晴天</span></button><span class="dk-bp" data-wxs="${d.n}">${wxPillTxt(d)}</span><button type="button" class="dk-bp" data-jrgo="${d.n-1}" title="這天的旅途傳記">✍ 傳記 ${jrCnt(d.n)||''}</button></div></div>${body||'<p class="mute" style="margin:20px 4px">這天主要在移動，沒有特別的景點。</p>'}`;}
   function dkPanelHTML(d,S,si,gi){const s=S[si];const top=`<div class="dk-ph"><button type="button" data-pclose>‹ 今天的行程</button><button type="button" data-pclose aria-label="關閉">✕</button></div>`;
@@ -7801,7 +7831,7 @@ function deskInit(){
     return top+`<div class="dk-pb"><div class="dk-ctx">${cx(pv)}${cx(si,1)}${cx(nx)}</div><h3>${s.n}</h3>${c&&c.name&&c.name!==s.n?`<div class="jp">${c.name}${c.jp?' · '+c.jp:''}</div>`:''}<span class="dk-ptm">🕘 ${dkTm(s)}${s.dur?' · 停留 '+s.dur:''}</span>
       ${ims.length?`<div class="dk-pgrid">${ims.slice(0,5).map(x=>`<b data-pbig2="${x}" style="background-image:url('${x}')"></b>`).join('')}</div>`:''}${gn||s.d?`<p class="dk-pd">${gn}${s.d||''}</p>`:''}
       ${c&&c.info&&c.info.length?`<dl class="dk-pdl">${c.info.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`:''}${go?`<div class="dk-psm">往下一站</div>${go}`:''}${act}</div>`;}
-  function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po')||DKVM==='s')return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(400,Math.max(300,innerWidth*.26)):440);
+  function dkFit(lay){lay.classList.remove('acol');if(!lay.classList.contains('po')||DKVM==='s')return;const vw=lay.clientWidth,col=DKCOL[DKVM]?0:(DKVM==='s'?Math.min(460,Math.max(360,innerWidth*.31)):440);
     let pw=Math.min(400,vw*.6-col);if(pw<320){lay.classList.add('acol');pw=Math.min(400,vw*.6);}lay.style.setProperty('--pw',Math.round(pw)+'px');} // 地圖至少佔 40%：放不下就先把右欄收起來
   function dkFocusMap(n,o={}){const d=DAYS[n-1],Z=DZ[n],lay=document.querySelector(`.dk-map[data-day="${n}"]`).closest('.dk-dayl');if(!Z||!Z.svg||!lay._sel)return;
     Z.svg.classList.add('pm');const S=actStops(d),sl=lay._sel;mapFocus(Z,d,S,sl.si,sl.gi,Object.assign({ppk:110,D:o.noAnim?1:460},dkVis(lay,Z)));
@@ -7817,21 +7847,21 @@ function deskInit(){
       const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);return;}
     if(DKVM==='s'){lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;clearTimeout(lay._ct);lay.classList.remove('closing');
       const box=lay.querySelector('.dk-map');lay.style.setProperty('--pw',Math.round(Math.min(400,box.clientWidth*.6-32))+'px');void pn.offsetWidth;lay.classList.add('po');
-      sec.querySelectorAll('.dk-gc').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.dk-gc[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
+      sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.pa-r[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
       dkFocusMap(n);return;}
     lay._sel={si,gi};pn.innerHTML=dkPanelHTML(d,S,si,gi);pn.hidden=false;pn.scrollTop=0;lay.classList.add('po');dkFit(lay);
     sec.querySelectorAll('.tl li.sel').forEach(x=>x.classList.remove('sel'));const li=sec.querySelector(`.tl li[data-si="${si}"]${gi==null?':not([data-gi])':`[data-gi="${gi}"]`}`);if(li){li.classList.add('sel');li.scrollIntoView({block:'nearest',behavior:'smooth'});}
-    sec.querySelectorAll('.dk-gc').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.dk-gc[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
+    sec.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(x=>x.classList.toggle('on',+x.dataset.gsi===si));const gc=sec.querySelector(`.pa-r[data-gsi="${si}"]`);if(gc)gc.scrollIntoView({block:'nearest',behavior:'smooth'});
     const box=lay.querySelector('.dk-map');if(DKW[n]!==box.clientWidth+'x'+box.clientHeight)dkMapBuild(n,{quiet:1,nofocus:1});dkFocusMap(n);}
   /* 簡易版浮動卡片（變更（一百八十五））：開關不重畫地圖；地圖可見區＝卡片右邊那塊；關掉時地圖留在原地，只把地標換回照片 */
   function dkVis(lay,Z){const pw=parseFloat(getComputedStyle(lay).getPropertyValue('--pw'))||400,BW=Z.BW;if(!lay.classList.contains('po')||DKVM!=='s')return {vw:BW-130,vh:Z.BH-90};
     const L=pw+16;return {vw:BW-L-130,vh:Z.BH-90,fx:(L+(BW-L)/2)/BW};}
   function dkSoftClose(sec){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl'),pn=lay.querySelector('.dk-pnl');lay.classList.remove('po');lay.classList.add('closing');lay._sel=null;
     clearTimeout(lay._ct);lay._ct=setTimeout(()=>{lay.classList.remove('closing');},360);
-    sec.querySelectorAll('.dk-gc.on').forEach(x=>x.classList.remove('on'));const Z=DZ[n];if(Z&&Z.svg){rideLeg(Z,null);const svg=Z.svg;svg.classList.remove('pm');svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));mapClearSel(svg);Z.apply();try{layoutLabels(svg);}catch(_){}}} // 地圖留在原地，只把地標換回照片
+    sec.querySelectorAll('.pa-r.on').forEach(x=>x.classList.remove('on'));const Z=DZ[n];if(Z&&Z.svg){rideLeg(Z,null);const svg=Z.svg;svg.classList.remove('pm');svg.querySelectorAll('.mk.pk').forEach(g=>g.classList.remove('pk'));mapClearSel(svg);Z.apply();try{layoutLabels(svg);}catch(_){}}} // 地圖留在原地，只把地標換回照片
   function dkClose(sec,quiet){const n=+sec.id.slice(3),lay=sec.querySelector('.dk-dayl');if(!lay)return;
     if(DKVM==='s'&&!quiet&&lay.classList.contains('po')){dkSoftClose(sec);return;}const was=!!lay._sel;lay._sel=null;const pn=lay.querySelector('.dk-pnl');pn.hidden=true;lay.classList.remove('po','acol');
-    sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));sec.querySelectorAll('.dk-gc.on,.dk-opl .opc.on').forEach(x=>x.classList.remove('on'));
+    sec.querySelectorAll('.tl li.sel,.tl li.xo').forEach(x=>x.classList.remove('sel','xo'));sec.querySelectorAll('.pa-r.on,.dk-opl .opc.on').forEach(x=>x.classList.remove('on'));
     if(!quiet&&was){if(DZ[n]&&DZ[n].svg)rideLeg(DZ[n],null);dkMapBuild(n,{quiet:1});}}
   function dkRelayout(){const m=/^day(\d)$/.exec(cur||'');if(!m)return;const sec=document.getElementById('day'+m[1]),lay=sec&&sec.querySelector('.dk-dayl');if(!lay)return;dkFit(lay);dkMapBuild(+m[1],{quiet:1});}
   document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;let el;
@@ -7847,10 +7877,10 @@ function deskInit(){
     if(el=t.closest('.dk-opl [data-dosi]')){dkOpen(el.closest('.day'),+el.dataset.dosi);return;}});
   addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.dk-map .mk-a[data-k]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return;}if(e.key!=='Escape')return;const m=/^day(\d)$/.exec(cur||'');if(!m||!document.getElementById('modal').hidden||!document.getElementById('lb').hidden)return;const sec=document.getElementById('day'+m[1]);if(sec)dkClose(sec);},true);
   document.addEventListener('scroll',e=>{const g=e.target;if(!g.classList||!g.classList.contains('dk-gal'))return;clearTimeout(g._t);g._t=setTimeout(()=>{const sec=g.closest('.day'),n=+sec.id.slice(3),Z=DZ[n];if(!Z||!Z.svg||Z.svg.classList.contains('pm'))return;
-    const top=g.getBoundingClientRect().top+90;let best=null;g.querySelectorAll('.dk-gc').forEach(c=>{if(c.getBoundingClientRect().top<top+120)best=c;});dkHov(Z.svg,best&&best.dataset.k);},60);},true);
+    const top=g.getBoundingClientRect().top+90;let best=null;g.querySelectorAll('.dk-gal .pa-r[data-gsi]').forEach(c=>{if(c.getBoundingClientRect().top<top+120)best=c;});dkHov(Z.svg,best&&best.dataset.k);},60);},true);
   function dkHov(svg,k){svg.querySelectorAll('.mk.hov').forEach(x=>x.classList.remove('hov'));if(!k)return;const g=svg.querySelector(`.mk[data-key="${k}"]`);if(g){g.classList.add('hov');mapFront(g);}}
   DAYS.forEach(d=>{const g=document.querySelector(`#day${d.n} .dk-gal`);if(g)g.innerHTML=dkGalHTML(d);});
-  document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.dk-gc');if(!c)return;const sec=c.closest('.day'),Z=DZ[+sec.id.slice(3)];if(Z&&Z.svg&&!Z.svg.classList.contains('pm'))dkHov(Z.svg,c.dataset.k);});
+  document.addEventListener('mouseover',e=>{const c=e.target.closest&&e.target.closest('.dk-gal .pa-r[data-gsi]');if(!c)return;const sec=c.closest('.day'),Z=DZ[+sec.id.slice(3)];if(Z&&Z.svg&&!Z.svg.classList.contains('pm'))dkHov(Z.svg,c.dataset.k);});
   /* 電腦版雨備：每天標題列一顆按鈕，全部一起切換（和手機同一個 izu-rain），時刻表、地圖都換成雨天版（變更（一百三十三）） */
   function dkRain(anim){const on=!!APP.rain;document.documentElement.classList.toggle('rainy-ui',on);
     if(anim){document.documentElement.classList.add('dk-theming');setTimeout(()=>document.documentElement.classList.remove('dk-theming'),700);}
