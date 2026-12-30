@@ -2745,6 +2745,8 @@ html.dk.dk-vp .dk-tl .tl li.sel .h,html.dk.dk-vp .dk-tl .tl li.sel .t,html.dk.dk
 html.dk.dk-vp .dk-tl .tl li.sel .i::after{border-color:#6b4832}
 html.dk.dk-vp .dk-tl .tl .x,html.dk.dk-vp .dk-tl .tl li .xv,html.dk.dk-vp .dk-tl .tl li .rsl,html.dk.dk-vp .dk-tl .tl li .stbf{display:none!important}
 .tl .xh{display:none}html.dk.dk-vp .dk-tl .tl li.xo .xh{display:block;margin-top:5px;font-size:12.5px;color:#fbf1e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 變更（二百五十九） */
+#mapp .pa-tt,.dk-gal .pa-tt{display:block;margin-top:4px;font:600 12.5px/1.3 var(--font-body);color:#6b5a48}
 </style>
 </head>
 <body>
@@ -6764,21 +6766,26 @@ function sbImg(s){const R=stStore(s);if(R){const im=rsImgSrc(R);if(im)return im;
 function sbShort(s){const R=stStore(s);if(R){const t=rsShortTxt(R);if(t)return t;}const c=s.card&&CARDS[s.card];if(c&&c.short&&!stayRgOfCard(s.card))return c.short;return (s.d||'').split(/[；。]/)[0];}
 function sbDef(d,L){const N=nowInfo();if(N&&N.ti===APP.day){const ci=N.cur?N.cur.i:-1,ni=N.nxt?N.nxt.i:999;let at=-1;L.forEach((x,j)=>{if(x.i<=ci)at=j;});if(at<0)at=L.findIndex(x=>x.i>=ni);return Math.max(0,at);}return 0;}
 /* 變更（二百五十六）：模板 A 時間軸抽成共用，手機行程頁與電腦簡易版右欄都用（電腦版 o.dk：點了開左邊看板、大卡帶地圖號碼） */
+/* 變更（二百五十九）：簡易版交通只列 出發時間・抵達時間・搭什麼 */
+function trInfo(nm,t,dur,nx){nm=String(nm||'');let v=nm;if(/→/.test(v)&&/\u3000/.test(v))v=v.split('\u3000').pop();v=v.replace(/^搭/,'').split(/[，,（(]|前往|到|回/)[0].trim()||nm;
+  let a='';const m1=/約\s*(\d\d?:\d\d)\s*到/.exec(nm),m2=/→.*?(\d\d?:\d\d)/.exec(nm);if(m1)a=m1[1];else if(m2)a=m2[1];else if(t&&/^\d/.test(t)){if(dur)a=tlEnd(t,dur)||'';else{const md=/約\s*(?:(\d+)\s*小時)?\s*(?:(\d+)\s*分)?/.exec(nm);if(md&&(md[1]||md[2]))a=tlEnd(t,(md[1]?md[1]+' 小時 ':'')+(md[2]?md[2]+' 分':''))||'';}}
+  if(!a&&nx)a=nx;return {v,a};}
+function paTr(ic,nm,t,dur,nx){const I=trInfo(nm,t,dur,nx);return `<span class="pa-go">${ic} ${I.v}</span>${/^\d/.test(t||'')?`<small class="pa-tt">${t} 出發${I.a?` → ${I.a} 抵達`:''}</small>`:''}`;}
 function paBody(d,o){
   const S=actStops(d),H=hlList(d),N=nowInfo(),di=d.n-1,NT=N&&N.ti===di?N:null,dk=o&&o.dk,num=(o&&o.nums)||{};
   let curI=-1;if(NT){const ci=NT.cur?NT.cur.i:(NT.nxt?NT.nxt.i:-1);H.out.forEach((x,j)=>{if(x.i<=ci)curI=j;});if(curI<0)curI=0;}
   // 變更（二百四十三）：行程頁＝模板 A「一條連續時間軸」：景點是大照片卡，用餐、住宿、交通是一行小字；搭車那段線換藍色虛線
   const byI={},goI={};H.out.forEach(x=>{if(x.t==='go')(goI[x.i]=goI[x.i]||[]).push(x);else byI[x.i]=x;});
-  const isNow=x=>curI>=0&&H.out[curI]===x;
+  const isNow=x=>curI>=0&&H.out[curI]===x,nxT=i=>{for(let k=i+1;k<S.length;k++){const z=S[k];if(z.k!=='選項'&&z.k!=='提醒'&&/^\d/.test(z.t))return z.t;}return '';};
   const row=(t,dur,col,body,cls,attr)=>`<div class="pa-r${cls?' '+cls:''}"${attr||''}><div class="pa-t">${t||''}${dur?`<small>${dur}</small>`:''}</div><i class="pa-d" style="background:${col}"></i><div class="pa-b">${body}</div></div>`;
   let body='';
   S.forEach((s,i)=>{if(s.k==='選項'||s.k==='提醒')return;const x=byI[i],c=KSTY[s.k]||KSTY['景點'],tm=/^\d/.test(s.t)?s.t:'',nw=x&&isNow(x)?' now':'';
     if(x&&x.t==='st'){const im=sbImg(s)||(x.r&&rsPhs(x.r)[0])||'',sh=sbShort(s);
       body+=row(tm,s.dur,c[2],`<div class="pa-big${im?'':' noim'}" style="--c:${c[2]};${im?`background-image:url('${im}')`:''}">${im?'':`<i>${s.i||'📍'}</i>`}${x.tag?`<em class="pa-tg">${x.tag}</em>`:''}${nw?'<em class="pa-now">現在</em>':''}${dk&&num[locOf(s)]?`<em class="pa-no">${num[locOf(s)]}</em>`:''}<div class="pa-ov"><b>${hlName(x)}</b>${sh?`<span>${sh}</span>`:''}</div></div>`,'big'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
     else if(x&&x.t==='rs')body+=row(tm,'',c[2],hlRsBlock(d,x),'rs'+nw);
-    else if(x&&x.t==='tr'){const sub=(s.d||'').split(/[；。]/)[0];body+=row(tm,s.dur,'#3e6a9e',`<span class="pa-go">${x.ic} ${hlName(x)}</span>${sub?`<small class="pa-sub">${sub}</small>`:''}`,'tr'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
+    else if(x&&x.t==='tr'){body+=row(tm,'','#3e6a9e',/🔑/.test(x.ic||s.i||'')?`<span class="pa-go">${x.ic} ${hlName(x)}</span>`:paTr(x.ic,hlName(x),tm,s.dur,nxT(i)),'tr'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);}
     else body+=row(tm,s.dur,c[2],`<div class="pa-sm">${s.i||'・'} ${s.n}</div>`,'sm'+nw,`${dk?` data-gsi="${i}" data-k="${locOf(s)||''}"`:` data-sbopen data-i="${i}"`} role="button" tabindex="0"`);
-    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',`<span class="pa-go">${g.ic} ${hlName(g)}</span>${g.g.gd?`<small class="pa-sub">${g.g.gd}</small>`:''}`,'tr'+(isNow(g)?' now':''),dk?'':' data-sbgo role="button" tabindex="0"');});});
+    (goI[i]||[]).forEach(g=>{body+=row(g.g.at||'','','#3e6a9e',paTr(g.ic,hlName(g),g.g.at||'','',nxT(i)),'tr'+(isNow(g)?' now':''),dk?'':' data-sbgo role="button" tabindex="0"');});});
   return {body,curI};}
 function renderPlan(){
   const d=DAYS[APP.day],ti=todayIdx(),[m,dd]=d.date.split('/');APP.sbi=APP.sbi||{};
