@@ -4588,7 +4588,7 @@ async function rsPriLoad(){if(RSP.st==='loading')return;RSP.st='loading';
     try{const mr=await fetch(TT.db+'trips/'+TT.trip+'/members?key='+TT.key+'&pageSize=100&mask.fieldPaths=name',{headers:{Authorization:'Bearer '+tok}});
       if(mr.ok){const mj=await mr.json(),mem={};for(const d of mj.documents||[]){const n=(((d.fields||{}).name||{}).stringValue)||'';if(n)mem[d.name.split('/').pop()]=n;}
         const ch=JSON.stringify(mem)!==JSON.stringify(RSP.mem);RSP.mem=mem;lsSet('izu-mem',mem);if(ch){rsFetchFam();if(RSFP.st==='ok')rsFamLoad();}}}catch(e){}
-    if(RSP.own){rsScrub(tok);rsUnslot(tok);}}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';if(Object.keys(RSP.mem).length){RSP.mem={};lsSet('izu-mem',{});rsFetchFam();}}
+    if(RSP.own){rsScrub(tok);} /* 變更（二百六十五）：rsUnslot 是 12/29 的一次性整理，原本每次開頁都跑、會把新加的候選清掉，已停用 */}catch(e){RSP.can=false;RSP.own=false;RSP.st='no';if(Object.keys(RSP.mem).length){RSP.mem={};lsSet('izu-mem',{});rsFetchFam();}}
   RSP.t=Date.now();rsRefresh();}
 function rsAiUrl(a){a=String(a||'').trim().replace(/^["'\s]+|["'\s]+$/g,'');if(a&&!/^https?:\/\//i.test(a))a='https://'+a;return /^https:\/\/[^\s"<>]+$/.test(a)?a:'';}
 function rsAiBox(s1){if(RSP.ai)return `<div class="aib${s1?' big':''}"><button type="button" data-rseai>🔍 自動查資料</button><small>${s1?'從 Google 地圖抓營業時間、公休、評分、最多 10 張照片（招牌菜當封面），再上網補 Tabelog、招牌菜、價位，約 20–60 秒':'從 Google 地圖和網路補資料，只會填空白的欄位'}</small></div><div class="gp aip" id="rseAi" hidden></div>`;
