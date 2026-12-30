@@ -2706,6 +2706,28 @@ html.app #maRoute{transition:height .34s cubic-bezier(.22,.9,.25,1)}html.app #ma
 .dk-gal .pa-r.rs .hl-rs{margin:0}
 .dk-gal .pa-no{position:absolute;top:10px;right:10px;min-width:24px;height:24px;border-radius:12px;background:#2b1e14;color:#fff;font:800 12px/24px var(--font-body);text-align:center;font-style:normal}.dk-gal .pa-r.big:hover .pa-big,.dk-gal .pa-r.hov .pa-big{box-shadow:0 0 0 3px #c67139,0 6px 16px rgba(91,58,26,.22)}.dk-gal .pa-sm,.dk-gal .pa-r.tr .pa-b{cursor:pointer}.dk-gal .pa-r .hl-rs{margin:0}
 .dk-gal .pa-r.on .pa-big{box-shadow:0 0 0 3px #c0392b,0 6px 16px rgba(91,58,26,.22)}.dk-gal .pa-r.on .pa-sm,.dk-gal .pa-r.on .pa-go{outline:2px solid #c0392b;outline-offset:2px;border-radius:10px}
+/* 變更（二百五十七）：電腦規劃版 A「乾淨行程表」 */
+html.dk.dk-vp .dk-tl .dk-ban{height:auto;background:none!important;color:#2b1e14;padding:16px 22px 6px}
+html.dk.dk-vp .dk-tl .dk-ban small{color:#c67139;opacity:1;text-shadow:none}html.dk.dk-vp .dk-tl .dk-ban h2{color:#2b1e14;text-shadow:none;font-size:21px;margin:2px 0 4px}
+html.dk.dk-vp .dk-tl .dk-ban p{display:none}html.dk.dk-vp .dk-tl .dk-bch{margin-top:4px;gap:6px;flex-wrap:wrap}
+html.dk.dk-vp .dk-tl .dk-bp,html.dk.dk-vp .dk-tl .dk-hd .dk-rtg{background:transparent;color:#6b5a48;font-weight:600;font-size:12px;padding:0 6px 0 0;height:22px}
+html.dk.dk-vp .dk-tl .dk-hd .dk-rtg .ic{width:18px;height:18px}
+html.dk.dk-vp .dk-tl .dk-dp{padding:8px 22px;box-shadow:none}html.dk.dk-vp .dk-tl .dk-dp a{padding:4px 0;font-size:12px;background:#efe3d0;color:#7a6a58}html.dk.dk-vp .dk-tl .dk-dp a small{display:none}html.dk.dk-vp .dk-tl .dk-dp a.on{background:#2b1e14;color:#fff}
+html.dk.dk-vp .dk-tl .tl li{grid-template-columns:46px 22px minmax(0,1fr) auto}
+html.dk.dk-vp .dk-tl .tl .h{font-size:15px;font-weight:700}html.dk.dk-vp .dk-tl .tl .h .hi{display:none}html.dk.dk-vp .dk-tl .tl li .xv{color:#b3a28e;font-size:12px}
+html.dk.dk-vp .dk-tl .tl .km{display:block;font-size:12px;color:#9a8a78;margin-top:1px}
+html.dk.dk-vp .dk-tl .tl .fxt{font-style:normal;font-size:11px;font-weight:700;background:#5f7146;color:#fff;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+html.dk.dk-vp .dk-tl .tl .tth{display:block;width:58px;height:58px;border-radius:12px;background:#e9dcc6 center/cover no-repeat;margin:8px 0 8px 10px;align-self:start;box-shadow:0 1px 4px rgba(60,40,20,.15)}
+html.dk.dk-vp .dk-tl .tl li:not(.xo) .rsl,html.dk.dk-vp .dk-tl .tl li:not(.xo) .stbf{display:none}
+html.dk.dk-vp .dk-tl .tl .x .xgo{display:none}
+html.dk.dk-vp .dk-tl .tl li.mvl{cursor:default;pointer-events:none;grid-template-columns:46px 22px minmax(0,1fr)}
+html.dk.dk-vp .dk-tl .tl li.mvl .t{font-size:11px;font-weight:600;color:#b3a28e;padding:2px 0}
+html.dk.dk-vp .dk-tl .tl li.mvl .i{min-height:20px}html.dk.dk-vp .dk-tl .tl li.mvl .i::after{display:none}
+html.dk.dk-vp .dk-tl .tl li.mvl>span:last-child{padding:2px 0;font-size:12px;color:#7d6d5c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.dk.dk-vp .dk-tl .tl li.tr>span:nth-child(3){background:none;border:0;padding:9px 6px 9px 0;margin:0}
+html.dk.dk-vp .dk-tl .tl li.sel>span:nth-child(3){background:none;box-shadow:none;padding-left:0;margin:0}
+html.dk.dk-vp .dk-tl .tl li.sel{background:#fff;box-shadow:inset 3px 0 0 #c67139;border-radius:0 10px 10px 0}
+html.dk.dk-vp .dk-tl .tl li.rc>span:nth-child(3){background:none;padding-left:0}html.dk.dk-vp .dk-tl .tl li.rc{background:linear-gradient(90deg,#e3ebf4,transparent 80%)}
 </style>
 </head>
 <body>
@@ -3385,7 +3407,7 @@ function foldGos(S){const hide=new Set(),notes={};let pend=[];
 function tlEnd(t,dur){if(!/^\d\d?:\d\d$/.test(t||'')||!dur)return '';const h=(/(\d+)\s*小時/.exec(dur)||[0,0])[1],m=(/(\d+)\s*分/.exec(dur)||[0,0])[1],x=(+t.split(':')[0])*60+(+t.split(':')[1])+h*60+(+m);
   return (!h&&!m)?'':String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0');}
 const tlTr=i=>['🚄','🚆','🚃','🚇','✈','🚡','🚌'].includes(i); // 搭車類（新幹線、踊子、地鐵、飛機、纜車、巴士）
-function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({op:s.k==='選項',t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'?rsMealOf(s.t):'',k:s.k,e:tlEnd(s.t,s.dur),tr:s.k==='交通'&&!(s.go||[]).length&&tlTr(s.i)});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({op:s.k==='選項',t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi,k:'交通',tr:tlTr(g.i)});});});return o;}
+function stopsToTl(S){const o=[],F=foldGos(S);S.forEach((s,si)=>{const nt=(F.notes[si]||[]).map(t=>`<span class="xgo">${t}</span>`).join('');o.push({op:s.k==='選項',t:s.t,i:s.i||'📍',h:s.n,x:nt+(s.d||''),card:s.card&&CARDS[s.card]?s.card:'',si,ci:!!(s.card&&/check-in/i.test(s.n)),fm:s.k==='美食'?rsMealOf(s.t):'',k:s.k,e:tlEnd(s.t,s.dur),tr:s.k==='交通'&&!(s.go||[]).length&&tlTr(s.i),dur:s.dur||'',mv:F.notes[si]||[],rs:s.rs||'',rsid:s.rsid||''});(s.go||[]).forEach((g,gi)=>{if(!F.has(si,gi))o.push({op:s.k==='選項',t:g.at||'',i:g.i,h:g.t,x:g.gd||'',move:1,si,gi,k:'交通',tr:tlTr(g.i)});});});return o;}
 /* 雨天版和晴天版比對（變更（一百四十一））：每一列標「雨天新增／改時間」，並列出晴天有、雨天取消的站 */
 function rainDiff(d){if(!d.rainStops)return null;const nm=x=>String(x.n||'').replace(/（[^）]*）/g,'').trim(),SU=d.stops.filter(s=>s.k!=='選項'&&s.k!=='提醒'),
   sn=new Map(d.stops.map(s=>[nm(s),s])),rn=new Set(d.rainStops.map(nm)),chg={};
@@ -4160,11 +4182,14 @@ function bgRow(ls){
   return '<div class="mapbg"><b>圖中鐵道</b>'+ls.map(L=>'<span class="lg"><i style="border-color:'+L.c+'"></i>'+L.n+'</span>').join('')+'</div>';
 }
 /* 時刻表一列一列的 HTML（電腦版雨備切換時重畫，變更（一百三十三）） */
-function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return `<li class="${r.move?'move':''}${r.op?' opt':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${r.h}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${tlXps(r)}${r.card?`<span class="xlk">${typeof gUrl==='function'&&gUrl(r.card)?`<a class="xg" href="${gUrl(r.card)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}<a class="xl2" data-xcard="${r.card}">看完整介紹 ›</a></span>`:''}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span>${tlTh(r)}</li>`;}).join('');}
+/* 變更（二百五十七）：規劃版 A「乾淨行程表」：收起來的短程移動拆成兩站之間的灰色小字（li.mvl），每站多一行「分類・停留」 */
+function tlMv(r){return (r.mv||[]).map(t=>{const x=String(t).replace(/<[^>]+>/g,'').replace(/^之後\s*/,''),m=/^(\S+)\s+(\d\d:\d\d)\s*出發・(.*?)[\u3000]\s*(.*)$/.exec(x);
+  const ic=m?m[1]:'',at=m?m[2]:'',rt=m?m[4]:x,sh=rt.split(/[；（]/)[0]||rt;return `<li class="mvl" aria-hidden="true"><span class="t">${at}</span><span class="i"></span><span title="${x.replace(/"/g,'&quot;')}">${ic} ${sh}</span></li>`;}).join('');}
+function tlLis(d,tl,RC){return tl.map(r=>{const hx=r.x||r.card,rc=RC&&!r.move&&RC[r.si];return (r.move?'':tlMv(r))+`<li class="${r.move?'move':''}${r.op?' opt':''}${hx?' hx':''}${rc?' rc':''}${r.tr?' tr':''}" data-k="${r.k||''}" data-si="${r.si}"${r.gi!=null?` data-gi="${r.gi}"`:''}${hx?' tabindex="0"':''}><span class="t">${r.t}${r.e?`<small class="te">–${r.e}</small>`:''}</span><span class="i">${r.i}</span><span><div class="h"><em class="hi">${r.i}</em>${r.h}${r.rs==='fix'?'<em class="fxt">✓ 已定</em>':''}${hx?'<i class="xv">⌄</i>':''}${rcTag(rc)}</div>${r.move||r.tr||r.k==='交通'?'':`<small class="km">${r.k||''}${r.dur?'・停留 '+r.dur:''}</small>`}${r.ci?`<span class="stbf" data-card="${r.card}"></span>`:''}${r.fm?`<span class="rsl" data-rsl="${d.n}|${r.fm}"></span>`:''}${hx?`<div class="x">${r.x}${tlXps(r)}${r.card?`<span class="xlk">${typeof gUrl==='function'&&gUrl(r.card)?`<a class="xg" href="${gUrl(r.card)}" target="_blank" rel="noopener noreferrer">📍 Google 地圖</a>`:''}<a class="xl2" data-xcard="${r.card}">看完整介紹 ›</a></span>`:''}${r.card?`<a class="xl" data-xcard="${r.card}">看完整介紹 ›</a>`:''}</div>`:''}</span>${tlTh(r)}</li>`;}).join('');}
 /* 規劃版時間軸（變更（一百八十四），使用者選 G）：每列右邊一張小圖，展開時多三張小照片＋Google 地圖連結 */
 function tlImgs(k){if(!k)return [];let L=[].concat(IMG[k]||[]);try{const St=STAYS.find(x=>x.key===k);if(St&&L.length){const h=St.hero||0;L=[L[h]].concat(L.filter((_,j)=>j!==h));}}catch(_){}
   if(!L.length&&CARDS[k]){try{const w=cardImg(k);if(w)L=[w];}catch(_){}}return L;}
-function tlTh(r){if(r.move||!r.card)return '';const u=tlImgs(r.card)[0];return u?`<b class="tth" style="background-image:url('${u}')"></b>`:'';}
+function tlTh(r){if(r.move)return '';let u='';if(r.rsid){try{const R=rsFind(r.rsid),B=R&&(rsBase(R)||R);if(B)u=rsImgSrc(B);}catch(_){}}if(!u&&r.card){let tbd=false;try{tbd=stayTBD(r.card);}catch(_){}if(!tbd)try{u=tlImgs(r.card)[0];}catch(_){}}return u?`<b class="tth" style="background-image:url('${u}')"></b>`:'';}
 function tlXps(r){if(r.move||!r.card)return '';const L=tlImgs(r.card).slice(0,3);return L.length>1?`<span class="xps">${L.map(u=>`<b class="xph" data-xcard="${r.card}" style="background-image:url('${u}')"></b>`).join('')}</span>`:'';}
 const daysEl=document.getElementById('days');
 const dayBlocks=DAYS.map(d=>{
