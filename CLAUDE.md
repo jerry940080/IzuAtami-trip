@@ -2813,6 +2813,11 @@ Day 2 取車、Day 4 還車（晴雨）改名「豐田租車取車／還車（�
 - 使用者手機截圖：iPhone 上日期列被狀態列（時間、電量）蓋住，因為變更（二百四十三）把地圖改成 `inset:0` 忽略了 `.ma-scr` 的安全區 padding。地圖改成 `top:env(safe-area-inset-top)`。
 - 驗證 scratchpad `ms/dd.js`（點 2/15 換到 Day 6、選中那天顯示標題、一站、整天、無錯誤）。
 
+### 2026-12-30 變更（二百四十六）：手機地圖頁拿掉日期列，回到原本的 Day 膠囊
+使用者看了合成一條、可左右滑的日期列（變更（二百四十五））覺得醜，要求不要滑動、日期列不要，保留原本最上面那排「‹ Day n・標題／日期 週幾 ›」。
+`renderMap` 的 `.mm-pill` 換回變更（二百四十三）前的寫法（‹ › 換天），`.mm-bar` 的 HTML、CSS 與捲到中間的程式都拿掉。**變更（二百四十五）的「地圖從狀態列下面開始」（`top:env(safe-area-inset-top)`）保留**。
+驗證 scratchpad `ms/rv.js`（Day 4 三站、按 › 換到 Day 5、一站資訊卡不壓到膠囊、無錯誤）、`check.js` 通過。
+
 ### GitHub Pages 發布卡住（2026-10-05 踩雷）
 - 網站由分支 `claude/read-izuatami-trip-37v8zi` 直接發布（GitHub 內建的 `pages build and deployment`，每次 push 觸發一次）。
 - 2026-10-05 14:28 那次（a0891c8）build 30 秒就成功，**deploy 卻一直排隊**：22 分鐘後被取消，使用者按 Re-run 後又排了 50 分鐘以上，
