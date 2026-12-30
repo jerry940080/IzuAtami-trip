@@ -2660,6 +2660,8 @@ html.app #maRoute{position:absolute;left:0;right:0;bottom:0;top:auto;height:300p
 #mapp .pa-r.rs .hl-rs{margin:0}
 /* 變更（二百四十五）：地圖從狀態列下面開始（日期列已在變更（二百四十六）拿掉） */
 html.app .ma-scr[data-tab="map"] .ma-map{top:env(safe-area-inset-top)} /* 手機上日期列被狀態列（時間、電量）蓋住：地圖從狀態列下面開始 */
+/* 變更（二百四十九）：面板上的前一站淡色（點了就換到前一站，地圖改畫「前一站 → 這站」） */
+.msr.prv,.msg.prv{opacity:.45}.msr.prv .mst b{font-weight:600}
 </style>
 </head>
 <body>
@@ -7081,9 +7083,9 @@ function msRender(fresh){const R=$a('maRoute');if(!R)return;const {d,S,L,j}=msCu
   if(!x&&st!=='full')APP.ms='full';
   let h='';
   if(APP.ms==='full'){h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${APP.op?'這天的備案':'今天 '+L.length+' 站'}</b><small>點一站看路線・往下拉縮小</small>${msSeg(3)}</div><div class="ms-in" id="msList"></div>`;}
-  else if(APP.ms==='three'){const p=null,n=L[j+1]; // 變更（二百四十八）：只留這站＋下一站
+  else if(APP.ms==='three'){const p=L[j-1],n=L[j+1]; // 變更（二百四十九）：面板列前一站（淡色）、這站、下一站；地圖只畫這站＋下一站
     h=`<div class="ms-h" data-msh><i class="ms-gr"></i><b>${j+1} / ${L.length}・${x.s.n}</b><small>上拉看整天・下拉只留這站</small>${msSeg(2)}</div><div class="ms-3">`+
-      (p?msRow(p,'r0',j-1)+msGo(msLegs(S,p,x).join('・'),'g0'):'')+msRow(x,'r1 cur',j)+(n?msGo(msLegs(S,x,n).join('・'),'g1')+msRow(n,'r2',j+1):'<div class="ms-edge">今天最後一站</div>')+'</div>';}
+      (p?msRow(p,'r0 prv',j-1)+msGo(msLegs(S,p,x).join('・'),'g0 prv'):'')+msRow(x,'r1 cur',j)+(n?msGo(msLegs(S,x,n).join('・'),'g1')+msRow(n,'r2',j+1):'<div class="ms-edge">今天最後一站</div>')+'</div>';}
   else{h=`<div class="ms-h" data-msh><i class="ms-gr"></i></div><div class="ms-one"><button data-msstep="-1" aria-label="上一站"${j<=0?' disabled':''}>‹</button><div class="c" data-msup><b>${x.s.n}</b><small>${j+1} / ${L.length}${/^\d/.test(x.s.t)?'・'+x.s.t:''}${x.s.dur?'・停留 '+x.s.dur:''}</small></div><button data-msstep="1" aria-label="下一站"${j>=L.length-1?' disabled':''}>›</button></div>`;}
   R.innerHTML=`<div class="ms-wrap">${h}</div>`;
   if(APP.ms==='full')renderRoute();
